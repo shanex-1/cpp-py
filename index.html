@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دليل بايثون و C++ و Rust و JavaScript الشامل (v11)</title>
+  <title>دليل بايثون و C++ و Rust و JavaScript الشامل (v18)</title>
   <style>
     :root {
       --bg-dark: #14171c;
@@ -384,10 +384,10 @@
 
     footer { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 0; border-top: 1px solid var(--border); }
 
-    @media (max-width: 820px) {
+    @media (max-width: 960px) {
       body { flex-direction: column; }
       aside { width: 100%; height: auto; position: relative; border: none; border-bottom: 1px solid var(--border); }
-      main { padding: 18px 14px; }
+      main { padding: 18px 14px; width: 100%; }
     }
   </style>
 </head>
@@ -395,7 +395,7 @@
   <aside>
     <div class="brand">
       <div class="brand-badge" id="brandBadge">PY</div>
-      <h1 id="brandTitle">دليل بايثون و C++ (v11)</h1>
+      <h1 id="brandTitle">دليل بايثون و C++ (v18)</h1>
     </div>
 
     <div class="switch-row" style="flex-wrap:wrap;">
@@ -411,6 +411,7 @@
     </div>
 
     <button class="sound-toggle on" id="soundToggle" onclick="toggleSound()">🔊 أصوات الكيبورد: مفعّلة</button>
+    <button class="sound-toggle" id="resetUiBtn" onclick="resetUiState()" style="margin-bottom:8px;">♻️ إعادة ضبط الواجهة (فك التعليق)</button>
 
     <div class="voice-box">
       <div id="voiceInfo">جاري فحص أصوات الجهاز...</div>
@@ -423,8 +424,9 @@
 
   <main>
     <div class="hero" id="heroBox">
-      <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v11)</h2>
+      <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v18)</h2>
       <p id="heroDesc">قاموس كامل لكل الأوامر + الجمل الشرطية + التكرار + استخدام المكتبات في كلا اللغتين، مع محرر و AI و CMD وصوت واختبار.</p>
+      <div id="langVideosBox" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
     </div>
 
     <div class="tabs">
@@ -434,6 +436,7 @@
       <button class="tab-btn" onclick="showTab('mistakesTab', this)">⚠️ أخطاء شائعة وحلولها</button>
       <button class="tab-btn" onclick="showTab('cheatTab', this)">📋 مقارنة وملخص سريع</button>
       <button class="tab-btn" onclick="showTab('quizTab', this)">✅ اختبار سريع</button>
+      <button class="tab-btn" onclick="showTab('studioTab', this)">💻 لوحة البرمجة المستقلة</button>
     </div>
 
     <!-- TAB 1: Lessons + Playground -->
@@ -454,6 +457,43 @@
         <textarea id="playgroundEditor" class="playground-editor" spellcheck="false">print ("go")
 x = 10
 print(f"x = {x}")</textarea>
+        
+        <div id="liveAiBar" style="background:#171b24;border-top:1px solid var(--border);padding:10px 14px;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span id="liveAiStatus" style="font-size:12.5px;font-weight:700;color:var(--green);">🤖 مساعد الأخطاء المباشر: جاهز</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn play-btn" onclick="applyInlineAiFix()">✨ إصلاح فوري في المحرر</button>
+              <button class="btn voice-btn" onclick="convertEditorToCurrentLang()">🔄 تحويل للغة الحالية</button>
+            </div>
+          </div>
+          <div id="liveAiIssues" style="font-size:12.5px;color:#fde047;white-space:pre-wrap;direction:rtl;text-align:right;"></div>
+        </div>
+
+        
+        <div id="aiChatPanel" style="background:#141821;border-top:1px solid var(--border);padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span style="font-size:13px;font-weight:700;color:#e9d5ff;">💬 لوحة النقاش المباشر مع الذكاء الصناعي (لغات البرمجة)</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn" onclick="askAiTopic('compare')">مقارنة اللغات</button>
+              <button class="btn" onclick="askAiTopic('loops')">الحلقات</button>
+              <button class="btn" onclick="askAiTopic('cond')">الشروط</button>
+              <button class="btn" onclick="askAiTopic('libs')">المكتبات</button>
+              <button class="btn" onclick="clearAiChat()">مسح المحادثة</button>
+            </div>
+          </div>
+          <div id="aiChatMessages" style="max-height:220px;overflow-y:auto;background:#0d1016;border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+            <div style="background:#1e2433;border-right:3px solid var(--purple);padding:8px 10px;border-radius:6px;">
+              <strong>AI:</strong> أهلاً بك! اسألني عن أي فرق بين Python و C++ و Rust و JavaScript، أو اطلب شرح خطأ في كودك الحالي.
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input type="text" id="aiChatInput" class="ai-input" placeholder="ناقش الذكاء الصناعي: ما الفرق بين Rust و C++؟ أو اشرح كودي..." onkeydown="if(event.key==='Enter') sendAiChat()" />
+            <button class="btn voice-btn" onclick="sendAiChat()">إرسال</button>
+            <button class="btn" id="aiVoiceBtn" onclick="toggleVoiceInput()">🎤 تحدث</button>
+            <button class="btn" onclick="speakLastAiReply()">🔊 استمع للرد</button>
+          </div>
+        </div>
+
         <div class="cmd-bar">
           <span style="color:var(--green);font-family:Consolas,monospace;font-size:13px;">CMD&gt;</span>
           <input type="text" id="cmdInput" class="cmd-input" placeholder="help | run | clear | py | cpp | print (&quot;go&quot;)" onkeydown="if(event.key==='Enter') execCmd()" />
@@ -665,6 +705,40 @@ print(f"x = {x}")</textarea>
 
     <!-- TAB 4: Common Mistakes -->
     <div class="panel" id="mistakesTab">
+
+      <div class="box" id="errorCheckerBox" style="margin-bottom:16px;border-color:var(--yellow);">
+        <h3>🛠️ نموذج كشف وتصحيح الأخطاء التفاعلي (Python / C++ / Rust / JS)</h3>
+        <p style="color:var(--muted);font-size:13.5px;margin-bottom:10px;">
+          الصق كودك أو اختر لغة، واضغط <strong>فحص الأخطاء</strong> لمعرفة السبب، ثم <strong>تصحيح تلقائي</strong> لتطبيق الحل فوراً أو نقله للمحرّر.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+          <select id="errLangSelect" class="voice-select" style="width:auto;margin:0;padding:7px 10px;">
+            <option value="auto">تلقائي (حسب اللغة المختارة)</option>
+            <option value="python">Python</option>
+            <option value="cpp">C++</option>
+            <option value="rust">Rust</option>
+            <option value="js">JavaScript</option>
+          </select>
+          <button class="btn run-btn" onclick="analyzeAndFixCode(false)">🔍 فحص الأخطاء</button>
+          <button class="btn play-btn" onclick="analyzeAndFixCode(true)">✨ تصحيح تلقائي</button>
+          <button class="btn voice-btn" onclick="sendFixedToPlayground()">🧪 نقل المصحّح للمحرّر</button>
+          <button class="btn" onclick="loadSampleError()">مثال خطأ</button>
+        </div>
+        <div class="grid-2" style="gap:12px;">
+          <div>
+            <div style="font-size:12.5px;color:var(--yellow);margin-bottom:4px;font-weight:700;">الكود الحالي:</div>
+            <textarea id="errInputEditor" class="playground-editor" style="min-height:130px;border:1px solid var(--border);border-radius:8px;" spellcheck="false">let name = abdo</textarea>
+          </div>
+          <div>
+            <div style="font-size:12.5px;color:var(--green);margin-bottom:4px;font-weight:700;">النسخة المصحّحة:</div>
+            <textarea id="errFixedEditor" class="playground-editor" style="min-height:130px;border:1px solid var(--border);border-radius:8px;color:#86efac;" spellcheck="false" readonly></textarea>
+          </div>
+        </div>
+        <div id="errReportBox" class="playground-output" style="margin-top:10px;border-radius:8px;border:1px solid var(--border);color:var(--text);">
+          اضغط «فحص الأخطاء» لعرض تقرير الأخطاء وطريقة إصلاحها.
+        </div>
+      </div>
+
       <div class="box">
         <h3>⚠️ أخطاء شائعة وحلولها الفورية</h3>
         <div class="grid-2">
@@ -725,7 +799,58 @@ print(f"x = {x}")</textarea>
       </div>
     </div>
 
-    <footer>نسخة v11 • قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت</footer>
+
+    <!-- TAB 7: Standalone Coding Studio -->
+    <div class="panel" id="studioTab">
+      <div class="box" style="border-color:var(--cyan);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="margin-bottom:4px;">💻 لوحة البرمجة المستقلة (Standalone Coding Studio)</h3>
+            <p style="color:var(--muted);font-size:13px;">مساحة كتابة وتجربة منفصلة بالكامل عن الدروس، مع مكتبات جاهزة وقوالب متعددة الملفات وتشغيل فوري.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="studioLang" class="voice-select" style="width:auto;margin:0;padding:7px 10px;" onchange="onStudioLangChange()">
+              <option value="python">Python</option>
+              <option value="js">JavaScript</option>
+              <option value="cpp">C++</option>
+              <option value="rust">Rust</option>
+              <option value="html">HTML / CSS / JS</option>
+            </select>
+            <select id="studioLib" class="voice-select" style="width:auto;margin:0;padding:7px 10px;" onchange="insertStudioLibrary()">
+              <option value="">📚 اختر مكتبة جاهزة...</option>
+              <option value="math">math / cmath / Math (رياضيات)</option>
+              <option value="random">random / rand (أرقام عشوائية)</option>
+              <option value="json">json / JSON (بيانات JSON)</option>
+              <option value="ds">vector / Array / Vec (مصفوفات وهياكل)</option>
+              <option value="algo">خوارزمية فرز وبحث</option>
+            </select>
+            <button class="btn run-btn" onclick="runStudioCode()">▶ تشغيل</button>
+            <button class="btn" onclick="downloadStudioFile()">💾 تحميل الملف</button>
+            <button class="btn" onclick="clearStudio()">مسح</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <button class="btn play-btn" id="studioFile1Btn" onclick="switchStudioFile('main')">الملف الرئيسي</button>
+          <button class="btn" id="studioFile2Btn" onclick="switchStudioFile('helper')">ملف مساعد / دوال</button>
+          <button class="btn" id="studioFile3Btn" onclick="switchStudioFile('tests')">ملف اختبارات</button>
+        </div>
+
+        <textarea id="studioEditor" class="playground-editor" style="min-height:240px;border:1px solid var(--border);border-radius:8px;" spellcheck="false"></textarea>
+
+        <div id="studioPreviewWrap" style="display:none;margin-top:12px;">
+          <div style="font-size:12.5px;color:var(--yellow);margin-bottom:6px;font-weight:700;">معاينة HTML/CSS/JS المباشرة:</div>
+          <iframe id="studioPreview" style="width:100%;height:240px;background:#fff;border:1px solid var(--border);border-radius:8px;"></iframe>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div style="font-size:12.5px;color:var(--green);margin-bottom:6px;font-weight:700;">مخرجات التنفيذ:</div>
+          <div id="studioOutput" class="playground-output" style="border:1px solid var(--border);border-radius:8px;min-height:90px;">جاهز للبرمجة والتجربة...</div>
+        </div>
+      </div>
+    </div>
+
+        <footer>نسخة v18 • قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت</footer>
   </main>
 
   <script>
@@ -759,43 +884,71 @@ print(f"x = {x}")</textarea>
 
     const rustLessons = [
       { id: "rs-io", title: "1. الطباعة والإخراج (println! / print! / {:?})", items: [
-        { title: "ماكرو الطباعة في رست", spoken: "في رست الطباعة تتم عبر ماكرو ينتهي بعلامة تعجب مثل println! وتدعم تنسيق القيم داخل {}.", voice: "برنت إل إن تطبع في رست مع علامة التعجب.", code: 'let name = "Ali";\nlet level = 5;\nprintln!("Player: {} | Lv.{}", name, level);', out: "Player: Ali | Lv.5", tokens: [["println!()", "ماكرو طباعة مع سطر جديد."], ["{}", "مكان إدراج القيمة."], ["let", "تعريف متغير ثابت افتراضياً."]] }
+        { title: "ماكرو الطباعة في رست", spoken: "في رست الطباعة تتم عبر ماكرو ينتهي بعلامة تعجب مثل println! وتدعم تنسيق القيم داخل {}.", voice: "برنت إل إن تطبع في رست مع علامة التعجب.", code: 'let name = "Ali";
+let level = 5;
+println!("Player: {} | Lv.{}", name, level);', out: "Player: Ali | Lv.5", tokens: [["println!()", "ماكرو طباعة مع سطر جديد."], ["{}", "مكان إدراج القيمة."], ["let", "تعريف متغير ثابت افتراضياً."]] }
       ]},
       { id: "rs-vars", title: "2. المتغيرات والملكية (let / mut / & / &mut)", items: [
-        { title: "التعديل والملكية والاستعارة", spoken: "let mut تسمح بتعديل المتغير، والاستعارة &mut تعطي مرجعاً قابلاً للتعديل مع الحفاظ على أمان الذاكرة.", voice: "ليت ميوت للتعديل والاستعارة في رست.", code: 'let mut score = 10;\nscore += 5;\nprintln!("{}", score);', out: "15", tokens: [["let mut", "متغير قابل للتعديل."], ["&T", "استعارة للقراءة فقط."], ["&mut T", "استعارة للتعديل."]] }
+        { title: "التعديل والملكية والاستعارة", spoken: "let mut تسمح بتعديل المتغير، والاستعارة &mut تعطي مرجعاً قابلاً للتعديل مع الحفاظ على أمان الذاكرة.", voice: "ليت ميوت للتعديل والاستعارة في رست.", code: 'let mut score = 10;
+score += 5;
+println!("{}", score);', out: "15", tokens: [["let mut", "متغير قابل للتعديل."], ["&T", "استعارة للقراءة فقط."], ["&mut T", "استعارة للتعديل."]] }
       ]},
       { id: "rs-cond", title: "3. الجمل الشرطية و match (if / else / match)", items: [
-        { title: "الشروط ومطابقة الأنماط", spoken: "if في رست تعبير يمكن إرجاع قيمته، و match تفحص الحالات بدقة شاملة.", voice: "إف وماتش في رست.", code: 'let grade = 88;\nlet rank = if grade >= 90 { "A" } else if grade >= 80 { "B" } else { "C" };\nprintln!("{}", rank);', out: "B", tokens: [["if ... { }", "تعبير شرطي بدون أقواس إجبارية."], ["match", "مطابقة شاملة للحالات."], ["_", "الحالة الافتراضية."]] }
+        { title: "الشروط ومطابقة الأنماط", spoken: "if في رست تعبير يمكن إرجاع قيمته، و match تفحص الحالات بدقة شاملة.", voice: "إف وماتش في رست.", code: 'let grade = 88;
+let rank = if grade >= 90 { "A" } else if grade >= 80 { "B" } else { "C" };
+println!("{}", rank);', out: "B", tokens: [["if ... { }", "تعبير شرطي بدون أقواس إجبارية."], ["match", "مطابقة شاملة للحالات."], ["_", "الحالة الافتراضية."]] }
       ]},
       { id: "rs-loops", title: "4. التكرار (for / while / loop / break)", items: [
-        { title: "المدى والحلقات في رست", spoken: "0..4 مدى من 0 إلى 3، و break تخرج من الحلقة فوراً.", voice: "حلقات فور ووايل في رست.", code: 'for i in 1..=3 {\n    println!("{}", i);\n}', out: "1\n2\n3", tokens: [["1..=3", "مدى شامل من 1 إلى 3."], ["for", "تكرار على مدى أو مجموعة."], ["break", "خروج فوري."]] }
+        { title: "المدى والحلقات في رست", spoken: "0..4 مدى من 0 إلى 3، و break تخرج من الحلقة فوراً.", voice: "حلقات فور ووايل في رست.", code: 'for i in 1..=3 {
+    println!("{}", i);
+}', out: "1
+2
+3", tokens: [["1..=3", "مدى شامل من 1 إلى 3."], ["for", "تكرار على مدى أو مجموعة."], ["break", "خروج فوري."]] }
       ]},
       { id: "rs-funcs", title: "5. الدوال والإرجاع (fn / ->)", items: [
-        { title: "تعريف الدوال في رست", spoken: "fn تعرّف الدالة و -> تحدد نوع الإرجاع، وآخر تعبير بدون فاصلة منقوطة يُرجع تلقائياً.", voice: "إف إن لتعريف الدوال في رست.", code: 'fn add(a: i32, b: i32) -> i32 {\n    a + b\n}\nprintln!("{}", add(7, 8));', out: "15", tokens: [["fn", "تعريف دالة."], ["-> i32", "نوع الإرجاع."], ["a + b", "إرجاع ضمني بدون ;."]] }
+        { title: "تعريف الدوال في رست", spoken: "fn تعرّف الدالة و -> تحدد نوع الإرجاع، وآخر تعبير بدون فاصلة منقوطة يُرجع تلقائياً.", voice: "إف إن لتعريف الدوال في رست.", code: 'fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+println!("{}", add(7, 8));', out: "15", tokens: [["fn", "تعريف دالة."], ["-> i32", "نوع الإرجاع."], ["a + b", "إرجاع ضمني بدون ;."]] }
       ]},
       { id: "rs-libs", title: "6. الوحدات و Cargo (use / mod / cargo)", items: [
-        { title: "استيراد الوحدات في رست", spoken: "use تستورد الأدوات من المكتبة القياسية أو الحزم الخارجية المثبتة عبر Cargo.", voice: "يوز لاستيراد الوحدات في رست.", code: 'use std::cmp::max;\nprintln!("{}", max(12, 25));', out: "25", tokens: [["use", "استيراد وحدة أو دالة."], ["::", "فصل المسارات."], ["cargo run", "بناء وتشغيل المشروع."]] }
+        { title: "استيراد الوحدات في رست", spoken: "use تستورد الأدوات من المكتبة القياسية أو الحزم الخارجية المثبتة عبر Cargo.", voice: "يوز لاستيراد الوحدات في رست.", code: 'use std::cmp::max;
+println!("{}", max(12, 25));', out: "25", tokens: [["use", "استيراد وحدة أو دالة."], ["::", "فصل المسارات."], ["cargo run", "بناء وتشغيل المشروع."]] }
       ]}
     ];
 
     const jsLessons = [
       { id: "js-io", title: "1. الطباعة والقوالب (console.log / Template Literals)", items: [
-        { title: "الطباعة ودمج المتغيرات في JS", spoken: "console.log تطبع النتائج، والقوالب العكسية ` ` تدمج المتغيرات بسهولة عبر ${}.", voice: "كونسول دوت لوج تطبع في جافا سكربت.", code: 'const name = "Ali";\nconst level = 5;\nconsole.log(`Player: ${name} | Lv.${level}`);', out: "Player: Ali | Lv.5", tokens: [["console.log()", "طباعة في الطرفية أو المتصفح."], ["const", "ثابت لا يُعاد إسناده."], ["${ }", "دمج متغير داخل قالب نصي."]] }
+        { title: "الطباعة ودمج المتغيرات في JS", spoken: "console.log تطبع النتائج، والقوالب العكسية ` ` تدمج المتغيرات بسهولة عبر ${}.", voice: "كونسول دوت لوج تطبع في جافا سكربت.", code: 'const name = "Ali";
+const level = 5;
+console.log(`Player: ${name} | Lv.${level}`);', out: "Player: Ali | Lv.5", tokens: [["console.log()", "طباعة في الطرفية أو المتصفح."], ["const", "ثابت لا يُعاد إسناده."], ["${ }", "دمج متغير داخل قالب نصي."]] }
       ]},
       { id: "js-vars", title: "2. المتغيرات والأنواع (const / let / ===)", items: [
-        { title: "تعريف المتغيرات والمقارنة الصارمة", spoken: "استخدم const للثوابت و let للمتغيرات، و === للمقارنة دون تحويل تلقائي للأنواع.", voice: "كونست وليت في جافا سكربت.", code: 'let x = 10;\nconst bonus = 5;\nconsole.log(x + bonus, x === 10);', out: "15 true", tokens: [["let", "متغير بنطاق كتلة."], ["const", "قيمة ثابتة."], ["===", "مقارنة صارمة للقيمة والنوع."]] }
+        { title: "تعريف المتغيرات والمقارنة الصارمة", spoken: "استخدم const للثوابت و let للمتغيرات، و === للمقارنة دون تحويل تلقائي للأنواع.", voice: "كونست وليت في جافا سكربت.", code: 'let x = 10;
+const bonus = 5;
+console.log(x + bonus, x === 10);', out: "15 true", tokens: [["let", "متغير بنطاق كتلة."], ["const", "قيمة ثابتة."], ["===", "مقارنة صارمة للقيمة والنوع."]] }
       ]},
       { id: "js-cond", title: "3. الجمل الشرطية والمنطق (if / else if / switch)", items: [
-        { title: "اتخاذ القرار في جافا سكربت", spoken: "if و else if و else تحدد المسار، و && و || تربط الشروط.", voice: "إف وإلس في جافا سكربت.", code: 'const score = 85;\nif (score >= 90) console.log("A");\nelse if (score >= 80) console.log("B");\nelse console.log("C");', out: "B", tokens: [["if / else if", "فحص الشروط."], ["&& / ||", "روابط منطقية."], ["? :", "شرط مختصر."]] }
+        { title: "اتخاذ القرار في جافا سكربت", spoken: "if و else if و else تحدد المسار، و && و || تربط الشروط.", voice: "إف وإلس في جافا سكربت.", code: 'const score = 85;
+if (score >= 90) console.log("A");
+else if (score >= 80) console.log("B");
+else console.log("C");', out: "B", tokens: [["if / else if", "فحص الشروط."], ["&& / ||", "روابط منطقية."], ["? :", "شرط مختصر."]] }
       ]},
       { id: "js-loops", title: "4. التكرار والمصفوفات (for / for..of / map)", items: [
-        { title: "حلقات التكرار في JS", spoken: "for..of تمر على عناصر المصفوفة مباشرة، و map تحوّل العناصر إلى مصفوفة جديدة.", voice: "حلقات فور وماب في جافا سكربت.", code: 'const nums = [1, 2, 3];\nfor (const n of nums) {\n  console.log(n * 2);\n}', out: "2\n4\n6", tokens: [["for..of", "المرور على قيم المصفوفة."], ["map()", "تحويل عناصر المصفوفة."], ["break", "إنهاء الحلقة."]] }
+        { title: "حلقات التكرار في JS", spoken: "for..of تمر على عناصر المصفوفة مباشرة، و map تحوّل العناصر إلى مصفوفة جديدة.", voice: "حلقات فور وماب في جافا سكربت.", code: 'const nums = [1, 2, 3];
+for (const n of nums) {
+  console.log(n * 2);
+}', out: "2
+4
+6", tokens: [["for..of", "المرور على قيم المصفوفة."], ["map()", "تحويل عناصر المصفوفة."], ["break", "إنهاء الحلقة."]] }
       ]},
       { id: "js-funcs", title: "5. الدوال والدوال السهمية (function / =>)", items: [
-        { title: "بناء الدوال في جافا سكربت", spoken: "يمكن كتابة الدوال بـ function أو بصيغة سهمية مختصرة =>.", voice: "الدوال السهمية في جافا سكربت.", code: 'const add = (a, b) => a + b;\nconsole.log(add(7, 8));', out: "15", tokens: [["=>", "دالة سهمية مختصرة."], ["return", "إرجاع النتيجة."], ["function", "تعريف دالة تقليدية."]] }
+        { title: "بناء الدوال في جافا سكربت", spoken: "يمكن كتابة الدوال بـ function أو بصيغة سهمية مختصرة =>.", voice: "الدوال السهمية في جافا سكربت.", code: 'const add = (a, b) => a + b;
+console.log(add(7, 8));', out: "15", tokens: [["=>", "دالة سهمية مختصرة."], ["return", "إرجاع النتيجة."], ["function", "تعريف دالة تقليدية."]] }
       ]},
       { id: "js-libs", title: "6. الوحدات والمكتبات (import / export / Math)", items: [
-        { title: "استخدام الوحدات والمكتبات", spoken: "ES Modules تستخدم import و export لتقسيم الكود، و Math توفر دوال رياضية جاهزة.", voice: "إمبورت وإكسبورت في جافا سكربت.", code: 'const root = Math.sqrt(81);\nconsole.log(root);', out: "9", tokens: [["import / export", "مشاركة الدوال بين الملفات."], ["Math", "مكتبة رياضية مدمجة."], ["npm", "مدير حزم جافا سكربت."]] }
+        { title: "استخدام الوحدات والمكتبات", spoken: "ES Modules تستخدم import و export لتقسيم الكود، و Math توفر دوال رياضية جاهزة.", voice: "إمبورت وإكسبورت في جافا سكربت.", code: 'const root = Math.sqrt(81);
+console.log(root);', out: "9", tokens: [["import / export", "مشاركة الدوال بين الملفات."], ["Math", "مكتبة رياضية مدمجة."], ["npm", "مدير حزم جافا سكربت."]] }
       ]}
     ];
 
@@ -836,6 +989,31 @@ print(f"x = {x}")</textarea>
       });
     }
 
+    const langVideos = {
+      python: [
+        { label: "Python Tutorial 1", url: "https://youtu.be/XKHEtdqhLK8?si=vGTpWOoymk4bH0xd" },
+        { label: "Python Tutorial 2", url: "https://youtu.be/ix9cRaBkVe0?si=3vwabOOODrlRmrEh" }
+      ],
+      cpp: [
+        { label: "C++ Tutorial", url: "https://youtu.be/oIfT_3dURRg?si=6RCCoLcKbmBweGaU" }
+      ],
+      rust: [
+        { label: "Rust Tutorial", url: "https://youtu.be/FPb9QN7CJZU?si=bsRmwPTlfdlsPmLV" }
+      ],
+      js: [
+        { label: "JavaScript Tutorial", url: "https://youtu.be/py4xUWniAs0?si=02qx97mzl8iG3bYU" }
+      ]
+    };
+
+    function renderLangVideos() {
+      const box = document.getElementById("langVideosBox");
+      if (!box) return;
+      const list = langVideos[codeLang] || [];
+      const title = uiLang === "en" ? "Videos:" : "فيديوهات اللغة:";
+      const links = list.map(v => `<a href="${v.url}" target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">▶ ${v.label}</a>`).join("");
+      box.innerHTML = `<span style="font-size:12.5px;color:var(--yellow);font-weight:700;">${title}</span>${links}`;
+    }
+
     function switchCodeLang(lang) {
       codeLang = lang;
       document.getElementById("btnPy").classList.toggle("active", lang === "python");
@@ -856,7 +1034,22 @@ print(f"x = {x}")</textarea>
         js: 'const x = 10;\nconsole.log(`x = ${x}`);'
       };
       document.getElementById("playgroundEditor").value = defaults[lang] || defaults.python;
+      applyDictLangFocus();
+      renderLangVideos();
       renderLessons(document.getElementById("searchInput").value);
+    }
+
+    function applyDictLangFocus() {
+      const grid = document.getElementById("dictGrid");
+      if (!grid) return;
+      const boxes = Array.from(grid.querySelectorAll(":scope > .box"));
+      const mapIdx = { python: 0, cpp: 1, rust: 2, js: 3 };
+      const targetIdx = mapIdx[codeLang] ?? 0;
+      boxes.forEach((b, idx) => {
+        b.style.order = idx === targetIdx ? "-1" : "0";
+        b.style.outline = idx === targetIdx ? "2px solid var(--yellow)" : "none";
+        b.style.opacity = idx === targetIdx ? "1" : "0.72";
+      });
     }
 
 
@@ -1049,12 +1242,12 @@ print(f"x = {x}")</textarea>
 
     const i18n = {
       ar: {
-        brandTitle: "دليل بايثون و C++ (v11)",
+        brandTitle: "دليل بايثون و C++ (v18)",
         soundOn: "🔊 أصوات الكيبورد: مفعّلة",
         soundOff: "🔇 أصوات الكيبورد: مكتومة",
         voiceInfo: (ar, en) => `أصوات الجهاز: عربي (${ar}) • إنجليزي (${en})`,
         searchPlaceholder: "ابحث عن أمر أو كلمة...",
-        heroTitle: "دليل بايثون و C++ الشامل (نسخة v11)",
+        heroTitle: "دليل بايثون و C++ الشامل (نسخة v18)",
         heroDesc: "قاموس كامل لكل الأوامر + الجمل الشرطية + التكرار + استخدام المكتبات في كلا اللغتين، مع محرر و AI و CMD وصوت واختبار.",
         tabs: [
           "📖 الدروس والمحرر",
@@ -1079,15 +1272,15 @@ print(f"x = {x}")</textarea>
         pyDictTitle: "🐍 قاموس أوامر بايثون الكامل (Python)",
         cppDictTitle: "⚙️ قاموس أوامر C++ الكامل (C++)",
         dictHeaders: ["التصنيف", "الأمر / الكومند", "الشرح والمثال"],
-        footer: "نسخة v11 • ترجمة كاملة عربي/إنجليزي + قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت"
+        footer: "نسخة v18 • ترجمة كاملة عربي/إنجليزي + قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت"
       },
       en: {
-        brandTitle: "Python & C++ Guide (v11)",
+        brandTitle: "Python & C++ Guide (v18)",
         soundOn: "🔊 Key Sounds: ON",
         soundOff: "🔇 Key Sounds: OFF",
         voiceInfo: (ar, en) => `Device Voices: Arabic (${ar}) • English (${en})`,
         searchPlaceholder: "Search a command or keyword...",
-        heroTitle: "Complete Python & C++ Guide (v11)",
+        heroTitle: "Complete Python & C++ Guide (v18)",
         heroDesc: "Full command dictionary + conditionals + loops + libraries in both languages, with editor, AI, CMD, TTS, and quiz.",
         tabs: [
           "📖 Lessons & Editor",
@@ -1112,7 +1305,7 @@ print(f"x = {x}")</textarea>
         pyDictTitle: "🐍 Complete Python Command Dictionary",
         cppDictTitle: "⚙️ Complete C++ Command Dictionary",
         dictHeaders: ["Category", "Command", "Description & Example"],
-        footer: "v11 • Full AR/EN UI translation + Dictionary + Conditionals + Loops + Libraries + Editor + AI + CMD + TTS"
+        footer: "v18 • Full AR/EN UI translation + Dictionary + Conditionals + Loops + Libraries + Editor + AI + CMD + TTS"
       }
     };
 
@@ -1168,8 +1361,19 @@ print(f"x = {x}")</textarea>
       document.getElementById("btnAr").classList.toggle("active", lang === "ar");
       document.getElementById("btnEn").classList.toggle("active", lang === "en");
       applyUILanguage();
-      populateVoices(true);
+      setTimeout(() => populateVoices(true), 0);
       renderLessons(document.getElementById("searchInput").value);
+    }
+
+    function resetUiState() {
+      timers.forEach(t => clearTimeout(t));
+      timers.clear();
+      if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (e) {} }
+      document.getElementById("searchInput").value = "";
+      filterDict("all");
+      switchCodeLang("python");
+      switchUILang("ar");
+      runPlayground();
     }
 
     function toggleSound() {
@@ -1303,24 +1507,168 @@ print(f"x = {x}")</textarea>
     }
 
     function generateAI() {
-      const p = document.getElementById("aiPrompt").value.trim().toLowerCase();
+      const rawPrompt = document.getElementById("aiPrompt").value.trim();
+      const p = rawPrompt.toLowerCase();
       const nums = p.match(/\d+/g);
       let code = "";
-      if (p.includes("مكتبة") || p.includes("lib")) {
-        code = codeLang === "python" ? "import math\nprint(int(math.sqrt(64)))" : "#include <cmath>\ncout << sqrt(64) << endl;";
-      } else if (p.includes("شرط") || p.includes("if")) {
-        code = codeLang === "python" ? 'x = 12\nif x > 10:\n    print("Big")' : 'int x = 12;\nif (x > 10) { cout << "Big" << endl; }';
-      } else if (p.includes("تكرار") || p.includes("عد") || p.includes("loop")) {
-        const end = nums ? Number(nums[nums.length - 1]) + 1 : 5;
-        code = codeLang === "python" ? `for i in range(1, ${end}):\n    print(i)` : `for (int i = 1; i < ${end}; i++) { cout << i << endl; }`;
-      } else if ((p.includes("اجمع") || p.includes("add")) && nums && nums.length >= 2) {
-        code = codeLang === "python" ? `print(${nums[0]} + ${nums[1]})` : `cout << ${nums[0]} + ${nums[1]} << endl;`;
+      let explainAr = "";
+      let explainEn = "";
+
+      const isLib = p.includes("مكتبة") || p.includes("lib") || p.includes("import") || p.includes("use") || p.includes("include");
+      const isCond = p.includes("شرط") || p.includes("if") || p.includes("match") || p.includes("switch");
+      const isLoop = p.includes("تكرار") || p.includes("عد") || p.includes("loop") || p.includes("for") || p.includes("while");
+      const isAdd = (p.includes("اجمع") || p.includes("جمع") || p.includes("add")) && nums && nums.length >= 2;
+      const isFunc = p.includes("دالة") || p.includes("function") || p.includes("fn") || p.includes("def");
+
+      if (codeLang === "rust") {
+        if (isLib) {
+          code = 'use std::cmp::max;
+fn main() {
+    println!("{}", max(12, 25));
+}';
+          explainAr = "استوردنا max من المكتبة القياسية std::cmp لطباعة أكبر قيمة، وprintln! تطبع النتيجة.";
+          explainEn = "Imported max from std::cmp to print the larger value; println! outputs it.";
+        } else if (isCond) {
+          code = 'fn main() {
+    let x = 12;
+    let label = if x > 10 { "Big" } else { "Small" };
+    println!("{}", label);
+}';
+          explainAr = "في Rust تعبير if يرجع قيمة مباشرة، وmatch تستخدم للمطابقة الشاملة.";
+          explainEn = "In Rust, if is an expression that returns a value; match handles exhaustive patterns.";
+        } else if (isLoop) {
+          const end = nums ? Number(nums[nums.length - 1]) : 4;
+          code = `fn main() {
+    for i in 1..=${end} {
+        println!("{}", i);
+    }
+}`;
+          explainAr = `حلقة for على المدى الشامل 1..=${end} تطبع الأرقام من 1 إلى ${end}.`;
+          explainEn = `A for loop over the inclusive range 1..=${end} prints numbers 1 to ${end}.`;
+        } else if (isAdd) {
+          code = `fn add(a: i32, b: i32) -> i32 { a + b }
+fn main() {
+    println!("{}", add(${nums[0]}, ${nums[1]}));
+}`;
+          explainAr = `عرّفنا دالة add بنوع إرجاع i32 لجمع ${nums[0]} و ${nums[1]} بدون فاصلة منقوطة في الإرجاع.`;
+          explainEn = `Defined add returning i32 to sum ${nums[0]} and ${nums[1]} via implicit return.`;
+        } else if (isFunc) {
+          code = 'fn greet(name: &str) {
+    println!("Hello, {}", name);
+}
+fn main() {
+    greet("Ali");
+}';
+          explainAr = "عرّفنا دالة تستقبل نصاً مستعاراً (&str) وتطبعه بأمان دون نقل الملكية.";
+          explainEn = "Defined a function taking a borrowed string slice (&str) and printing it safely.";
+        } else {
+          const w = rawPrompt.replace(/اطبع|print|println|go/gi, "").trim() || "go";
+          code = `fn main() {
+    println!("${w}");
+}`;
+          explainAr = "ماكرو println! يطبع النص في Rust مع سطر جديد.";
+          explainEn = "The println! macro prints text in Rust with a trailing newline.";
+        }
+      } else if (codeLang === "js") {
+        if (isLib) {
+          code = 'import { sqrt } from "./math.js"; // أو استخدم Math مباشرة
+console.log(Math.sqrt(64));';
+          explainAr = "في JS نستخدم ES Modules (import/export) للملفات، وMath مكتبة مدمجة للدوال الرياضية.";
+          explainEn = "JS uses ES Modules (import/export) across files, and Math provides built-in math functions.";
+        } else if (isCond) {
+          code = 'const x = 12;
+const status = x > 10 ? "Big" : "Small";
+console.log(status);';
+          explainAr = "استخدمنا const للثابت والشرط الثلاثي (? :) مع المقارنة الصارمة.";
+          explainEn = "Used const with a ternary expression (? :) and strict comparisons.";
+        } else if (isLoop) {
+          const end = nums ? Number(nums[nums.length - 1]) : 4;
+          code = `for (let i = 1; i <= ${end}; i++) {
+  console.log(i);
+}`;
+          explainAr = `حلقة for تبدأ من 1 وتستمر حتى ${end} وتطبع كل قيمة عبر console.log.`;
+          explainEn = `A for loop from 1 to ${end} logging each value with console.log.`;
+        } else if (isAdd) {
+          code = `const add = (a, b) => a + b;
+console.log(add(${nums[0]}, ${nums[1]}));`;
+          explainAr = `دالة سهمية (Arrow Function) تجمع ${nums[0]} و ${nums[1]} وتطبع النتيجة.`;
+          explainEn = `An arrow function adding ${nums[0]} and ${nums[1]} and logging the result.`;
+        } else if (isFunc) {
+          code = 'function greet(name) {
+  return `Hello, ${name}`;
+}
+console.log(greet("Ali"));';
+          explainAr = "عرّفنا دالة ودمجنا المتغير داخل Template Literal باستخدام ` `.";
+          explainEn = "Defined a function and interpolated the variable using a template literal.";
+        } else {
+          const w = rawPrompt.replace(/اطبع|print|log|go/gi, "").trim() || "go";
+          code = `console.log("${w}");`;
+          explainAr = "console.log تطبع القيم في الطرفية أو وحدة تحكم المتصفح.";
+          explainEn = "console.log prints output to the terminal or browser console.";
+        }
+      } else if (codeLang === "cpp") {
+        if (isLib) {
+          code = '#include <cmath>
+cout << sqrt(64) << endl;';
+          explainAr = "ضمّنا مكتبة <cmath> لاستخدام دالة الجذر التربيعي sqrt.";
+          explainEn = "Included <cmath> to use the sqrt math function.";
+        } else if (isCond) {
+          code = 'int x = 12;
+if (x > 10) { cout << "Big" << endl; }';
+          explainAr = "جملة if في C++ تتحقق من الشرط داخل ( ) وتنفذ الكتلة بين { }.";
+          explainEn = "C++ if checks the condition in ( ) and runs the block inside { }.";
+        } else if (isLoop) {
+          const end = nums ? Number(nums[nums.length - 1]) + 1 : 5;
+          code = `for (int i = 1; i < ${end}; i++) { cout << i << endl; }`;
+          explainAr = "حلقة for عدّادية في C++ مع تهيئة وشرط وزيادة.";
+          explainEn = "A C++ counter for loop with initialization, condition, and increment.";
+        } else if (isAdd) {
+          code = `cout << ${nums[0]} + ${nums[1]} << endl;`;
+          explainAr = `جمعنا ${nums[0]} و ${nums[1]} وأرسلناهما إلى cout عبر <<.`;
+          explainEn = `Added ${nums[0]} and ${nums[1]} and streamed the result to cout.`;
+        } else {
+          const w = rawPrompt.replace(/اطبع|print|go/gi, "").trim() || "go";
+          code = `cout << "${w}" << endl;`;
+          explainAr = "cout تطبع النص عبر << وendl ينزل سطراً جديداً.";
+          explainEn = "cout prints via << and endl inserts a newline.";
+        }
       } else {
-        const w = p.replace(/اطبع|print|go/gi, "").trim() || "go";
-        code = codeLang === "python" ? `print ("${w}")` : `cout << "${w}" << endl;`;
+        if (isLib) {
+          code = 'import math
+print(int(math.sqrt(64)))';
+          explainAr = "استدعينا مكتبة math وحوّلنا ناتج الجذر إلى عدد صحيح عبر int().";
+          explainEn = "Imported math and cast the square root result to int.";
+        } else if (isCond) {
+          code = 'x = 12
+if x > 10:
+    print("Big")';
+          explainAr = "في بايثون نستخدم : والمسافة البادئة لتحديد جسم شرط if.";
+          explainEn = "Python uses : and indentation to define the if block.";
+        } else if (isLoop) {
+          const end = nums ? Number(nums[nums.length - 1]) + 1 : 5;
+          code = `for i in range(1, ${end}):
+    print(i)`;
+          explainAr = "حلقة for مع range تولّد الأرقام من البداية حتى النهاية (غير شاملة).";
+          explainEn = "A for loop with range generates numbers up to stop (exclusive).";
+        } else if (isAdd) {
+          code = `print(${nums[0]} + ${nums[1]})`;
+          explainAr = `جمعنا ${nums[0]} و ${nums[1]} مباشرة وprint عرضت الناتج.`;
+          explainEn = `Added ${nums[0]} and ${nums[1]} and printed the result.`;
+        } else {
+          const w = rawPrompt.replace(/اطبع|print|go/gi, "").trim() || "go";
+          code = `print ("${w}")`;
+          explainAr = "دالة print تطبع القيمة على الشاشة في بايثون.";
+          explainEn = "print outputs the value to the screen in Python.";
+        }
       }
+
       document.getElementById("playgroundEditor").value = code;
       runPlayground();
+      const explainBox = uiLang === "en" ? `AI Explanation: ${explainEn}` : `شرح AI: ${explainAr}`;
+      const outEl = document.getElementById("playgroundOutput");
+      outEl.textContent = `${explainBox}
+---
+${outEl.textContent}`;
     }
 
     function runPlayground() {
@@ -1345,7 +1693,30 @@ print(f"x = {x}")</textarea>
           let buf = "";
           co[1].split("<<").forEach(p => { const t = p.trim(); buf += t === "endl" ? "\n" : evalVal(t, vars); });
           out.push(buf.replace(/\n$/, ""));
+          continue;
         }
+        const cl = raw.match(/^console\.log\s*\((.*)\);?$/);
+        if (cl) {
+          const inner = cl[1].trim();
+          if (inner.startsWith("`") && inner.endsWith("`")) {
+            out.push(inner.slice(1, -1).replace(/\$\{([^}]+)\}/g, (_, k) => k.trim() in vars ? vars[k.trim()] : k));
+          } else {
+            out.push(evalVal(inner, vars));
+          }
+          continue;
+        }
+        const rpl = raw.match(/^println!\s*\((.*)\);?$/);
+        if (rpl) {
+          const parts = rpl[1].split(",");
+          let fmt = (parts[0] || "").trim();
+          if (fmt.startsWith('"') && fmt.endsWith('"')) fmt = fmt.slice(1, -1);
+          const args = parts.slice(1).map(a => evalVal(a, vars));
+          let idx = 0;
+          out.push(fmt.replace(/\{\}/g, () => args[idx++] ?? ""));
+          continue;
+        }
+        const rlet = raw.match(/^(?:let(?:\s+mut)?|const|let)\s+([a-zA-Z_]\w*)(?:\s*:\s*[^=]+)?\s*=\s*([^;]+);?$/);
+        if (rlet) { vars[rlet[1]] = evalVal(rlet[2], vars); continue; }
       }
       document.getElementById("playgroundOutput").textContent = out.length ? out.join("\n") : "تم التنفيذ.";
     }
@@ -1374,6 +1745,648 @@ print(f"x = {x}")</textarea>
       el.value = "";
     }
 
+
+    const errorSamples = {
+      python: 'name = abdo\nprint("10" + 5)',
+      cpp: 'cout << "Hi" << endl\nint x = "10";',
+      rust: 'let name = abdo\nprintln!("{}", name)',
+      js: 'const name = abdo\nif (x = 5) { console.log(x); }'
+    };
+
+    function loadSampleError() {
+      const sel = document.getElementById("errLangSelect").value;
+      const lang = sel === "auto" ? codeLang : sel;
+      document.getElementById("errInputEditor").value = errorSamples[lang] || errorSamples.python;
+      analyzeAndFixCode(false);
+    }
+
+    function analyzeAndFixCode(applyFix) {
+      const sel = document.getElementById("errLangSelect").value;
+      const lang = sel === "auto" ? codeLang : sel;
+      const raw = document.getElementById("errInputEditor").value;
+      const lines = raw.split(/\r?\n/);
+      const issues = [];
+      const fixedLines = [];
+
+      lines.forEach((line, idx) => {
+        const n = idx + 1;
+        let cur = line;
+        const trim = cur.trim();
+        if (!trim) { fixedLines.push(cur); return; }
+
+        // Common unquoted identifier in assignment (e.g. let name = abdo or name = abdo)
+        const unquotedAssign = cur.match(/^(\s*(?:let(?:\s+mut)?|const|var)?\s*[a-zA-Z_]\w*\s*=\s*)([a-zA-Z_\u0600-\u06FF][a-zA-Z0-9_\u0600-\u06FF]*)(\s*;?\s*)$/);
+        if (unquotedAssign && !["true","false","null","None","True","False"].includes(unquotedAssign[2])) {
+          issues.push(`سطر ${n}: قيمة نصية غير محاطة بعلامات تنصيص (${unquotedAssign[2]}).`);
+          cur = `${unquotedAssign[1]}"${unquotedAssign[2]}"${unquotedAssign[3]}`;
+        }
+
+        if (lang === "python") {
+          if (/^(if|elif|else|for|while|def|class)\b/.test(trim) && !trim.endsWith(":")) {
+            issues.push(`سطر ${n}: ينقصه (:) في نهاية جملة التحكم/التعريف.`);
+            cur = cur + ":";
+          }
+          if (/\b(true|false|null)\b/.test(cur)) {
+            issues.push(`سطر ${n}: في بايثون تُكتب True / False / None بأحرف كبيرة.`);
+            cur = cur.replace(/\btrue\b/g, "True").replace(/\bfalse\b/g, "False").replace(/\bnull\b/g, "None");
+          }
+          if (/console\.log\s*\((.*)\)/.test(cur)) {
+            issues.push(`سطر ${n}: استبدلنا console.log بـ print في بايثون.`);
+            cur = cur.replace(/console\.log\s*\((.*)\)/g, "print($1)");
+          }
+        } else if (lang === "cpp") {
+          if (/^(cout|cin)\b/.test(trim) && !trim.endsWith(";")) {
+            issues.push(`سطر ${n}: ينقصه (;) في نهاية جملة C++.`);
+            cur = cur + ";";
+          }
+          if (/\bprint\s*\((.*)\)/.test(cur)) {
+            issues.push(`سطر ${n}: في C++ نستخدم cout << ... << endl بدل print().`);
+            cur = cur.replace(/\bprint\s*\((.*)\)/g, "cout << $1 << endl;");
+          }
+          if (/\b(True|False)\b/.test(cur)) {
+            issues.push(`سطر ${n}: في C++ تُكتب true / false بأحرف صغيرة.`);
+            cur = cur.replace(/\bTrue\b/g, "true").replace(/\bFalse\b/g, "false");
+          }
+        } else if (lang === "rust") {
+          if (/^let\s+[a-zA-Z_]\w*\s*=/.test(trim) && !trim.endsWith(";")) {
+            issues.push(`سطر ${n}: ينقصه (;) في نهاية جملة let في Rust.`);
+            cur = cur + ";";
+          }
+          if (/\bprintln\s*\(/.test(cur) && !/println!/.test(cur)) {
+            issues.push(`سطر ${n}: في Rust الطباعة ماكرو وتحتاج علامة تعجب println!().`);
+            cur = cur.replace(/\bprintln\s*\(/g, "println!(");
+          }
+          if (/\bprint\s*\((.*)\)/.test(cur) && !/println!/.test(cur)) {
+            issues.push(`سطر ${n}: استبدلنا print() بـ println!() في Rust.`);
+            cur = cur.replace(/\bprint\s*\((.*)\)/g, "println!($1)");
+          }
+        } else if (lang === "js") {
+          if (/if\s*\([^=<>!]*=[^=].*\)/.test(cur)) {
+            issues.push(`سطر ${n}: استخدام (=) داخل if يسبب إسناداً وليس مقارنة؛ استخدم (===).`);
+            cur = cur.replace(/(if\s*\([^)]*?[^=!<>])=([^=][^)]*\))/g, "$1===$2");
+          }
+          if (/\bprint\s*\((.*)\)/.test(cur)) {
+            issues.push(`سطر ${n}: في JS نستخدم console.log() بدل print().`);
+            cur = cur.replace(/\bprint\s*\((.*)\)/g, "console.log($1)");
+          }
+          if (/\b(True|False)\b/.test(cur)) {
+            cur = cur.replace(/\bTrue\b/g, "true").replace(/\bFalse\b/g, "false");
+          }
+        }
+
+        fixedLines.push(cur);
+      });
+
+      const fixedCode = fixedLines.join("\n");
+      document.getElementById("errFixedEditor").value = fixedCode;
+      if (applyFix) {
+        document.getElementById("errInputEditor").value = fixedCode;
+      }
+
+      const rep = document.getElementById("errReportBox");
+      if (!issues.length) {
+        rep.style.color = "var(--green)";
+        rep.textContent = `✅ لم يتم رصد أخطاء شائعة في كود (${lang.toUpperCase()}).`;
+      } else {
+        rep.style.color = "#fde047";
+        rep.textContent = `⚠️ تم رصد ${issues.length} ملاحظة/خطأ (${lang.toUpperCase()}):\n- ` + issues.join("\n- ");
+      }
+    }
+
+    function sendFixedToPlayground() {
+      const fixed = document.getElementById("errFixedEditor").value || document.getElementById("errInputEditor").value;
+      if (!fixed.trim()) return;
+      document.getElementById("playgroundEditor").value = fixed;
+      const lessonsTabBtn = document.querySelector(".tab-btn");
+      if (lessonsTabBtn) showTab("lessonsTab", lessonsTabBtn);
+      runPlayground();
+      document.getElementById("playgroundBox").scrollIntoView({ behavior: "smooth" });
+    }
+
+
+    let liveAiTimer = null;
+    let lastInlineFix = "";
+
+    function detectCodeLangFromText(code) {
+      if (/println!|fn main\s*\(|let\s+mut\s+|use\s+std::/.test(code)) return "rust";
+      if (/#include\s*<|std::cout|cout\s*<<|using\s+namespace\s+std/.test(code)) return "cpp";
+      if (/console\.log\s*\(|const\s+\w+\s*=|=>/.test(code)) return "js";
+      return codeLang;
+    }
+
+    function diagnoseInlineCode(code, targetLang) {
+      const lines = code.split(/\r?\n/);
+      const issues = [];
+      const fixedLines = [];
+
+      lines.forEach((line, idx) => {
+        const n = idx + 1;
+        let cur = line;
+        const trim = cur.trim();
+        if (!trim) { fixedLines.push(cur); return; }
+
+        const unquotedAssign = cur.match(/^(\s*(?:let(?:\s+mut)?|const|var)?\s*[a-zA-Z_]\w*\s*=\s*)([a-zA-Z_\u0600-\u06FF][a-zA-Z0-9_\u0600-\u06FF]*)(\s*;?\s*)$/);
+        if (unquotedAssign && !["true","false","null","None","True","False"].includes(unquotedAssign[2])) {
+          issues.push(`سطر ${n}: نص غير محاط بعلامات تنصيص (${unquotedAssign[2]})`);
+          cur = `${unquotedAssign[1]}"${unquotedAssign[2]}"${unquotedAssign[3]}`;
+        }
+
+        if (targetLang === "python") {
+          if (/^(if|elif|else|for|while|def|class)\b/.test(trim) && !trim.endsWith(":")) {
+            issues.push(`سطر ${n}: ينقصه (:)`);
+            cur = cur + ":";
+          }
+          if (/\b(true|false|null)\b/.test(cur)) {
+            issues.push(`سطر ${n}: استخدم True / False / None`);
+            cur = cur.replace(/\btrue\b/g, "True").replace(/\bfalse\b/g, "False").replace(/\bnull\b/g, "None");
+          }
+          if (/console\.log\s*\((.*)\)/.test(cur)) {
+            issues.push(`سطر ${n}: console.log → print`);
+            cur = cur.replace(/console\.log\s*\((.*)\)/g, "print($1)");
+          }
+        } else if (targetLang === "cpp") {
+          if (/^(cout|cin)\b/.test(trim) && !trim.endsWith(";")) {
+            issues.push(`سطر ${n}: ينقصه (;)`);
+            cur = cur + ";";
+          }
+          if (/\bprint\s*\((.*)\)/.test(cur)) {
+            issues.push(`سطر ${n}: print → cout`);
+            cur = cur.replace(/\bprint\s*\((.*)\)/g, "cout << $1 << endl;");
+          }
+        } else if (targetLang === "rust") {
+          if (/^let\s+[a-zA-Z_]\w*\s*=/.test(trim) && !trim.endsWith(";")) {
+            issues.push(`سطر ${n}: ينقصه (;)`);
+            cur = cur + ";";
+          }
+          if (/\bprintln\s*\(/.test(cur) && !/println!/.test(cur)) {
+            issues.push(`سطر ${n}: println → println!`);
+            cur = cur.replace(/\bprintln\s*\(/g, "println!(");
+          }
+          if (/\bprint\s*\((.*)\)/.test(cur) && !/println!/.test(cur)) {
+            issues.push(`سطر ${n}: print → println!`);
+            cur = cur.replace(/\bprint\s*\((.*)\)/g, "println!($1)");
+          }
+        } else if (targetLang === "js") {
+          if (/if\s*\([^=<>!]*=[^=].*\)/.test(cur)) {
+            issues.push(`سطر ${n}: استخدم === داخل if`);
+            cur = cur.replace(/(if\s*\([^)]*?[^=!<>])=([^=][^)]*\))/g, "$1===$2");
+          }
+          if (/\bprint\s*\((.*)\)/.test(cur)) {
+            issues.push(`سطر ${n}: print → console.log`);
+            cur = cur.replace(/\bprint\s*\((.*)\)/g, "console.log($1)");
+          }
+        }
+
+        fixedLines.push(cur);
+      });
+
+      return { issues, fixed: fixedLines.join("\n") };
+    }
+
+    function updateLiveAiDiagnostics() {
+      const ed = document.getElementById("playgroundEditor");
+      const statusEl = document.getElementById("liveAiStatus");
+      const issuesEl = document.getElementById("liveAiIssues");
+      if (!ed || !statusEl || !issuesEl) return;
+
+      const code = ed.value;
+      const detected = detectCodeLangFromText(code);
+      const { issues, fixed } = diagnoseInlineCode(code, codeLang);
+      lastInlineFix = fixed;
+
+      const mismatch = detected !== codeLang && code.trim().length > 0;
+      if (!issues.length && !mismatch) {
+        statusEl.style.color = "var(--green)";
+        statusEl.textContent = `🤖 مساعد الأخطاء المباشر: لا توجد أخطاء (${codeLang.toUpperCase()})`;
+        issuesEl.textContent = "";
+      } else {
+        statusEl.style.color = "#fde047";
+        statusEl.textContent = mismatch
+          ? `🤖 تنبيه: الكود يبدو بـ (${detected.toUpperCase()}) وأنت على (${codeLang.toUpperCase()})`
+          : `🤖 تم رصد ${issues.length} ملاحظة أثناء الكتابة`;
+        const lines = [...issues];
+        if (mismatch) lines.unshift(`يمكنك الضغط على «تحويل للغة الحالية» لتحويله إلى ${codeLang.toUpperCase()}.`);
+        issuesEl.textContent = "• " + lines.join("\n• ");
+      }
+    }
+
+    function applyInlineAiFix() {
+      const ed = document.getElementById("playgroundEditor");
+      if (!ed) return;
+      updateLiveAiDiagnostics();
+      if (lastInlineFix && lastInlineFix !== ed.value) {
+        ed.value = lastInlineFix;
+        updateLiveAiDiagnostics();
+        runPlayground();
+      }
+    }
+
+    function convertEditorToCurrentLang() {
+      const ed = document.getElementById("playgroundEditor");
+      if (!ed) return;
+      const lines = ed.value.split(/\r?\n/);
+      const out = lines.map(line => {
+        const t = line.trim();
+        if (!t) return line;
+        const mPrint = t.match(/^(?:print|console\.log|println!)\s*\((.*)\);?$/);
+        if (mPrint) {
+          let inner = mPrint[1].trim();
+          if (codeLang === "python") return `print(${inner})`;
+          if (codeLang === "cpp") return `cout << ${inner} << endl;`;
+          if (codeLang === "rust") {
+            if (!inner.includes(",") && !inner.includes("{}")) inner = `"{}", ${inner}`;
+            return `println!(${inner});`;
+          }
+          if (codeLang === "js") return `console.log(${inner});`;
+        }
+        const mVar = t.match(/^(?:let(?:\s+mut)?|const|int|double|string)?\s*([a-zA-Z_]\w*)\s*=\s*(.+?);?$/);
+        if (mVar) {
+          const name = mVar[1], val = mVar[2].trim();
+          if (codeLang === "python") return `${name} = ${val}`;
+          if (codeLang === "cpp") return `auto ${name} = ${val};`;
+          if (codeLang === "rust") return `let mut ${name} = ${val};`;
+          if (codeLang === "js") return `let ${name} = ${val};`;
+        }
+        return line;
+      });
+      ed.value = out.join("\n");
+      updateLiveAiDiagnostics();
+      runPlayground();
+    }
+
+
+    let lastAiReplyText = "أهلاً بك! اسألني عن لغات البرمجة.";
+    let aiRecognition = null;
+
+    function appendAiMessage(sender, text, isUser = false) {
+      const box = document.getElementById("aiChatMessages");
+      if (!box) return;
+      const div = document.createElement("div");
+      div.style.padding = "8px 10px";
+      div.style.borderRadius = "6px";
+      div.style.whiteSpace = "pre-wrap";
+      if (isUser) {
+        div.style.background = "#17253b";
+        div.style.borderRight = "3px solid var(--cyan)";
+        div.innerHTML = `<strong>أنت:</strong> ${escapeHtml(text)}`;
+      } else {
+        div.style.background = "#1e2433";
+        div.style.borderRight = "3px solid var(--purple)";
+        div.innerHTML = `<strong>${escapeHtml(sender)}:</strong> ${escapeHtml(text)}`;
+        lastAiReplyText = text;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function buildAiProgrammingReply(question) {
+      const q = question.toLowerCase();
+      const edCode = (document.getElementById("playgroundEditor")?.value || "").trim();
+
+      if (q.includes("كود") || q.includes("خطأ") || q.includes("code") || q.includes("error")) {
+        const diag = diagnoseInlineCode(edCode, codeLang);
+        if (diag.issues.length) {
+          return `فحصت كودك الحالي على (${codeLang.toUpperCase()}) ووجدت:
+• ${diag.issues.join("
+• ")}
+يمكنك الضغط على «إصلاح فوري في المحرر» لتطبيقه.`;
+        }
+        return `كودك الحالي على (${codeLang.toUpperCase()}) يبدو سليماً من حيث القواعد الأساسية. هل تريد تحويله إلى لغة أخرى أو تحسينه؟`;
+      }
+      if (q.includes("rust") && (q.includes("c++") || q.includes("cpp") || q.includes("فرق") || q.includes("مقارنة"))) {
+        return "الفرق الأهم بين Rust و C++:
+• Rust تفرض أمان الذاكرة وقت الترجمة عبر الملكية (Ownership) والاستعارة (& / &mut) بدون جامع قمامة.
+• C++ تمنحك تحكماً مباشراً جداً ومرونة واسعة، لكنها تتطلب حذراً أكبر مع المؤشرات والذاكرة.";
+      }
+      if (q.includes("python") && (q.includes("c++") || q.includes("js") || q.includes("فرق") || q.includes("مقارنة"))) {
+        return "الفرق السريع:
+• Python: أسرع في الكتابة والنماذج والبيانات، وتعتمد على المسافات البادئة.
+• JavaScript: لغة الويب الأساسية وتعمل في المتصفح وNode.js.
+• C++ و Rust: أداء عالٍ جداً للأنظمة والألعاب والمحركات.";
+      }
+      if (q.includes("تكرار") || q.includes("loop") || q.includes("for") || q.includes("while")) {
+        return "الحلقات حسب اللغة:
+• Python: for i in range(5):
+• C++: for (int i=0; i<5; i++) {}
+• Rust: for i in 0..5 {}
+• JS: for (let i=0; i<5; i++) {}";
+      }
+      if (q.includes("شرط") || q.includes("if") || q.includes("match") || q.includes("switch")) {
+        return "الجمل الشرطية:
+• Python: if / elif / else مع (:)
+• C++ و JS: if / else if / else + switch
+• Rust: if تعبير يرجع قيمة + match للمطابقة الشاملة.";
+      }
+      if (q.includes("مكتبة") || q.includes("import") || q.includes("include") || q.includes("cargo") || q.includes("pip")) {
+        return "إدارة المكتبات:
+• Python: import / from ... import و pip install
+• C++: #include <...>
+• Rust: use std::... و cargo add
+• JS: import / export و npm install";
+      }
+      return `بخصوص (${codeLang.toUpperCase()}): سؤالك "${question}" ممتاز. حدد هل تريد مقارنة بين لغتين، أم شرح ميزة (شروط، تكرار، مكتبات، ذاكرة)، أم مراجعة الكود الموجود في المحرر.`;
+    }
+
+    function sendAiChat() {
+      const inp = document.getElementById("aiChatInput");
+      if (!inp) return;
+      const q = inp.value.trim();
+      if (!q) return;
+      appendAiMessage("أنت", q, true);
+      const reply = buildAiProgrammingReply(q);
+      appendAiMessage("AI", reply, false);
+      inp.value = "";
+    }
+
+    function askAiTopic(topic) {
+      const prompts = {
+        compare: "قارن بين Python و C++ و Rust و JavaScript",
+        loops: "اشرح حلقات التكرار في اللغات الأربع",
+        cond: "اشرح الجمل الشرطية و match و switch",
+        libs: "كيف أستخدم المكتبات في كل لغة؟"
+      };
+      const q = prompts[topic] || "اشرح لغات البرمجة";
+      appendAiMessage("أنت", q, true);
+      appendAiMessage("AI", buildAiProgrammingReply(q), false);
+    }
+
+    function clearAiChat() {
+      const box = document.getElementById("aiChatMessages");
+      if (box) {
+        box.innerHTML = `<div style="background:#1e2433;border-right:3px solid var(--purple);padding:8px 10px;border-radius:6px;"><strong>AI:</strong> تم مسح المحادثة. اسألني عن أي لغة برمجة.</div>`;
+      }
+    }
+
+    function speakLastAiReply() {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(lastAiReplyText);
+      const voices = speechSynthesis.getVoices();
+      const v = voices[parseInt(document.getElementById("voiceSelect")?.value || "0", 10)];
+      if (v) { u.voice = v; u.lang = v.lang; }
+      speechSynthesis.speak(u);
+    }
+
+    function toggleVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById("aiVoiceBtn");
+      if (!SR) {
+        appendAiMessage("AI", "المتصفح الحالي لا يدعم الإدخال الصوتي المباشر؛ يمكنك الكتابة مباشرة.", false);
+        return;
+      }
+      if (aiRecognition) {
+        try { aiRecognition.stop(); } catch (e) {}
+        aiRecognition = null;
+        if (btn) btn.textContent = "🎤 تحدث";
+        return;
+      }
+      const rec = new SR();
+      rec.lang = uiLang === "en" ? "en-US" : "ar-SA";
+      rec.interimResults = false;
+      aiRecognition = rec;
+      if (btn) btn.textContent = "⏹ إيقاف";
+      rec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript || "";
+        const inp = document.getElementById("aiChatInput");
+        if (inp && transcript) {
+          inp.value = transcript;
+          sendAiChat();
+        }
+      };
+      rec.onend = () => {
+        aiRecognition = null;
+        if (btn) btn.textContent = "🎤 تحدث";
+      };
+      rec.onerror = () => {
+        aiRecognition = null;
+        if (btn) btn.textContent = "🎤 تحدث";
+      };
+      rec.start();
+    }
+
+
+    let studioActiveFile = "main";
+    const studioBuffers = {
+      python: {
+        main: 'import math
+
+nums = [12, 4, 29, 7, 19]
+print("Max:", max(nums))
+print("Sqrt 144:", math.sqrt(144))',
+        helper: 'def greet(name):
+    return f"Welcome, {name}"',
+        tests: 'assert max([1, 5, 2]) == 5
+print("All Python tests passed!")'
+      },
+      js: {
+        main: 'const nums = [12, 4, 29, 7, 19];
+console.log("Max:", Math.max(...nums));
+console.log("Sorted:", [...nums].sort((a,b)=>a-b));',
+        helper: 'export const add = (a, b) => a + b;',
+        tests: 'console.assert(Math.max(2, 9) === 9, "Max failed");
+console.log("All JS tests passed!");'
+      },
+      cpp: {
+        main: '#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    vector<int> v = {12, 4, 29, 7, 19};
+    cout << *max_element(v.begin(), v.end()) << endl;
+    return 0;
+}',
+        helper: 'int square(int x) { return x * x; }',
+        tests: '// Test square(4) == 16'
+      },
+      rust: {
+        main: 'fn main() {
+    let nums = vec![12, 4, 29, 7, 19];
+    let max_val = nums.iter().max().unwrap();
+    println!("Max: {}", max_val);
+}',
+        helper: 'pub fn add(a: i32, b: i32) -> i32 { a + b }',
+        tests: '// cargo test'
+      },
+      html: {
+        main: '<!DOCTYPE html>
+<html><head><style>body{font-family:sans-serif;background:#111;color:#fff;padding:24px;}button{padding:10px 16px;border-radius:8px;border:0;background:#22c55e;font-weight:700;cursor:pointer;}</style></head><body><h2>تجربة حية</h2><button onclick="c.textContent=+c.textContent+1">زيادة</button> <span id="c">0</span></body></html>',
+        helper: '/* CSS / إضافات */',
+        tests: '<!-- اختبارات واجهة -->'
+      }
+    };
+
+    function syncStudioEditor() {
+      const lang = document.getElementById("studioLang")?.value || "python";
+      const ed = document.getElementById("studioEditor");
+      const wrap = document.getElementById("studioPreviewWrap");
+      if (!ed) return;
+      ed.value = studioBuffers[lang]?.[studioActiveFile] || "";
+      if (wrap) wrap.style.display = lang === "html" ? "block" : "none";
+      ["main", "helper", "tests"].forEach(k => {
+        const btn = document.getElementById(`studioFile${k === "main" ? 1 : k === "helper" ? 2 : 3}Btn`);
+        if (btn) btn.className = k === studioActiveFile ? "btn play-btn" : "btn";
+      });
+    }
+
+    function onStudioLangChange() {
+      studioActiveFile = "main";
+      syncStudioEditor();
+      runStudioCode();
+    }
+
+    function switchStudioFile(fileKey) {
+      const lang = document.getElementById("studioLang")?.value || "python";
+      const ed = document.getElementById("studioEditor");
+      if (ed && studioBuffers[lang]) {
+        studioBuffers[lang][studioActiveFile] = ed.value;
+      }
+      studioActiveFile = fileKey;
+      syncStudioEditor();
+    }
+
+    function insertStudioLibrary() {
+      const lib = document.getElementById("studioLib")?.value || "";
+      const lang = document.getElementById("studioLang")?.value || "python";
+      const ed = document.getElementById("studioEditor");
+      if (!lib || !ed) return;
+      const snippets = {
+        math: {
+          python: "
+import math
+print(math.pi, math.pow(2, 8))",
+          js: "
+console.log(Math.PI, Math.pow(2, 8));",
+          cpp: "
+#include <cmath>
+// pow(2, 8)",
+          rust: "
+println!("{}", 2_i32.pow(8));",
+          html: "
+<!-- Math.PI ready -->"
+        },
+        random: {
+          python: "
+import random
+print(random.randint(1, 100))",
+          js: "
+console.log(Math.floor(Math.random() * 100) + 1);",
+          cpp: "
+#include <cstdlib>
+// rand() % 100",
+          rust: "
+// use rand::Rng;",
+          html: ""
+        },
+        json: {
+          python: "
+import json
+print(json.dumps({'ok': True}))",
+          js: "
+console.log(JSON.stringify({ ok: true }));",
+          cpp: "
+// nlohmann/json.hpp",
+          rust: "
+// serde_json",
+          html: ""
+        },
+        ds: {
+          python: "
+arr = [1, 2, 3]; arr.append(4); print(arr)",
+          js: "
+const arr = [1, 2, 3]; arr.push(4); console.log(arr);",
+          cpp: "
+vector<int> extra = {1, 2, 3};",
+          rust: "
+let mut extra = vec![1, 2, 3]; extra.push(4);",
+          html: ""
+        },
+        algo: {
+          python: "
+def binary_search(a, x):
+    l, r = 0, len(a)-1
+    while l <= r:
+        m = (l+r)//2
+        if a[m] == x: return m
+        elif a[m] < x: l = m+1
+        else: r = m-1
+    return -1",
+          js: "
+const bsearch = (a, x) => a.indexOf(x);",
+          cpp: "
+// binary_search(v.begin(), v.end(), target)",
+          rust: "
+// nums.binary_search(&target)",
+          html: ""
+        }
+      };
+      const add = snippets[lib]?.[lang] || "";
+      if (add) {
+        ed.value += add;
+        if (studioBuffers[lang]) studioBuffers[lang][studioActiveFile] = ed.value;
+      }
+      document.getElementById("studioLib").value = "";
+    }
+
+    function runStudioCode() {
+      const lang = document.getElementById("studioLang")?.value || "python";
+      const ed = document.getElementById("studioEditor");
+      const outEl = document.getElementById("studioOutput");
+      if (!ed || !outEl) return;
+      if (studioBuffers[lang]) studioBuffers[lang][studioActiveFile] = ed.value;
+
+      if (lang === "html") {
+        const frame = document.getElementById("studioPreview");
+        if (frame) frame.srcdoc = ed.value;
+        outEl.textContent = "تم تحديث المعاينة الحية أسفل المحرر.";
+        return;
+      }
+
+      if (lang === "js") {
+        const logs = [];
+        const fakeConsole = {
+          log: (...a) => logs.push(a.join(" ")),
+          assert: (cond, msg) => { if (!cond) logs.push("Assertion failed: " + msg); }
+        };
+        try {
+          new Function("console", ed.value)(fakeConsole);
+          outEl.textContent = logs.length ? logs.join("
+") : "تم التنفيذ بدون مخرجات.";
+        } catch (e) {
+          outEl.textContent = "خطأ JS: " + e.message;
+        }
+        return;
+      }
+
+      // Reuse lightweight runner for Python/C++/Rust preview
+      const prev = document.getElementById("playgroundEditor").value;
+      document.getElementById("playgroundEditor").value = ed.value;
+      runPlayground();
+      outEl.textContent = document.getElementById("playgroundOutput").textContent;
+      document.getElementById("playgroundEditor").value = prev;
+    }
+
+    function clearStudio() {
+      const lang = document.getElementById("studioLang")?.value || "python";
+      const ed = document.getElementById("studioEditor");
+      if (ed) ed.value = "";
+      if (studioBuffers[lang]) studioBuffers[lang][studioActiveFile] = "";
+      document.getElementById("studioOutput").textContent = "";
+    }
+
+    function downloadStudioFile() {
+      const lang = document.getElementById("studioLang")?.value || "python";
+      const extMap = { python: "py", js: "js", cpp: "cpp", rust: "rs", html: "html" };
+      const content = document.getElementById("studioEditor")?.value || "";
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${studioActiveFile}.${extMap[lang] || "txt"}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
     function checkQ(qNum, ok) {
       if (answered.has(qNum)) return;
       answered.add(qNum);
@@ -1381,10 +2394,34 @@ print(f"x = {x}")</textarea>
       document.getElementById("quizResult").textContent = `نتيجتك حتى الآن: ${quizScore} / 2`;
     }
 
-    document.getElementById("searchInput").addEventListener("input", e => renderLessons(e.target.value));
-    applyUILanguage();
-    renderLessons();
-    runPlayground();
+    let searchTimer = null;
+    document.getElementById("searchInput").addEventListener("input", e => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => renderLessons(e.target.value), 120);
+    });
+    function safeBoot() {
+      try { applyUILanguage(); } catch (err) { console.error(err); }
+      try { applyDictLangFocus(); renderLangVideos(); renderLessons(); } catch (err) { console.error(err); }
+      try {
+        const ed = document.getElementById("playgroundEditor");
+        if (ed && !ed.dataset.aiBound) {
+          ed.dataset.aiBound = "1";
+          ed.addEventListener("input", () => {
+            clearTimeout(liveAiTimer);
+            liveAiTimer = setTimeout(updateLiveAiDiagnostics, 180);
+          });
+        }
+        updateLiveAiDiagnostics();
+        runPlayground();
+      } catch (err) { console.error(err); }
+      try { if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); populateVoices(false); } } catch (err) {}
+      try { syncStudioEditor(); } catch (err) {}
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", safeBoot, { once: true });
+    } else {
+      safeBoot();
+    }
   </script>
 </body>
 </html>
