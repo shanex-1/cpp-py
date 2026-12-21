@@ -962,71 +962,43 @@ print(f"x = {x}")</textarea>
 
     const rustLessons = [
       { id: "rs-io", title: "1. الطباعة والإخراج (println! / print! / {:?})", items: [
-        { title: "ماكرو الطباعة في رست", spoken: "في رست الطباعة تتم عبر ماكرو ينتهي بعلامة تعجب مثل println! وتدعم تنسيق القيم داخل {}.", voice: "برنت إل إن تطبع في رست مع علامة التعجب.", code: 'let name = "Ali";
-let level = 5;
-println!("Player: {} | Lv.{}", name, level);', out: "Player: Ali | Lv.5", tokens: [["println!()", "ماكرو طباعة مع سطر جديد."], ["{}", "مكان إدراج القيمة."], ["let", "تعريف متغير ثابت افتراضياً."]] }
+        { title: "ماكرو الطباعة في رست", spoken: "في رست الطباعة تتم عبر ماكرو ينتهي بعلامة تعجب مثل println! وتدعم تنسيق القيم داخل {}.", voice: "برنت إل إن تطبع في رست مع علامة التعجب.", code: 'let name = "Ali";\nlet level = 5;\nprintln!("Player: {} | Lv.{}", name, level);', out: "Player: Ali | Lv.5", tokens: [["println!()", "ماكرو طباعة مع سطر جديد."], ["{}", "مكان إدراج القيمة."], ["let", "تعريف متغير ثابت افتراضياً."]] }
       ]},
       { id: "rs-vars", title: "2. المتغيرات والملكية (let / mut / & / &mut)", items: [
-        { title: "التعديل والملكية والاستعارة", spoken: "let mut تسمح بتعديل المتغير، والاستعارة &mut تعطي مرجعاً قابلاً للتعديل مع الحفاظ على أمان الذاكرة.", voice: "ليت ميوت للتعديل والاستعارة في رست.", code: 'let mut score = 10;
-score += 5;
-println!("{}", score);', out: "15", tokens: [["let mut", "متغير قابل للتعديل."], ["&T", "استعارة للقراءة فقط."], ["&mut T", "استعارة للتعديل."]] }
+        { title: "التعديل والملكية والاستعارة", spoken: "let mut تسمح بتعديل المتغير، والاستعارة &mut تعطي مرجعاً قابلاً للتعديل مع الحفاظ على أمان الذاكرة.", voice: "ليت ميوت للتعديل والاستعارة في رست.", code: 'let mut score = 10;\nscore += 5;\nprintln!("{}", score);', out: "15", tokens: [["let mut", "متغير قابل للتعديل."], ["&T", "استعارة للقراءة فقط."], ["&mut T", "استعارة للتعديل."]] }
       ]},
       { id: "rs-cond", title: "3. الجمل الشرطية و match (if / else / match)", items: [
-        { title: "الشروط ومطابقة الأنماط", spoken: "if في رست تعبير يمكن إرجاع قيمته، و match تفحص الحالات بدقة شاملة.", voice: "إف وماتش في رست.", code: 'let grade = 88;
-let rank = if grade >= 90 { "A" } else if grade >= 80 { "B" } else { "C" };
-println!("{}", rank);', out: "B", tokens: [["if ... { }", "تعبير شرطي بدون أقواس إجبارية."], ["match", "مطابقة شاملة للحالات."], ["_", "الحالة الافتراضية."]] }
+        { title: "الشروط ومطابقة الأنماط", spoken: "if في رست تعبير يمكن إرجاع قيمته، و match تفحص الحالات بدقة شاملة.", voice: "إف وماتش في رست.", code: 'let grade = 88;\nlet rank = if grade >= 90 { "A" } else if grade >= 80 { "B" } else { "C" };\nprintln!("{}", rank);', out: "B", tokens: [["if ... { }", "تعبير شرطي بدون أقواس إجبارية."], ["match", "مطابقة شاملة للحالات."], ["_", "الحالة الافتراضية."]] }
       ]},
       { id: "rs-loops", title: "4. التكرار (for / while / loop / break)", items: [
-        { title: "المدى والحلقات في رست", spoken: "0..4 مدى من 0 إلى 3، و break تخرج من الحلقة فوراً.", voice: "حلقات فور ووايل في رست.", code: 'for i in 1..=3 {
-    println!("{}", i);
-}', out: "1
-2
-3", tokens: [["1..=3", "مدى شامل من 1 إلى 3."], ["for", "تكرار على مدى أو مجموعة."], ["break", "خروج فوري."]] }
+        { title: "المدى والحلقات في رست", spoken: "0..4 مدى من 0 إلى 3، و break تخرج من الحلقة فوراً.", voice: "حلقات فور ووايل في رست.", code: 'for i in 1..=3 {\n    println!("{}", i);\n}', out: "1\n2\n3", tokens: [["1..=3", "مدى شامل من 1 إلى 3."], ["for", "تكرار على مدى أو مجموعة."], ["break", "خروج فوري."]] }
       ]},
       { id: "rs-funcs", title: "5. الدوال والإرجاع (fn / ->)", items: [
-        { title: "تعريف الدوال في رست", spoken: "fn تعرّف الدالة و -> تحدد نوع الإرجاع، وآخر تعبير بدون فاصلة منقوطة يُرجع تلقائياً.", voice: "إف إن لتعريف الدوال في رست.", code: 'fn add(a: i32, b: i32) -> i32 {
-    a + b
-}
-println!("{}", add(7, 8));', out: "15", tokens: [["fn", "تعريف دالة."], ["-> i32", "نوع الإرجاع."], ["a + b", "إرجاع ضمني بدون ;."]] }
+        { title: "تعريف الدوال في رست", spoken: "fn تعرّف الدالة و -> تحدد نوع الإرجاع، وآخر تعبير بدون فاصلة منقوطة يُرجع تلقائياً.", voice: "إف إن لتعريف الدوال في رست.", code: 'fn add(a: i32, b: i32) -> i32 {\n    a + b\n}\nprintln!("{}", add(7, 8));', out: "15", tokens: [["fn", "تعريف دالة."], ["-> i32", "نوع الإرجاع."], ["a + b", "إرجاع ضمني بدون ;."]] }
       ]},
       { id: "rs-libs", title: "6. الوحدات و Cargo (use / mod / cargo)", items: [
-        { title: "استيراد الوحدات في رست", spoken: "use تستورد الأدوات من المكتبة القياسية أو الحزم الخارجية المثبتة عبر Cargo.", voice: "يوز لاستيراد الوحدات في رست.", code: 'use std::cmp::max;
-println!("{}", max(12, 25));', out: "25", tokens: [["use", "استيراد وحدة أو دالة."], ["::", "فصل المسارات."], ["cargo run", "بناء وتشغيل المشروع."]] }
+        { title: "استيراد الوحدات في رست", spoken: "use تستورد الأدوات من المكتبة القياسية أو الحزم الخارجية المثبتة عبر Cargo.", voice: "يوز لاستيراد الوحدات في رست.", code: 'use std::cmp::max;\nprintln!("{}", max(12, 25));', out: "25", tokens: [["use", "استيراد وحدة أو دالة."], ["::", "فصل المسارات."], ["cargo run", "بناء وتشغيل المشروع."]] }
       ]}
     ];
 
     const jsLessons = [
       { id: "js-io", title: "1. الطباعة والقوالب (console.log / Template Literals)", items: [
-        { title: "الطباعة ودمج المتغيرات في JS", spoken: "console.log تطبع النتائج، والقوالب العكسية ` ` تدمج المتغيرات بسهولة عبر ${}.", voice: "كونسول دوت لوج تطبع في جافا سكربت.", code: 'const name = "Ali";
-const level = 5;
-console.log(`Player: ${name} | Lv.${level}`);', out: "Player: Ali | Lv.5", tokens: [["console.log()", "طباعة في الطرفية أو المتصفح."], ["const", "ثابت لا يُعاد إسناده."], ["${ }", "دمج متغير داخل قالب نصي."]] }
+        { title: "الطباعة ودمج المتغيرات في JS", spoken: "console.log تطبع النتائج، والقوالب العكسية ` ` تدمج المتغيرات بسهولة عبر ${}.", voice: "كونسول دوت لوج تطبع في جافا سكربت.", code: 'const name = "Ali";\nconst level = 5;\nconsole.log(`Player: ${name} | Lv.${level}`);', out: "Player: Ali | Lv.5", tokens: [["console.log()", "طباعة في الطرفية أو المتصفح."], ["const", "ثابت لا يُعاد إسناده."], ["${ }", "دمج متغير داخل قالب نصي."]] }
       ]},
       { id: "js-vars", title: "2. المتغيرات والأنواع (const / let / ===)", items: [
-        { title: "تعريف المتغيرات والمقارنة الصارمة", spoken: "استخدم const للثوابت و let للمتغيرات، و === للمقارنة دون تحويل تلقائي للأنواع.", voice: "كونست وليت في جافا سكربت.", code: 'let x = 10;
-const bonus = 5;
-console.log(x + bonus, x === 10);', out: "15 true", tokens: [["let", "متغير بنطاق كتلة."], ["const", "قيمة ثابتة."], ["===", "مقارنة صارمة للقيمة والنوع."]] }
+        { title: "تعريف المتغيرات والمقارنة الصارمة", spoken: "استخدم const للثوابت و let للمتغيرات، و === للمقارنة دون تحويل تلقائي للأنواع.", voice: "كونست وليت في جافا سكربت.", code: 'let x = 10;\nconst bonus = 5;\nconsole.log(x + bonus, x === 10);', out: "15 true", tokens: [["let", "متغير بنطاق كتلة."], ["const", "قيمة ثابتة."], ["===", "مقارنة صارمة للقيمة والنوع."]] }
       ]},
       { id: "js-cond", title: "3. الجمل الشرطية والمنطق (if / else if / switch)", items: [
-        { title: "اتخاذ القرار في جافا سكربت", spoken: "if و else if و else تحدد المسار، و && و || تربط الشروط.", voice: "إف وإلس في جافا سكربت.", code: 'const score = 85;
-if (score >= 90) console.log("A");
-else if (score >= 80) console.log("B");
-else console.log("C");', out: "B", tokens: [["if / else if", "فحص الشروط."], ["&& / ||", "روابط منطقية."], ["? :", "شرط مختصر."]] }
+        { title: "اتخاذ القرار في جافا سكربت", spoken: "if و else if و else تحدد المسار، و && و || تربط الشروط.", voice: "إف وإلس في جافا سكربت.", code: 'const score = 85;\nif (score >= 90) console.log("A");\nelse if (score >= 80) console.log("B");\nelse console.log("C");', out: "B", tokens: [["if / else if", "فحص الشروط."], ["&& / ||", "روابط منطقية."], ["? :", "شرط مختصر."]] }
       ]},
       { id: "js-loops", title: "4. التكرار والمصفوفات (for / for..of / map)", items: [
-        { title: "حلقات التكرار في JS", spoken: "for..of تمر على عناصر المصفوفة مباشرة، و map تحوّل العناصر إلى مصفوفة جديدة.", voice: "حلقات فور وماب في جافا سكربت.", code: 'const nums = [1, 2, 3];
-for (const n of nums) {
-  console.log(n * 2);
-}', out: "2
-4
-6", tokens: [["for..of", "المرور على قيم المصفوفة."], ["map()", "تحويل عناصر المصفوفة."], ["break", "إنهاء الحلقة."]] }
+        { title: "حلقات التكرار في JS", spoken: "for..of تمر على عناصر المصفوفة مباشرة، و map تحوّل العناصر إلى مصفوفة جديدة.", voice: "حلقات فور وماب في جافا سكربت.", code: 'const nums = [1, 2, 3];\nfor (const n of nums) {\n  console.log(n * 2);\n}', out: "2\n4\n6", tokens: [["for..of", "المرور على قيم المصفوفة."], ["map()", "تحويل عناصر المصفوفة."], ["break", "إنهاء الحلقة."]] }
       ]},
       { id: "js-funcs", title: "5. الدوال والدوال السهمية (function / =>)", items: [
-        { title: "بناء الدوال في جافا سكربت", spoken: "يمكن كتابة الدوال بـ function أو بصيغة سهمية مختصرة =>.", voice: "الدوال السهمية في جافا سكربت.", code: 'const add = (a, b) => a + b;
-console.log(add(7, 8));', out: "15", tokens: [["=>", "دالة سهمية مختصرة."], ["return", "إرجاع النتيجة."], ["function", "تعريف دالة تقليدية."]] }
+        { title: "بناء الدوال في جافا سكربت", spoken: "يمكن كتابة الدوال بـ function أو بصيغة سهمية مختصرة =>.", voice: "الدوال السهمية في جافا سكربت.", code: 'const add = (a, b) => a + b;\nconsole.log(add(7, 8));', out: "15", tokens: [["=>", "دالة سهمية مختصرة."], ["return", "إرجاع النتيجة."], ["function", "تعريف دالة تقليدية."]] }
       ]},
       { id: "js-libs", title: "6. الوحدات والمكتبات (import / export / Math)", items: [
-        { title: "استخدام الوحدات والمكتبات", spoken: "ES Modules تستخدم import و export لتقسيم الكود، و Math توفر دوال رياضية جاهزة.", voice: "إمبورت وإكسبورت في جافا سكربت.", code: 'const root = Math.sqrt(81);
-console.log(root);', out: "9", tokens: [["import / export", "مشاركة الدوال بين الملفات."], ["Math", "مكتبة رياضية مدمجة."], ["npm", "مدير حزم جافا سكربت."]] }
+        { title: "استخدام الوحدات والمكتبات", spoken: "ES Modules تستخدم import و export لتقسيم الكود، و Math توفر دوال رياضية جاهزة.", voice: "إمبورت وإكسبورت في جافا سكربت.", code: 'const root = Math.sqrt(81);\nconsole.log(root);', out: "9", tokens: [["import / export", "مشاركة الدوال بين الملفات."], ["Math", "مكتبة رياضية مدمجة."], ["npm", "مدير حزم جافا سكربت."]] }
       ]}
     ];
 
@@ -1605,18 +1577,11 @@ console.log(root);', out: "9", tokens: [["import / export", "مشاركة الد
 
       if (codeLang === "rust") {
         if (isLib) {
-          code = 'use std::cmp::max;
-fn main() {
-    println!("{}", max(12, 25));
-}';
+          code = 'use std::cmp::max;\nfn main() {\n    println!("{}", max(12, 25));\n}';
           explainAr = "استوردنا max من المكتبة القياسية std::cmp لطباعة أكبر قيمة، وprintln! تطبع النتيجة.";
           explainEn = "Imported max from std::cmp to print the larger value; println! outputs it.";
         } else if (isCond) {
-          code = 'fn main() {
-    let x = 12;
-    let label = if x > 10 { "Big" } else { "Small" };
-    println!("{}", label);
-}';
+          code = 'fn main() {\n    let x = 12;\n    let label = if x > 10 { "Big" } else { "Small" };\n    println!("{}", label);\n}';
           explainAr = "في Rust تعبير if يرجع قيمة مباشرة، وmatch تستخدم للمطابقة الشاملة.";
           explainEn = "In Rust, if is an expression that returns a value; match handles exhaustive patterns.";
         } else if (isLoop) {
@@ -1636,12 +1601,7 @@ fn main() {
           explainAr = `عرّفنا دالة add بنوع إرجاع i32 لجمع ${nums[0]} و ${nums[1]} بدون فاصلة منقوطة في الإرجاع.`;
           explainEn = `Defined add returning i32 to sum ${nums[0]} and ${nums[1]} via implicit return.`;
         } else if (isFunc) {
-          code = 'fn greet(name: &str) {
-    println!("Hello, {}", name);
-}
-fn main() {
-    greet("Ali");
-}';
+          code = 'fn greet(name: &str) {\n    println!("Hello, {}", name);\n}\nfn main() {\n    greet("Ali");\n}';
           explainAr = "عرّفنا دالة تستقبل نصاً مستعاراً (&str) وتطبعه بأمان دون نقل الملكية.";
           explainEn = "Defined a function taking a borrowed string slice (&str) and printing it safely.";
         } else {
@@ -1654,14 +1614,11 @@ fn main() {
         }
       } else if (codeLang === "js") {
         if (isLib) {
-          code = 'import { sqrt } from "./math.js"; // أو استخدم Math مباشرة
-console.log(Math.sqrt(64));';
+          code = 'import { sqrt } from "./math.js"; // أو استخدم Math مباشرة\nconsole.log(Math.sqrt(64));';
           explainAr = "في JS نستخدم ES Modules (import/export) للملفات، وMath مكتبة مدمجة للدوال الرياضية.";
           explainEn = "JS uses ES Modules (import/export) across files, and Math provides built-in math functions.";
         } else if (isCond) {
-          code = 'const x = 12;
-const status = x > 10 ? "Big" : "Small";
-console.log(status);';
+          code = 'const x = 12;\nconst status = x > 10 ? "Big" : "Small";\nconsole.log(status);';
           explainAr = "استخدمنا const للثابت والشرط الثلاثي (? :) مع المقارنة الصارمة.";
           explainEn = "Used const with a ternary expression (? :) and strict comparisons.";
         } else if (isLoop) {
@@ -1677,10 +1634,7 @@ console.log(add(${nums[0]}, ${nums[1]}));`;
           explainAr = `دالة سهمية (Arrow Function) تجمع ${nums[0]} و ${nums[1]} وتطبع النتيجة.`;
           explainEn = `An arrow function adding ${nums[0]} and ${nums[1]} and logging the result.`;
         } else if (isFunc) {
-          code = 'function greet(name) {
-  return `Hello, ${name}`;
-}
-console.log(greet("Ali"));';
+          code = 'function greet(name) {\n  return `Hello, ${name}`;\n}\nconsole.log(greet("Ali"));';
           explainAr = "عرّفنا دالة ودمجنا المتغير داخل Template Literal باستخدام ` `.";
           explainEn = "Defined a function and interpolated the variable using a template literal.";
         } else {
@@ -1691,13 +1645,11 @@ console.log(greet("Ali"));';
         }
       } else if (codeLang === "cpp") {
         if (isLib) {
-          code = '#include <cmath>
-cout << sqrt(64) << endl;';
+          code = '#include <cmath>\ncout << sqrt(64) << endl;';
           explainAr = "ضمّنا مكتبة <cmath> لاستخدام دالة الجذر التربيعي sqrt.";
           explainEn = "Included <cmath> to use the sqrt math function.";
         } else if (isCond) {
-          code = 'int x = 12;
-if (x > 10) { cout << "Big" << endl; }';
+          code = 'int x = 12;\nif (x > 10) { cout << "Big" << endl; }';
           explainAr = "جملة if في C++ تتحقق من الشرط داخل ( ) وتنفذ الكتلة بين { }.";
           explainEn = "C++ if checks the condition in ( ) and runs the block inside { }.";
         } else if (isLoop) {
@@ -1717,14 +1669,11 @@ if (x > 10) { cout << "Big" << endl; }';
         }
       } else {
         if (isLib) {
-          code = 'import math
-print(int(math.sqrt(64)))';
+          code = 'import math\nprint(int(math.sqrt(64)))';
           explainAr = "استدعينا مكتبة math وحوّلنا ناتج الجذر إلى عدد صحيح عبر int().";
           explainEn = "Imported math and cast the square root result to int.";
         } else if (isCond) {
-          code = 'x = 12
-if x > 10:
-    print("Big")';
+          code = 'x = 12\nif x > 10:\n    print("Big")';
           explainAr = "في بايثون نستخدم : والمسافة البادئة لتحديد جسم شرط if.";
           explainEn = "Python uses : and indentation to define the if block.";
         } else if (isLoop) {
@@ -2130,42 +2079,62 @@ ${outEl.textContent}`;
         const diag = diagnoseInlineCode(edCode, codeLang);
         if (diag.issues.length) {
           return `فحصت كودك الحالي على (${codeLang.toUpperCase()}) ووجدت:
-• ${diag.issues.join("
-• ")}
+• ${diag.issues.join("\n• ")}
 يمكنك الضغط على «إصلاح فوري في المحرر» لتطبيقه.`;
         }
         return `كودك الحالي على (${codeLang.toUpperCase()}) يبدو سليماً من حيث القواعد الأساسية. هل تريد تحويله إلى لغة أخرى أو تحسينه؟`;
       }
       if (q.includes("rust") && (q.includes("c++") || q.includes("cpp") || q.includes("فرق") || q.includes("مقارنة"))) {
-        return "الفرق الأهم بين Rust و C++:
-• Rust تفرض أمان الذاكرة وقت الترجمة عبر الملكية (Ownership) والاستعارة (& / &mut) بدون جامع قمامة.
-• C++ تمنحك تحكماً مباشراً جداً ومرونة واسعة، لكنها تتطلب حذراً أكبر مع المؤشرات والذاكرة.";
+        return "الفرق الأهم بين Rust و C++:\n• Rust تفرض أمان الذاكرة وقت الترجمة عبر الملكية (Ownership) والاستعارة (& / &mut) بدون جامع قمامة.\n• C++ تمنحك تحكماً مباشراً جداً ومرونة واسعة، لكنها تتطلب حذراً أكبر مع المؤشرات والذاكرة.";
       }
       if (q.includes("python") && (q.includes("c++") || q.includes("js") || q.includes("فرق") || q.includes("مقارنة"))) {
-        return "الفرق السريع:
-• Python: أسرع في الكتابة والنماذج والبيانات، وتعتمد على المسافات البادئة.
-• JavaScript: لغة الويب الأساسية وتعمل في المتصفح وNode.js.
-• C++ و Rust: أداء عالٍ جداً للأنظمة والألعاب والمحركات.";
+        return "الفرق السريع:\n• Python: أسرع في الكتابة والنماذج والبيانات، وتعتمد على المسافات البادئة.\n• JavaScript: لغة الويب الأساسية وتعمل في المتصفح وNode.js.\n• C++ و Rust: أداء عالٍ جداً للأنظمة والألعاب والمحركات.";
       }
       if (q.includes("تكرار") || q.includes("loop") || q.includes("for") || q.includes("while")) {
-        return "الحلقات حسب اللغة:
-• Python: for i in range(5):
-• C++: for (int i=0; i<5; i++) {}
-• Rust: for i in 0..5 {}
-• JS: for (let i=0; i<5; i++) {}";
+        return "الحلقات حسب اللغة:\n• Python: for i in range(5):\n• C++: for (int i=0; i<5; i++) {}\n• Rust: for i in 0..5 {}\n• JS: for (let i=0; i<5; i++) {}";
       }
       if (q.includes("شرط") || q.includes("if") || q.includes("match") || q.includes("switch")) {
-        return "الجمل الشرطية:
-• Python: if / elif / else مع (:)
-• C++ و JS: if / else if / else + switch
-• Rust: if تعبير يرجع قيمة + match للمطابقة الشاملة.";
+        return "الجمل الشرطية:\n• Python: if / elif / else مع (:)\n• C++ و JS: if / else if / else + switch\n• Rust: if تعبير يرجع قيمة + match للمطابقة الشاملة.";
       }
       if (q.includes("مكتبة") || q.includes("import") || q.includes("include") || q.includes("cargo") || q.includes("pip")) {
-        return "إدارة المكتبات:
-• Python: import / from ... import و pip install
-• C++: #include <...>
-• Rust: use std::... و cargo add
-l      speechSynthesis.cancel();
+        return "إدارة المكتبات:\n• Python: import / from ... import و pip install\n• C++: #include <...>\n• Rust: use std::... و cargo add\n• JS: import / export و npm install";
+      }
+      return `بخصوص (${codeLang.toUpperCase()}): سؤالك "${question}" ممتاز. حدد هل تريد مقارنة بين لغتين، أم شرح ميزة (شروط، تكرار، مكتبات، ذاكرة)، أم مراجعة الكود الموجود في المحرر.`;
+    }
+
+    function sendAiChat() {
+      const inp = document.getElementById("aiChatInput");
+      if (!inp) return;
+      const q = inp.value.trim();
+      if (!q) return;
+      appendAiMessage("أنت", q, true);
+      const reply = buildAiProgrammingReply(q);
+      appendAiMessage("AI", reply, false);
+      inp.value = "";
+    }
+
+    function askAiTopic(topic) {
+      const prompts = {
+        compare: "قارن بين Python و C++ و Rust و JavaScript",
+        loops: "اشرح حلقات التكرار في اللغات الأربع",
+        cond: "اشرح الجمل الشرطية و match و switch",
+        libs: "كيف أستخدم المكتبات في كل لغة؟"
+      };
+      const q = prompts[topic] || "اشرح لغات البرمجة";
+      appendAiMessage("أنت", q, true);
+      appendAiMessage("AI", buildAiProgrammingReply(q), false);
+    }
+
+    function clearAiChat() {
+      const box = document.getElementById("aiChatMessages");
+      if (box) {
+        box.innerHTML = `<div style="background:#1e2433;border-right:3px solid var(--purple);padding:8px 10px;border-radius:6px;"><strong>AI:</strong> تم مسح المحادثة. اسألني عن أي لغة برمجة.</div>`;
+      }
+    }
+
+    function speakLastAiReply() {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(lastAiReplyText);
       ensureVoicesLoaded(); const voices = speechSynthesis.getVoices();
       const v = voices[parseInt(document.getElementById("voiceSelect")?.value || "0", 10)];
@@ -2214,50 +2183,27 @@ l      speechSynthesis.cancel();
     let studioActiveFile = "main";
     const studioBuffers = {
       python: {
-        main: 'import math
-
-nums = [12, 4, 29, 7, 19]
-print("Max:", max(nums))
-print("Sqrt 144:", math.sqrt(144))',
-        helper: 'def greet(name):
-    return f"Welcome, {name}"',
-        tests: 'assert max([1, 5, 2]) == 5
-print("All Python tests passed!")'
+        main: 'import math\n\nnums = [12, 4, 29, 7, 19]\nprint("Max:", max(nums))\nprint("Sqrt 144:", math.sqrt(144))',
+        helper: 'def greet(name):\n    return f"Welcome, {name}"',
+        tests: 'assert max([1, 5, 2]) == 5\nprint("All Python tests passed!")'
       },
       js: {
-        main: 'const nums = [12, 4, 29, 7, 19];
-console.log("Max:", Math.max(...nums));
-console.log("Sorted:", [...nums].sort((a,b)=>a-b));',
+        main: 'const nums = [12, 4, 29, 7, 19];\nconsole.log("Max:", Math.max(...nums));\nconsole.log("Sorted:", [...nums].sort((a,b)=>a-b));',
         helper: 'export const add = (a, b) => a + b;',
-        tests: 'console.assert(Math.max(2, 9) === 9, "Max failed");
-console.log("All JS tests passed!");'
+        tests: 'console.assert(Math.max(2, 9) === 9, "Max failed");\nconsole.log("All JS tests passed!");'
       },
       cpp: {
-        main: '#include <iostream>
-#include <vector>
-#include <algorithm>
-using namespace std;
-
-int main() {
-    vector<int> v = {12, 4, 29, 7, 19};
-    cout << *max_element(v.begin(), v.end()) << endl;
-    return 0;
-}',
+        main: '#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    vector<int> v = {12, 4, 29, 7, 19};\n    cout << *max_element(v.begin(), v.end()) << endl;\n    return 0;\n}',
         helper: 'int square(int x) { return x * x; }',
         tests: '// Test square(4) == 16'
       },
       rust: {
-        main: 'fn main() {
-    let nums = vec![12, 4, 29, 7, 19];
-    let max_val = nums.iter().max().unwrap();
-    println!("Max: {}", max_val);
-}',
+        main: 'fn main() {\n    let nums = vec![12, 4, 29, 7, 19];\n    let max_val = nums.iter().max().unwrap();\n    println!("Max: {}", max_val);\n}',
         helper: 'pub fn add(a: i32, b: i32) -> i32 { a + b }',
         tests: '// cargo test'
       },
       html: {
-        main: '<!DOCTYPE html>
-<html><head><style>body{font-family:sans-serif;background:#111;color:#fff;padding:24px;}button{padding:10px 16px;border-radius:8px;border:0;background:#22c55e;font-weight:700;cursor:pointer;}</style></head><body><h2>تجربة حية</h2><button onclick="c.textContent=+c.textContent+1">زيادة</button> <span id="c">0</span></body></html>',
+        main: '<!DOCTYPE html>\n<html><head><style>body{font-family:sans-serif;background:#111;color:#fff;padding:24px;}button{padding:10px 16px;border-radius:8px;border:0;background:#22c55e;font-weight:700;cursor:pointer;}</style></head><body><h2>تجربة حية</h2><button onclick="c.textContent=+c.textContent+1">زيادة</button> <span id="c">0</span></body></html>',
         helper: '/* CSS / إضافات */',
         tests: '<!-- اختبارات واجهة -->'
       }
@@ -2299,26 +2245,21 @@ int main() {
       if (!lib || !ed) return;
       const snippets = {
         math: {
-          python: "import math
-print(math.pi, math.pow(2, 8))",
+          python: "import math\nprint(math.pi, math.pow(2, 8))",
           js: "console.log(Math.PI, Math.pow(2, 8));",
-          cpp: "#include <cmath>
-// pow(2, 8)",
-          rust: "println!("{}", 2_i32.pow(8));",
+          cpp: "#include <cmath>\n// pow(2, 8)",
+          rust: "println!(\"{}\", 2_i32.pow(8));",
           html: "<!-- Math.PI ready -->"
         },
         random: {
-          python: "import random
-print(random.randint(1, 100))",
+          python: "import random\nprint(random.randint(1, 100))",
           js: "console.log(Math.floor(Math.random() * 100) + 1);",
-          cpp: "#include <cstdlib>
-// rand() % 100",
+          cpp: "#include <cstdlib>\n// rand() % 100",
           rust: "// use rand::Rng;",
           html: ""
         },
         json: {
-          python: "import json
-print(json.dumps({'ok': True}))",
+          python: "import json\nprint(json.dumps({'ok': True}))",
           js: "console.log(JSON.stringify({ ok: true }));",
           cpp: "// nlohmann/json.hpp",
           rust: "// serde_json",
@@ -2332,14 +2273,7 @@ print(json.dumps({'ok': True}))",
           html: ""
         },
         algo: {
-          python: "def binary_search(a, x):
-    l, r = 0, len(a)-1
-    while l <= r:
-        m = (l+r)//2
-        if a[m] == x: return m
-        elif a[m] < x: l = m+1
-        else: r = m-1
-    return -1",
+          python: "def binary_search(a, x):\n    l, r = 0, len(a)-1\n    while l <= r:\n        m = (l+r)//2\n        if a[m] == x: return m\n        elif a[m] < x: l = m+1\n        else: r = m-1\n    return -1",
           js: "const bsearch = (a, x) => a.indexOf(x);",
           cpp: "// binary_search(v.begin(), v.end(), target)",
           rust: "// nums.binary_search(&target)",
