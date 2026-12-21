@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دليل بايثون و C++ و Rust و JavaScript الشامل (v18)</title>
+  <title>Workbench v20 — Python, C++, Rust & JS Engineering Suite</title>
   <style>
     :root {
       --bg-dark: #14171c;
@@ -369,7 +369,7 @@
     .player-header { background: #1d2026; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); }
     .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .progress-bar { width: 100%; height: 4px; background: #2a2e36; }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--py), var(--yellow)); transition: width 0.08s linear; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--py), var(--yellow));  }
     .code-area { padding: 14px 16px; font-family: Consolas, monospace; font-size: 14px; white-space: pre-wrap; min-height: 50px; }
     .terminal { background: #0c0e11; border-top: 1px solid var(--border); padding: 10px 16px; font-family: Consolas, monospace; font-size: 13px; color: var(--green); white-space: pre-wrap; display: none; }
     .terminal.visible { display: block; }
@@ -389,13 +389,91 @@
       aside { width: 100%; height: auto; position: relative; border: none; border-bottom: 1px solid var(--border); }
       main { padding: 18px 14px; width: 100%; }
     }
+  
+    :root {
+      --bg-dark: #0b0e14;
+      --bg-panel: #111622;
+      --bg-card: #151b2b;
+      --bg-code: #090c12;
+      --border: #232c42;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --py: #3b82f6;
+      --cpp: #06b6d4;
+      --yellow: #eab308;
+      --green: #10b981;
+      --cyan: #22d3ee;
+      --purple: #8b5cf6;
+      --red: #f43f5e;
+    }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-dark);
+      letter-spacing: -0.01em;
+    }
+    aside {
+      background: rgba(17, 22, 34, 0.96);
+      border-left: 1px solid var(--border);
+      
+    }
+    .hero {
+      background: linear-gradient(125deg, #101726 0%, #152238 60%, #0d1320 100%);
+      border: 1px solid #2a3954;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .box, .card, .playground {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    }
+    .tab-btn {
+      background: #101624;
+      border-color: #263149;
+      font-weight: 600;
+      font-size: 13px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      border-color: transparent;
+    }
+    .playground-editor, .code-area, .cmd-input, .playground-output {
+      font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+      font-variant-ligatures: contextual;
+    }
+    .btn {
+      background: #1a2234;
+      border-color: #2e3b57;
+      font-weight: 600;
+      transition: background 0.12s ease;
+    }
+    .btn:hover { background: #2563eb; border-color: #3b82f6; }
+    .btn.run-btn { background: #059669; border-color: #10b981; color: #ecfdf5; }
+    .btn.voice-btn { background: #4f46e5; border-color: #6366f1; }
+    .card h3 { font-size: 15.5px; color: #f1f5f9; }
+    .spoken-explain {
+      background: #101622;
+      border-right: 3px solid #38bdf8;
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+    .section-title { font-size: 16.5px; letter-spacing: 0.01em; color: #e2e8f0; }
+
+  
+    .tabs { gap: 6px; }
+    .tab-btn { padding: 7px 12px; font-size: 12.5px; border-radius: 7px; }
+    .box, .card, .playground, .hero { box-shadow: none; }
+    .switch-btn { transition: none; }
+    .btn { transition: none; }
+
   </style>
 </head>
 <body>
   <aside>
     <div class="brand">
       <div class="brand-badge" id="brandBadge">PY</div>
-      <h1 id="brandTitle">دليل بايثون و C++ (v18)</h1>
+      <h1 id="brandTitle">دليل بايثون و C++ (v20)</h1>
     </div>
 
     <div class="switch-row" style="flex-wrap:wrap;">
@@ -414,7 +492,7 @@
     <button class="sound-toggle" id="resetUiBtn" onclick="resetUiState()" style="margin-bottom:8px;">♻️ إعادة ضبط الواجهة (فك التعليق)</button>
 
     <div class="voice-box">
-      <div id="voiceInfo">جاري فحص أصوات الجهاز...</div>
+      <div id="voiceInfo">الأصوات: جاهزة عند الطلب</div>
       <select class="voice-select" id="voiceSelect"></select>
     </div>
 
@@ -424,26 +502,26 @@
 
   <main>
     <div class="hero" id="heroBox">
-      <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v18)</h2>
+      <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v20)</h2>
       <p id="heroDesc">قاموس كامل لكل الأوامر + الجمل الشرطية + التكرار + استخدام المكتبات في كلا اللغتين، مع محرر و AI و CMD وصوت واختبار.</p>
       <div id="langVideosBox" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('lessonsTab', this)">📖 الدروس والمحرر</button>
-      <button class="tab-btn" onclick="showTab('dictTab', this)">📚 قاموس الأوامر الكامل</button>
-      <button class="tab-btn" onclick="showTab('deepTab', this)">🧠 شرح مفصل لكل لغة</button>
-      <button class="tab-btn" onclick="showTab('mistakesTab', this)">⚠️ أخطاء شائعة وحلولها</button>
-      <button class="tab-btn" onclick="showTab('cheatTab', this)">📋 مقارنة وملخص سريع</button>
-      <button class="tab-btn" onclick="showTab('quizTab', this)">✅ اختبار سريع</button>
-      <button class="tab-btn" onclick="showTab('studioTab', this)">💻 لوحة البرمجة المستقلة</button>
+      <button class="tab-btn active" onclick="showTab('lessonsTab', this)">Docs & Runner</button>
+      <button class="tab-btn" onclick="showTab('dictTab', this)">API & Syntax Index</button>
+      <button class="tab-btn" onclick="showTab('deepTab', this)">Architecture Notes</button>
+      <button class="tab-btn" onclick="showTab('mistakesTab', this)">Diagnostics & Fixes</button>
+      <button class="tab-btn" onclick="showTab('cheatTab', this)">Matrix</button>
+      <button class="tab-btn" onclick="showTab('quizTab', this)">Verification</button>
+      <button class="tab-btn" onclick="showTab('studioTab', this)">IDE Studio</button>
     </div>
 
     <!-- TAB 1: Lessons + Playground -->
     <div class="panel active" id="lessonsTab">
       <div class="playground" id="playgroundBox">
         <div class="playground-header">
-          <span class="playground-title" id="playgroundTitle">🧪 مساحة التدريب وتنفيذ الأوامر</span>
+          <span class="playground-title" id="playgroundTitle">Workspace Runner</span>
           <div class="controls">
             <button class="btn run-btn" onclick="runPlayground()">▶ تشغيل الكود</button>
             <button class="btn" onclick="clearPlayground()">مسح</button>
@@ -460,7 +538,7 @@ print(f"x = {x}")</textarea>
         
         <div id="liveAiBar" style="background:#171b24;border-top:1px solid var(--border);padding:10px 14px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <span id="liveAiStatus" style="font-size:12.5px;font-weight:700;color:var(--green);">🤖 مساعد الأخطاء المباشر: جاهز</span>
+            <span id="liveAiStatus" style="font-size:12.5px;font-weight:700;color:var(--green);">Static Analyzer: Ready</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn play-btn" onclick="applyInlineAiFix()">✨ إصلاح فوري في المحرر</button>
               <button class="btn voice-btn" onclick="convertEditorToCurrentLang()">🔄 تحويل للغة الحالية</button>
@@ -472,7 +550,7 @@ print(f"x = {x}")</textarea>
         
         <div id="aiChatPanel" style="background:#141821;border-top:1px solid var(--border);padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <span style="font-size:13px;font-weight:700;color:#e9d5ff;">💬 لوحة النقاش المباشر مع الذكاء الصناعي (لغات البرمجة)</span>
+            <span style="font-size:13px;font-weight:700;color:#e9d5ff;">AI Technical Copilot</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn" onclick="askAiTopic('compare')">مقارنة اللغات</button>
               <button class="btn" onclick="askAiTopic('loops')">الحلقات</button>
@@ -740,7 +818,7 @@ print(f"x = {x}")</textarea>
       </div>
 
       <div class="box">
-        <h3>⚠️ أخطاء شائعة وحلولها الفورية</h3>
+        <h3>Diagnostics & Fixes الفورية</h3>
         <div class="grid-2">
           <div class="tip-card">
             <h4>جمع نصوص بدل الأرقام (Python)</h4>
@@ -761,7 +839,7 @@ print(f"x = {x}")</textarea>
     <!-- TAB 5: Cheat Sheet -->
     <div class="panel" id="cheatTab">
       <div class="box">
-        <h3>📋 مقارنة وملخص سريع</h3>
+        <h3>Matrix</h3>
         <table class="dict-table">
           <thead><tr><th>المفهوم</th><th>Python</th><th>C++</th><th>Rust</th><th>JavaScript</th></tr></thead>
           <tbody>
@@ -778,7 +856,7 @@ print(f"x = {x}")</textarea>
     <!-- TAB 6: Mini Quiz -->
     <div class="panel" id="quizTab">
       <div class="box">
-        <h3>✅ اختبار سريع للتثبيت</h3>
+        <h3>Verification للتثبيت</h3>
         <div class="quiz-q">
           <p>1. ما ناتج <code>int("4") + 6</code> في بايثون؟</p>
           <div class="quiz-opts">
@@ -805,7 +883,7 @@ print(f"x = {x}")</textarea>
       <div class="box" style="border-color:var(--cyan);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
-            <h3 style="margin-bottom:4px;">💻 لوحة البرمجة المستقلة (Standalone Coding Studio)</h3>
+            <h3 style="margin-bottom:4px;">IDE Studio (Standalone Coding Studio)</h3>
             <p style="color:var(--muted);font-size:13px;">مساحة كتابة وتجربة منفصلة بالكامل عن الدروس، مع مكتبات جاهزة وقوالب متعددة الملفات وتشغيل فوري.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -850,7 +928,7 @@ print(f"x = {x}")</textarea>
       </div>
     </div>
 
-        <footer>نسخة v18 • قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت</footer>
+        <footer>نسخة v20 • قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت</footer>
   </main>
 
   <script>
@@ -1242,22 +1320,22 @@ console.log(root);', out: "9", tokens: [["import / export", "مشاركة الد
 
     const i18n = {
       ar: {
-        brandTitle: "دليل بايثون و C++ (v18)",
+        brandTitle: "دليل بايثون و C++ (v20)",
         soundOn: "🔊 أصوات الكيبورد: مفعّلة",
         soundOff: "🔇 أصوات الكيبورد: مكتومة",
         voiceInfo: (ar, en) => `أصوات الجهاز: عربي (${ar}) • إنجليزي (${en})`,
         searchPlaceholder: "ابحث عن أمر أو كلمة...",
-        heroTitle: "دليل بايثون و C++ الشامل (نسخة v18)",
+        heroTitle: "دليل بايثون و C++ الشامل (نسخة v20)",
         heroDesc: "قاموس كامل لكل الأوامر + الجمل الشرطية + التكرار + استخدام المكتبات في كلا اللغتين، مع محرر و AI و CMD وصوت واختبار.",
         tabs: [
-          "📖 الدروس والمحرر",
-          "📚 قاموس الأوامر الكامل",
-          "🧠 شرح مفصل لكل لغة",
-          "⚠️ أخطاء شائعة وحلولها",
-          "📋 مقارنة وملخص سريع",
-          "✅ اختبار سريع"
+          "Docs & Runner",
+          "API & Syntax Index",
+          "Architecture Notes",
+          "Diagnostics & Fixes",
+          "Matrix",
+          "Verification"
         ],
-        playgroundTitle: "🧪 مساحة التدريب وتنفيذ الأوامر",
+        playgroundTitle: "Workspace Runner",
         runBtn: "▶ تشغيل الكود",
         clearBtn: "مسح",
         aiPlaceholder: "اكتب ما تريد: اطبع go، اجمع 5 و 7، شرط، تكرار، مكتبة",
@@ -1272,15 +1350,15 @@ console.log(root);', out: "9", tokens: [["import / export", "مشاركة الد
         pyDictTitle: "🐍 قاموس أوامر بايثون الكامل (Python)",
         cppDictTitle: "⚙️ قاموس أوامر C++ الكامل (C++)",
         dictHeaders: ["التصنيف", "الأمر / الكومند", "الشرح والمثال"],
-        footer: "نسخة v18 • ترجمة كاملة عربي/إنجليزي + قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت"
+        footer: "نسخة v20 • ترجمة كاملة عربي/إنجليزي + قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت"
       },
       en: {
-        brandTitle: "Python & C++ Guide (v18)",
+        brandTitle: "Python & C++ Guide (v20)",
         soundOn: "🔊 Key Sounds: ON",
         soundOff: "🔇 Key Sounds: OFF",
         voiceInfo: (ar, en) => `Device Voices: Arabic (${ar}) • English (${en})`,
         searchPlaceholder: "Search a command or keyword...",
-        heroTitle: "Complete Python & C++ Guide (v18)",
+        heroTitle: "Complete Python & C++ Guide (v20)",
         heroDesc: "Full command dictionary + conditionals + loops + libraries in both languages, with editor, AI, CMD, TTS, and quiz.",
         tabs: [
           "📖 Lessons & Editor",
@@ -1305,7 +1383,7 @@ console.log(root);', out: "9", tokens: [["import / export", "مشاركة الد
         pyDictTitle: "🐍 Complete Python Command Dictionary",
         cppDictTitle: "⚙️ Complete C++ Command Dictionary",
         dictHeaders: ["Category", "Command", "Description & Example"],
-        footer: "v18 • Full AR/EN UI translation + Dictionary + Conditionals + Loops + Libraries + Editor + AI + CMD + TTS"
+        footer: "v20 • Full AR/EN UI translation + Dictionary + Conditionals + Loops + Libraries + Editor + AI + CMD + TTS"
       }
     };
 
@@ -1395,8 +1473,13 @@ console.log(root);', out: "9", tokens: [["import / export", "مشاركة الد
     }
 
     function populateVoices(autoSelect = false) {
-      if (!("speechSynthesis" in window)) return;
-      const voices = window.speechSynthesis.getVoices();
+      const infoEl = document.getElementById("voiceInfo");
+      if (!("speechSynthesis" in window)) {
+        if (infoEl) infoEl.textContent = "TTS غير مدعوم";
+        return;
+      }
+      let voices = [];
+      try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
       const sel = document.getElementById("voiceSelect");
       sel.innerHTML = "";
       voices.forEach((v, i) => {
@@ -1489,7 +1572,7 @@ console.log(root);', out: "9", tokens: [["import / export", "مشاركة الد
       if (!("speechSynthesis" in window)) return;
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(decodeURIComponent(document.getElementById(`card-${pid}`).dataset.voice));
-      const voices = speechSynthesis.getVoices();
+      ensureVoicesLoaded(); const voices = speechSynthesis.getVoices();
       const v = voices[parseInt(document.getElementById("voiceSelect").value, 10)];
       if (v) { u.voice = v; u.lang = v.lang; }
       speechSynthesis.speak(u);
@@ -2121,7 +2204,7 @@ ${outEl.textContent}`;
       if (!("speechSynthesis" in window)) return;
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(lastAiReplyText);
-      const voices = speechSynthesis.getVoices();
+      ensureVoicesLoaded(); const voices = speechSynthesis.getVoices();
       const v = voices[parseInt(document.getElementById("voiceSelect")?.value || "0", 10)];
       if (v) { u.voice = v; u.lang = v.lang; }
       speechSynthesis.speak(u);
@@ -2253,58 +2336,40 @@ int main() {
       if (!lib || !ed) return;
       const snippets = {
         math: {
-          python: "
-import math
+          python: "import math
 print(math.pi, math.pow(2, 8))",
-          js: "
-console.log(Math.PI, Math.pow(2, 8));",
-          cpp: "
-#include <cmath>
+          js: "console.log(Math.PI, Math.pow(2, 8));",
+          cpp: "#include <cmath>
 // pow(2, 8)",
-          rust: "
-println!("{}", 2_i32.pow(8));",
-          html: "
-<!-- Math.PI ready -->"
+          rust: "println!("{}", 2_i32.pow(8));",
+          html: "<!-- Math.PI ready -->"
         },
         random: {
-          python: "
-import random
+          python: "import random
 print(random.randint(1, 100))",
-          js: "
-console.log(Math.floor(Math.random() * 100) + 1);",
-          cpp: "
-#include <cstdlib>
+          js: "console.log(Math.floor(Math.random() * 100) + 1);",
+          cpp: "#include <cstdlib>
 // rand() % 100",
-          rust: "
-// use rand::Rng;",
+          rust: "// use rand::Rng;",
           html: ""
         },
         json: {
-          python: "
-import json
+          python: "import json
 print(json.dumps({'ok': True}))",
-          js: "
-console.log(JSON.stringify({ ok: true }));",
-          cpp: "
-// nlohmann/json.hpp",
-          rust: "
-// serde_json",
+          js: "console.log(JSON.stringify({ ok: true }));",
+          cpp: "// nlohmann/json.hpp",
+          rust: "// serde_json",
           html: ""
         },
         ds: {
-          python: "
-arr = [1, 2, 3]; arr.append(4); print(arr)",
-          js: "
-const arr = [1, 2, 3]; arr.push(4); console.log(arr);",
-          cpp: "
-vector<int> extra = {1, 2, 3};",
-          rust: "
-let mut extra = vec![1, 2, 3]; extra.push(4);",
+          python: "arr = [1, 2, 3]; arr.append(4); print(arr)",
+          js: "const arr = [1, 2, 3]; arr.push(4); console.log(arr);",
+          cpp: "vector<int> extra = {1, 2, 3};",
+          rust: "let mut extra = vec![1, 2, 3]; extra.push(4);",
           html: ""
         },
         algo: {
-          python: "
-def binary_search(a, x):
+          python: "def binary_search(a, x):
     l, r = 0, len(a)-1
     while l <= r:
         m = (l+r)//2
@@ -2312,12 +2377,9 @@ def binary_search(a, x):
         elif a[m] < x: l = m+1
         else: r = m-1
     return -1",
-          js: "
-const bsearch = (a, x) => a.indexOf(x);",
-          cpp: "
-// binary_search(v.begin(), v.end(), target)",
-          rust: "
-// nums.binary_search(&target)",
+          js: "const bsearch = (a, x) => a.indexOf(x);",
+          cpp: "// binary_search(v.begin(), v.end(), target)",
+          rust: "// nums.binary_search(&target)",
           html: ""
         }
       };
@@ -2387,6 +2449,15 @@ const bsearch = (a, x) => a.indexOf(x);",
       URL.revokeObjectURL(a.href);
     }
 
+
+    let voicesLoadedOnce = false;
+    function ensureVoicesLoaded() {
+      if (voicesLoadedOnce || !("speechSynthesis" in window)) return;
+      voicesLoadedOnce = true;
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+      populateVoices(false);
+    }
+
     function checkQ(qNum, ok) {
       if (answered.has(qNum)) return;
       answered.add(qNum);
@@ -2397,24 +2468,38 @@ const bsearch = (a, x) => a.indexOf(x);",
     let searchTimer = null;
     document.getElementById("searchInput").addEventListener("input", e => {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => renderLessons(e.target.value), 120);
+      searchTimer = setTimeout(() => renderLessons(e.target.value), 240);
     });
+    
+    function emergencyUnstick() {
+      try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+      try {
+        const vi = document.getElementById("voiceInfo");
+        if (vi && vi.textContent.includes("جاري")) vi.textContent = "الأصوات: جاهزة عند الطلب";
+      } catch (e) {}
+      try {
+        const content = document.getElementById("content");
+        if (content && !content.innerHTML.trim()) renderLessons("");
+      } catch (e) {}
+    }
+    setTimeout(emergencyUnstick, 600);
+
     function safeBoot() {
       try { applyUILanguage(); } catch (err) { console.error(err); }
-      try { applyDictLangFocus(); renderLangVideos(); renderLessons(); } catch (err) { console.error(err); }
+      try { renderLessons(); } catch (err) {} try { applyDictLangFocus(); renderLangVideos(); } catch (err) {}
       try {
         const ed = document.getElementById("playgroundEditor");
         if (ed && !ed.dataset.aiBound) {
           ed.dataset.aiBound = "1";
           ed.addEventListener("input", () => {
             clearTimeout(liveAiTimer);
-            liveAiTimer = setTimeout(updateLiveAiDiagnostics, 180);
+            liveAiTimer = setTimeout(updateLiveAiDiagnostics, 420);
           });
         }
         updateLiveAiDiagnostics();
         runPlayground();
       } catch (err) { console.error(err); }
-      try { if ("speechSynthesis" in window) { window.speechSynthesis.cancel(); populateVoices(false); } } catch (err) {}
+      /* deferred TTS init */
       try { syncStudioEditor(); } catch (err) {}
     }
     if (document.readyState === "loading") {
