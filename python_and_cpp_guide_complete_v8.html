@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل بايثون و C++ الشامل (نسخة v8 الشاملة) | Python & C++ Guide</title>
+  <style>
+    :root {
+      --bg-dark: #14171c;
+      --bg-panel: #1c2129;
+      --bg-card: #222832;
+      --bg-code: #0f1216;
+      --border: #333c4a;
+      --text: #eef2f7;
+      --muted: #a4b0c0;
+      --py: #3776ab;
+      --cpp: #0ea5e9;
+      --yellow: #ffd43b;
+      --green: #22c55e;
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      line-height: 1.85;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    aside {
+      width: 305px;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    html[dir="ltr"] aside { border-left: none; border-right: 1px solid var(--border); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--py), var(--yellow));
+      color: #111;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .brand-badge.cpp { background: linear-gradient(135deg, #0369a1, var(--cpp)); color: #fff; }
+    .brand h1 { font-size: 15px; }
+
+    .switch-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      background: var(--bg-code);
+      padding: 5px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .switch-btn {
+      flex: 1;
+      padding: 7px 6px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .switch-btn.active.py { background: var(--py); color: #fff; }
+    .switch-btn.active.cpp { background: var(--cpp); color: #06131d; }
+    .switch-btn.active.ui { background: var(--yellow); color: #111; }
+
+    .sound-toggle {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .sound-toggle.on { border-color: var(--green); color: var(--green); }
+
+    .voice-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .voice-select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-code);
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .nav-list a {
+      display: block;
+      padding: 8px 10px;
+      border-radius: 6px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .nav-list a:hover { background: var(--bg-card); color: var(--yellow); }
+
+    main { flex: 1; padding: 24px 30px; max-width: 1160px; margin: 0 auto; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--yellow); color: #111; border-color: var(--yellow); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .hero {
+      background: linear-gradient(135deg, #1c2129 0%, #152a3d 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+    .hero h2 { font-size: 21px; color: var(--yellow); margin-bottom: 6px; }
+    .hero.cpp-mode h2 { color: var(--cpp); }
+    .hero p { color: var(--muted); font-size: 14px; }
+
+    .box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .box h3 { color: var(--cyan); font-size: 17px; margin-bottom: 12px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+
+    .tip-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .tip-card h4 { color: var(--yellow); font-size: 15px; margin-bottom: 6px; }
+    .tip-card p { font-size: 13.5px; color: var(--text); }
+    .tip-card code { direction: ltr; display: inline-block; color: var(--cyan); background: var(--bg-code); padding: 1px 5px; border-radius: 4px; }
+
+    .dict-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+    .dict-table th, .dict-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: right; vertical-align: top; }
+    .dict-table th { background: var(--bg-panel); color: var(--yellow); }
+    .dict-table td code { direction: ltr; display: inline-block; color: var(--cyan); font-weight: 700; }
+
+    .cat-tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-code);
+      color: var(--yellow);
+      border: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+
+    .mistake-bad {
+      background: #2a1418;
+      border-right: 3px solid var(--red);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      direction: ltr;
+      text-align: left;
+      margin-bottom: 8px;
+      color: #fca5a5;
+    }
+    .mistake-good {
+      background: #12261c;
+      border-right: 3px solid var(--green);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      direction: ltr;
+      text-align: left;
+      margin-bottom: 8px;
+      color: #86efac;
+    }
+
+    .playground {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .playground-header {
+      background: #1d2026;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .playground-title { font-weight: 700; font-size: 14px; color: var(--yellow); }
+
+    .ai-strip {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #1c1926;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .ai-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid #4c3d75;
+      background: var(--bg-code);
+      color: #f3e8ff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .playground-editor {
+      width: 100%;
+      min-height: 120px;
+      background: var(--bg-code);
+      color: #e6e9ef;
+      border: none;
+      padding: 14px 16px;
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      resize: vertical;
+      outline: none;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .cmd-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #181a1f;
+      border-top: 1px solid var(--border);
+      align-items: center;
+      direction: ltr;
+    }
+    .cmd-input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-code);
+      color: var(--yellow);
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .playground-output {
+      background: #0c0e11;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: var(--green);
+      white-space: pre-wrap;
+      direction: ltr;
+      text-align: left;
+      min-height: 52px;
+    }
+
+    .btn {
+      background: #333842;
+      color: #fff;
+      border: 1px solid #4c5360;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--py); border-color: var(--py); }
+    .btn.run-btn { background: #16a34a; border-color: #22c55e; font-weight: 700; color: #07190e; }
+    .btn.voice-btn { background: var(--purple); border-color: #9e75f0; font-weight: 600; }
+    .btn.stop-btn { background: #991b1b; border-color: #ef4444; font-weight: 600; }
+    .btn.play-btn { background: var(--py); border-color: var(--py); font-weight: 600; }
+    .btn.play-btn.cpp { background: var(--cpp); border-color: var(--cpp); color: #06131d; }
+
+    section.lesson-section { margin-bottom: 28px; scroll-margin-top: 20px; }
+    .section-title { font-size: 18px; color: var(--cyan); padding-bottom: 8px; border-bottom: 2px solid var(--py); margin-bottom: 12px; }
+    .section-title.cpp { border-bottom-color: var(--cpp); }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    .spoken-explain {
+      background: #1d222b;
+      border-right: 3px solid var(--purple);
+      border-radius: 6px;
+      padding: 11px 14px;
+      margin: 10px 0 12px;
+      font-size: 13.5px;
+    }
+    .player { background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 12px; direction: ltr; text-align: left; }
+    .player-header { background: #1d2026; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); }
+    .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .progress-bar { width: 100%; height: 4px; background: #2a2e36; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--py), var(--yellow)); transition: width 0.08s linear; }
+    .code-area { padding: 14px 16px; font-family: Consolas, monospace; font-size: 14px; white-space: pre-wrap; min-height: 50px; }
+    .terminal { background: #0c0e11; border-top: 1px solid var(--border); padding: 10px 16px; font-family: Consolas, monospace; font-size: 13px; color: var(--green); white-space: pre-wrap; display: none; }
+    .terminal.visible { display: block; }
+
+    .tokens-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-top: 8px; }
+    .token-item { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 12.5px; display: flex; gap: 8px; align-items: flex-start; }
+    .token-sym { direction: ltr; font-family: Consolas, monospace; background: var(--bg-code); color: var(--yellow); padding: 2px 7px; border-radius: 4px; font-weight: 700; white-space: nowrap; }
+
+    .quiz-q { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .quiz-opts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .quiz-res { margin-top: 10px; font-weight: 700; color: var(--green); }
+
+    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 0; border-top: 1px solid var(--border); }
+
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      aside { width: 100%; height: auto; position: relative; border: none; border-bottom: 1px solid var(--border); }
+      main { padding: 18px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-badge" id="brandBadge">PY</div>
+      <h1 id="brandTitle">دليل بايثون و C++ (v8)</h1>
+    </div>
+
+    <div class="switch-row">
+      <button class="switch-btn active py" id="btnPy" onclick="switchCodeLang('python')">Python</button>
+      <button class="switch-btn cpp" id="btnCpp" onclick="switchCodeLang('cpp')">C++</button>
+    </div>
+
+    <div class="switch-row">
+      <button class="switch-btn active ui" id="btnAr" onclick="switchUILang('ar')">العربية</button>
+      <button class="switch-btn ui" id="btnEn" onclick="switchUILang('en')">English</button>
+    </div>
+
+    <button class="sound-toggle on" id="soundToggle" onclick="toggleSound()">🔊 أصوات الكيبورد: مفعّلة</button>
+
+    <div class="voice-box">
+      <div id="voiceInfo">جاري فحص أصوات الجهاز...</div>
+      <select class="voice-select" id="voiceSelect"></select>
+    </div>
+
+    <input type="text" id="searchInput" class="search-box" placeholder="ابحث عن أمر أو كلمة..." />
+    <ul class="nav-list" id="navList"></ul>
+  </aside>
+
+  <main>
+    <div class="hero" id="heroBox">
+      <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v8 الشاملة)</h2>
+      <p id="heroDesc">قاموس كامل لكل الأوامر + الجمل الشرطية + التكرار + استخدام المكتبات في كلا اللغتين، مع محرر و AI و CMD وصوت واختبار.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('lessonsTab', this)">📖 الدروس والمحرر</button>
+      <button class="tab-btn" onclick="showTab('dictTab', this)">📚 قاموس الأوامر الكامل</button>
+      <button class="tab-btn" onclick="showTab('deepTab', this)">🧠 شرح مفصل لكل لغة</button>
+      <button class="tab-btn" onclick="showTab('mistakesTab', this)">⚠️ أخطاء شائعة وحلولها</button>
+      <button class="tab-btn" onclick="showTab('cheatTab', this)">📋 مقارنة وملخص سريع</button>
+      <button class="tab-btn" onclick="showTab('quizTab', this)">✅ اختبار سريع</button>
+    </div>
+
+    <!-- TAB 1: Lessons + Playground -->
+    <div class="panel active" id="lessonsTab">
+      <div class="playground" id="playgroundBox">
+        <div class="playground-header">
+          <span class="playground-title" id="playgroundTitle">🧪 مساحة التدريب وتنفيذ الأوامر</span>
+          <div class="controls">
+            <button class="btn run-btn" onclick="runPlayground()">▶ تشغيل الكود</button>
+            <button class="btn" onclick="clearPlayground()">مسح</button>
+          </div>
+        </div>
+        <div class="ai-strip">
+          <span style="color:#e9d5ff;font-size:12.5px;font-weight:700;">🤖 AI:</span>
+          <input type="text" id="aiPrompt" class="ai-input" placeholder="اكتب ما تريد: اطبع go، اجمع 5 و 7، شرط، تكرار، مكتبة" onkeydown="if(event.key==='Enter') generateAI()" />
+          <button class="btn voice-btn" onclick="generateAI()">اكتب الكود</button>
+        </div>
+        <textarea id="playgroundEditor" class="playground-editor" spellcheck="false">print ("go")
+x = 10
+print(f"x = {x}")</textarea>
+        <div class="cmd-bar">
+          <span style="color:var(--green);font-family:Consolas,monospace;font-size:13px;">CMD&gt;</span>
+          <input type="text" id="cmdInput" class="cmd-input" placeholder="help | run | clear | py | cpp | print (&quot;go&quot;)" onkeydown="if(event.key==='Enter') execCmd()" />
+          <button class="btn run-btn" onclick="execCmd()">Exec</button>
+        </div>
+        <div class="playground-output" id="playgroundOutput">اكتب كوداً بالأعلى أو استخدم AI أو CMD ثم اضغط تشغيل...</div>
+      </div>
+
+      <div id="content"></div>
+    </div>
+
+    <!-- TAB 2: Expanded Full Command Dictionary -->
+    <div class="panel" id="dictTab">
+      <div class="box" style="margin-bottom:14px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span style="font-weight:700;color:var(--yellow);">فلترة القاموس:</span>
+          <button class="btn run-btn" onclick="filterDict('all')">الكل</button>
+          <button class="btn" onclick="filterDict('cond')">الجمل الشرطية</button>
+          <button class="btn" onclick="filterDict('loop')">التكرار</button>
+          <button class="btn" onclick="filterDict('lib')">المكتبات</button>
+          <button class="btn" onclick="filterDict('io')">إدخال/إخراج</button>
+          <button class="btn" onclick="filterDict('core')">أساسيات ودوال</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <h3>🐍 قاموس أوامر بايثون الكامل (Python)</h3>
+          <table class="dict-table" id="pyDictTable">
+            <thead><tr><th>التصنيف</th><th>الأمر / الكومند</th><th>الشرح والمثال</th></tr></thead>
+            <tbody>
+              <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>print()</code></td><td>اطبع على الشاشة: <code>print("hi")</code></td></tr>
+              <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>input()</code></td><td>اقرأ من المستخدم (نص دائماً): <code>name = input()</code></td></tr>
+              <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>f"..."</code></td><td>دمج متغيرات داخل النص: <code>f"{x}"</code></td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>int / float / str / bool</code></td><td>تحويل الأنواع: <code>int("5")</code>، <code>float("2.5")</code></td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>len() / type()</code></td><td>طول العنصر ونوعه: <code>len([1,2])</code></td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>list / dict / set / tuple</code></td><td>هياكل البيانات: <code>[1,2]</code>، <code>{"a":1}</code></td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>if</code></td><td>ينفّذ الكتلة إذا تحقق الشرط: <code>if x &gt; 0:</code></td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>elif</code></td><td>شرط إضافي إذا فشل <code>if</code>: <code>elif x == 0:</code></td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>else</code></td><td>المسار البديل الأخير: <code>else:</code></td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>and / or / not</code></td><td>روابط منطقية: <code>if a &gt; 0 and b &gt; 0:</code></td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>in / not in</code></td><td>اختبار الانتماء: <code>if "x" in items:</code></td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>match / case</code></td><td>مطابقة القيم (بايثون 3.10+): <code>case "go":</code></td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>for ... in range()</code></td><td>تكرار بعدد خطوات: <code>for i in range(5):</code></td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>for ... in list</code></td><td>المرور على عناصر قائمة: <code>for x in nums:</code></td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>while</code></td><td>تكرار طالما الشرط صحيح: <code>while hp &gt; 0:</code></td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>break</code></td><td>الخروج الفوري من الحلقة.</td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>continue</code></td><td>تخطي اللفة الحالية والانتقال للتالية.</td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>enumerate()</code></td><td>إرجاع الفهرس والقيمة معاً في <code>for</code>.</td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>import mod</code></td><td>استدعاء مكتبة: <code>import math</code></td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>from mod import fn</code></td><td>استدعاء دالة محددة: <code>from random import randint</code></td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>import mod as alias</code></td><td>اسم مختصر: <code>import numpy as np</code></td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>pip install pkg</code></td><td>تثبيت مكتبة خارجية من الطرفية (CMD/Terminal).</td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">دوال وأخطاء</span></td><td><code>def / return / lambda</code></td><td>تعريف دالة وإرجاع قيمة أو دالة مجهولة.</td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">دوال وأخطاء</span></td><td><code>try / except / finally</code></td><td>اصطياد الأخطاء ومنع انهيار البرنامج.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="box">
+          <h3>⚙️ قاموس أوامر C++ الكامل (C++)</h3>
+          <table class="dict-table" id="cppDictTable">
+            <thead><tr><th>التصنيف</th><th>الأمر / الكومند</th><th>الشرح والمثال</th></tr></thead>
+            <tbody>
+              <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>cout &lt;&lt;</code></td><td>طباعة على الشاشة: <code>cout &lt;&lt; "hi";</code></td></tr>
+              <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>cin &gt;&gt;</code></td><td>قراءة من المستخدم: <code>cin &gt;&gt; x;</code></td></tr>
+              <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>endl / '\n'</code></td><td>نزول سطر جديد.</td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>int / double / char / string / bool</code></td><td>أنواع البيانات الأساسية وتحديدها مسبقاً.</td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>auto / const</code></td><td>استنتاج النوع تلقائياً أو ثابت غير قابل للتعديل.</td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>;</code> و <code>{ }</code></td><td>نهاية الجملة (إجبارية) وحصر الكتل البرمجية.</td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>if (cond) { }</code></td><td>تنفيذ كتلة عند تحقق الشرط.</td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>else if (cond) { }</code></td><td>شرط بديل إضافي.</td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>else { }</code></td><td>المسار الافتراضي عند فشل الشروط.</td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>&amp;&amp; / || / !</code></td><td>روابط منطقية: و، أو، نفي.</td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>switch / case / default</code></td><td>اختيار متعدد حسب قيمة ثابتة.</td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>? :</code></td><td>شرط مختصر ثلاثي: <code>(x&gt;0) ? "pos" : "neg"</code></td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>for (init; cond; inc)</code></td><td>حلقة عداد: <code>for (int i=0; i&lt;5; i++)</code></td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>for (auto x : vec)</code></td><td>حلقة مدى (Range-based for) على العناصر.</td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>while (cond) { }</code></td><td>تكرار طالما الشرط صحيح.</td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>do { } while (cond);</code></td><td>تنفيذ مرة واحدة على الأقل ثم فحص الشرط.</td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>break / continue</code></td><td>الخروج من الحلقة أو تخطي اللفة الحالية.</td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>#include &lt;iostream&gt;</code></td><td>تضمين مكتبة الإدخال والإخراج.</td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>#include &lt;vector&gt;</code></td><td>تضمين المصفوفات الديناميكية.</td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>#include &lt;cmath&gt;</code></td><td>تضمين الدوال الرياضية (<code>sqrt</code>, <code>pow</code>).</td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>#include &lt;string&gt;</code></td><td>تضمين التعامل المتقدم مع النصوص.</td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>using namespace std;</code></td><td>تجنب كتابة <code>std::</code> قبل كل أمر قياسي.</td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">دوال وأخطاء</span></td><td><code>int main() / return 0;</code></td><td>نقطة بداية البرنامج وإرجاع حالة النجاح.</td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">دوال وأخطاء</span></td><td><code>try / catch / throw</code></td><td>معالجة الاستثناءات والأخطاء وقت التشغيل.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Detailed Guide per Language -->
+    <div class="panel" id="deepTab">
+      <div class="grid-2">
+        <div class="box">
+          <h3>🐍 شرح بايثون (Python) بالتفصيل</h3>
+          <div class="tip-card">
+            <h4>1. الجمل الشرطية في بايثون</h4>
+            <p>تعتمد على <code>if</code> و <code>elif</code> و <code>else</code> مع <code>:</code> والمسافات البادئة، وتدعم <code>and</code> و <code>or</code> و <code>not</code>.</p>
+          </div>
+          <div class="tip-card">
+            <h4>2. التكرار في بايثون</h4>
+            <p><code>for</code> يمر على <code>range()</code> أو القوائم، و <code>while</code> يستمر بشرط، مع <code>break</code> و <code>continue</code>.</p>
+          </div>
+          <div class="tip-card">
+            <h4>3. استخدام المكتبات في بايثون</h4>
+            <p>تستدعي المكتبات بـ <code>import</code> أو <code>from ... import ...</code> وتثبّت الخارجية عبر <code>pip install</code>.</p>
+          </div>
+          <div class="tip-card">
+            <h4>4. الدوال والأخطاء والبرمجة الكائنية</h4>
+            <p><code>def</code> تعرّف الدوال مع قيم افتراضية، <code>try/except</code> تحمي من الانهيار، و <code>class</code> تنظّم البيانات والسلوك.</p>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>⚙️ شرح C++ بالتفصيل</h3>
+          <div class="tip-card">
+            <h4>1. الجمل الشرطية في C++</h4>
+            <p>تستخدم <code>if</code> و <code>else if</code> و <code>else</code> و <code>switch/case</code> داخل <code>{ }</code> مع <code>&amp;&amp;</code> و <code>||</code> و <code>!</code>.</p>
+          </div>
+          <div class="tip-card">
+            <h4>2. التكرار في C++</h4>
+            <p>تشمل <code>for</code> العداد، و <code>for (auto x : v)</code>، و <code>while</code>، و <code>do-while</code>، مع <code>break</code> و <code>continue</code>.</p>
+          </div>
+          <div class="tip-card">
+            <h4>3. استخدام المكتبات في C++</h4>
+            <p>تُضمّن الرؤوس بـ <code>#include &lt;...&gt;</code> مثل <code>&lt;iostream&gt;</code> و <code>&lt;vector&gt;</code> و <code>&lt;cmath&gt;</code>.</p>
+          </div>
+          <div class="tip-card">
+            <h4>4. الدوال والمرجعيات والذاكرة</h4>
+            <p>تُحدّد نوع الإرجاع قبل الدالة، وتدعم التمرير بالمرجع <code>&amp;</code> والمؤشرات <code>*</code> و <code>try/catch</code> و <code>class</code>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Common Mistakes -->
+    <div class="panel" id="mistakesTab">
+      <div class="box">
+        <h3>⚠️ أخطاء شائعة وحلولها الفورية</h3>
+        <div class="grid-2">
+          <div class="tip-card">
+            <h4>جمع نصوص بدل الأرقام (Python)</h4>
+            <div class="mistake-bad">print("10" + "5")  # 105</div>
+            <div class="mistake-good">print(int("10") + int("5"))  # 15</div>
+            <p>السبب: علامات التنصيص تحوّل الرقم إلى نص.</p>
+          </div>
+          <div class="tip-card">
+            <h4>نسيان الفاصلة المنقوطة (C++)</h4>
+            <div class="mistake-bad">cout &lt;&lt; "Hi" &lt;&lt; endl</div>
+            <div class="mistake-good">cout &lt;&lt; "Hi" &lt;&lt; endl;</div>
+            <p>السبب: C++ تحتاج <code>;</code> لمعرفة نهاية الجملة.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Cheat Sheet -->
+    <div class="panel" id="cheatTab">
+      <div class="box">
+        <h3>📋 مقارنة وملخص سريع</h3>
+        <table class="dict-table">
+          <thead><tr><th>المفهوم</th><th>Python</th><th>C++</th></tr></thead>
+          <tbody>
+            <tr><td>طباعة</td><td><code>print("hi")</code></td><td><code>cout &lt;&lt; "hi" &lt;&lt; endl;</code></td></tr>
+            <tr><td>شرط</td><td><code>if x &gt; 0: ... elif ...:</code></td><td><code>if (x &gt; 0) { } else if (...) { }</code></td></tr>
+            <tr><td>تكرار</td><td><code>for i in range(3):</code></td><td><code>for (int i=0; i&lt;3; i++) {}</code></td></tr>
+            <tr><td>مكتبة</td><td><code>import math</code></td><td><code>#include &lt;cmath&gt;</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 6: Mini Quiz -->
+    <div class="panel" id="quizTab">
+      <div class="box">
+        <h3>✅ اختبار سريع للتثبيت</h3>
+        <div class="quiz-q">
+          <p>1. ما ناتج <code>int("4") + 6</code> في بايثون؟</p>
+          <div class="quiz-opts">
+            <button class="btn" onclick="checkQ(1, false)">"46"</button>
+            <button class="btn" onclick="checkQ(1, true)">10</button>
+            <button class="btn" onclick="checkQ(1, false)">خطأ</button>
+          </div>
+        </div>
+        <div class="quiz-q">
+          <p>2. ما الأمر المستخدم لتضمين مكتبة في C++؟</p>
+          <div class="quiz-opts">
+            <button class="btn" onclick="checkQ(2, false)">import</button>
+            <button class="btn" onclick="checkQ(2, true)">#include</button>
+            <button class="btn" onclick="checkQ(2, false)">using</button>
+          </div>
+        </div>
+        <div class="quiz-res" id="quizResult"></div>
+      </div>
+    </div>
+
+    <footer>نسخة v8 الشاملة • قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت</footer>
+  </main>
+
+  <script>
+    let codeLang = "python", uiLang = "ar", soundEnabled = true, audioCtx = null, quizScore = 0;
+    const answered = new Set();
+    const timers = new Map();
+
+    const pythonLessons = [
+      { id: "py-io", title: "1. الطباعة والإخراج (print / f-string / sep / end)", items: [
+        { title: "الطباعة المتقدمة في بايثون", spoken: "print تخرج القيم على الشاشة؛ f-string تدمج المتغيرات داخل { }؛ sep يحدد الفاصل بين العناصر و end يحدد نهاية السطر.", voice: "برنت تطبع وإف سترينج تدمج المتغيرات وسيب و إند يتحكمان بالفواصل.", code: 'name = "Ali"\nlevel = 5\nprint("Player:", name, sep=" - ", end=" | ")\nprint(f"Lv.{level}")', out: "Player: - Ali | Lv.5", tokens: [["print()", "دالة الطباعة الأساسية."], ["f\"...\"", "Formatted string لدمج المتغيرات."], ["sep", "الفاصل بين القيم (الافتراضي مسافة)."], ["end", "نهاية السطر (الافتراضي \\n)."]] }
+      ]},
+      { id: "py-vars", title: "2. المتغيرات والأنواع والتحويل (int / float / str / bool)", items: [
+        { title: "تخزين البيانات وتحويل الأنواع", spoken: "المتغير اسم يشير لقيمة في الذاكرة؛ بايثون تحدد النوع تلقائياً، و input ترجع نصاً دائماً لذلك نستخدم int أو float للحساب.", voice: "المتغير يخزن قيمة وبايثون تحول الأنواع عبر إنت وفلوت.", code: 'raw = "12"\nnum = int(raw)\nprice = float("2.5")\nactive = True\nprint(num + price, active)', out: "14.5 True", tokens: [["=", "عامل إسناد (تخزين قيمة)."], ["int()", "تحويل إلى عدد صحيح."], ["float()", "تحويل إلى عدد عشري."], ["bool()", "قيمة منطقية True أو False."]] }
+      ]},
+      { id: "py-cond", title: "3. الجمل الشرطية والمنطق (if / elif / else / and / or)", items: [
+        { title: "اتخاذ القرار والشروط المركبة", spoken: "if تفحص الشرط الأول، elif تفحص شروطاً إضافية، else تعمل عند فشل الجميع، و and/or/not تربط الشروط.", voice: "إف وإليف وإلس والروابط المنطقية.", code: 'hp = 75\nshield = True\nif hp >= 50 and shield:\n    print("Safe")\nelif hp > 0:\n    print("Low HP")\nelse:\n    print("Down")', out: "Safe", tokens: [["if", "فحص الشرط الأول."], ["elif", "شرط بديل إضافي."], ["else", "المسار الافتراضي."], ["and / or / not", "روابط منطقية."]] }
+      ]},
+      { id: "py-loops", title: "4. التكرار والتحكم (for / range / while / break / continue)", items: [
+        { title: "حلقات التكرار والتحكم بالحركة", spoken: "for تكرر على مدى أو قائمة؛ while تستمر طالما الشرط صحيح؛ break تخرج فوراً و continue تتخطى اللفة الحالية.", voice: "فور ووايل وبريك وكونتنيو.", code: 'for i in range(1, 6):\n    if i == 2:\n        continue\n    if i == 5:\n        break\n    print(i)', out: "1\n3\n4", tokens: [["range(start, stop)", "توليد أرقام متتالية."], ["continue", "تخطي اللفة الحالية."], ["break", "إنهاء الحلقة فوراً."], ["while", "تكرار مشروط."]] }
+      ]},
+      { id: "py-funcs", title: "5. الدوال والمعاملات والقيم الافتراضية (def / return / *args)", items: [
+        { title: "بناء الدوال وإرجاع النتائج", spoken: "def تعرّف دالة؛ المعاملات تستقبل المدخلات؛ القيم الافتراضية تعمل عند عدم تمريرها؛ return ترجع النتيجة.", voice: "ديف تعرف دالة وريترن ترجع الناتج.", code: 'def calc_damage(base, bonus=5):\n    total = base + bonus\n    return total\nprint(calc_damage(20))\nprint(calc_damage(20, 10))', out: "25\n30", tokens: [["def", "تعريف دالة."], ["bonus=5", "قيمة افتراضية للمعامل."], ["return", "إرجاع القيمة للمستدعي."], [":", "بداية جسم الدالة."]] }
+      ]},
+      { id: "py-libs", title: "6. المكتبات والحزم (import / from / as / pip)", items: [
+        { title: "استدعاء المكتبات في بايثون", spoken: "import تستدعي مكتبة كاملة؛ from تستدعي دالة محددة؛ as تعطي اسماً مختصراً؛ pip install يثبّت حزمة خارجية.", voice: "إمبورت وفروم وبيب للمكتبات.", code: 'import math\nfrom random import randint\nroot = int(math.sqrt(81))\nprint(root)', out: "9", tokens: [["import math", "استدعاء مكتبة الرياضيات."], ["from ... import", "استدعاء أداة محددة."], ["as", "اسم مستعار مختصر."], ["pip install", "تثبيت مكتبة من الطرفية."]] }
+      ]},
+      { id: "py-ds-err", title: "7. الهياكل والأخطاء والبرمجة الكائنية (list / dict / try / class)", items: [
+        { title: "القوائم والقواميس ومعالجة الأخطاء", spoken: "list قائمة مرتبة، dict قاموس مفتاح وقيمة، try/except تمنع توقف البرنامج عند الخطأ، و class تعرّف كائناً.", voice: "القوائم والقواميس وتراي إكسبت وكلاس.", code: 'stats = {"hp": 100, "mp": 50}\ntry:\n    print(stats["hp"] + 20)\nexcept KeyError:\n    print("Missing key")', out: "120", tokens: [["[ ]", "قائمة list."], ["{k: v}", "قاموس dict."], ["try / except", "اصطياد الأخطاء."], ["class", "تعريف صنف كائني."]] }
+      ]}
+    ];
+
+    const cppLessons = [
+      { id: "cpp-io", title: "1. الطباعة والإدخال (cout / cin / endl / << / >>)", items: [
+        { title: "الإخراج والإدخال في C++", spoken: "cout ترسل البيانات إلى الشاشة عبر <<، cin تستقبل البيانات عبر >>، و endl ينزل سطراً جديداً.", voice: "سي أوت للإخراج وسي إن للإدخال وإند إل للسطر الجديد.", code: 'cout << "Hello, C++!" << endl;\ncout << 10 + 5 << endl;', out: "Hello, C++!\n15", tokens: [["cout", "مجرى الإخراج."], ["cin", "مجرى الإدخال."], ["<< / >>", "أسهم الإرسال والاستقبال."], [";", "نهاية الجملة (إجبارية)."]] }
+      ]},
+      { id: "cpp-vars", title: "2. المتغيرات والأنواع والثوابت (int / double / string / const)", items: [
+        { title: "تعريف الأنواع والثوابت", spoken: "في C++ يجب تحديد نوع المتغير قبل اسمه، و const تجعل القيمة ثابتة لا تتغير.", voice: "تحديد النوع وكونست للثوابت في سي بلس بلس.", code: 'int x = 10;\ndouble rate = 1.5;\nconst int MAX_HP = 100;\ncout << x * rate << endl;', out: "15", tokens: [["int", "عدد صحيح."], ["double", "عدد عشري."], ["const", "قيمة ثابتة."], ["auto", "استنتاج النوع تلقائياً."]] }
+      ]},
+      { id: "cpp-cond", title: "3. الجمل الشرطية والمنطق (if / else if / switch / &&)", items: [
+        { title: "الشروط والاختيار المتعدد", spoken: "نضع الشرط بين ( ) والكتلة بين { }؛ && تعني و، || تعني أو، و switch تختار حسب قيمة ثابتة.", voice: "إف وإلس إف وسويتش في سي بلس بلس.", code: 'int score = 85;\nif (score >= 90) {\n    cout << "A" << endl;\n} else if (score >= 80) {\n    cout << "B" << endl;\n}', out: "B", tokens: [["if / else if / else", "تفرع شرطي."], ["&& / || / !", "روابط منطقية."], ["switch / case", "اختيار متعدد."], ["? :", "شرط مختصر ثلاثي."]] }
+      ]},
+      { id: "cpp-loops", title: "4. التكرار (for / range-for / while / do-while)", items: [
+        { title: "حلقات التكرار في C++", spoken: "for العداد فيها تهيئة وشرط وزيادة؛ while تفحص أولاً؛ do-while تنفذ مرة واحدة على الأقل.", voice: "فور ووايل ودو وايل في سي بلس بلس.", code: 'for (int i = 1; i <= 3; i++) {\n    cout << i << endl;\n}', out: "1\n2\n3", tokens: [["for (init; cond; inc)", "حلقة عداد."], ["while", "تكرار بشرط مسبق."], ["do-while", "تنفيذ ثم فحص."], ["break / continue", "تحكم بالحلقة."]] }
+      ]},
+      { id: "cpp-funcs", title: "5. الدوال والمرجعيات (return type / & / overload)", items: [
+        { title: "تعريف الدوال وتمرير القيم", spoken: "في C++ نكتب نوع الإرجاع قبل اسم الدالة، ويمكن التمرير بالمرجع & لتعديل المتغير الأصلي.", voice: "الدوال والمرجعيات في سي بلس بلس.", code: 'int add(int a, int b) {\n    return a + b;\n}\ncout << add(7, 8) << endl;', out: "15", tokens: [["int add(...)", "دالة ترجع عدد صحيح."], ["void", "دالة لا ترجع قيمة."], ["&", "تمرير بالمرجع (Reference)."], ["return", "إرجاع النتيجة."]] }
+      ]},
+      { id: "cpp-libs", title: "6. المكتبات والرؤوس (#include / namespace)", items: [
+        { title: "تضمين المكتبات القياسية", spoken: "#include تضمّن ملفات الرأس مثل iostream و vector و cmath قبل الترجمة.", voice: "إنكلود لتضمين المكتبات في سي بلس بلس.", code: '#include <cmath>\ncout << sqrt(81) << endl;', out: "9", tokens: [["#include <iostream>", "إدخال وإخراج."], ["#include <vector>", "مصفوفات ديناميكية."], ["#include <cmath>", "دوال رياضية."], ["using namespace std;", "نطاق الأسماء القياسي."]] }
+      ]},
+      { id: "cpp-oop-err", title: "7. المصفوفات والاستثناءات والكائنات (vector / try / class)", items: [
+        { title: "vector و try/catch و class", spoken: "vector مصفوفة مرنة قابلة للتوسع، try/catch تعالج الأخطاء، و class تبني الكائنات.", voice: "فيكتور وتراي كاتش وكلاس في سي بلس بلس.", code: 'int hp = 100;\ntry {\n    cout << hp + 20 << endl;\n} catch (...) {\n    cout << "Error" << endl;\n}', out: "120", tokens: [["vector", "مصفوفة ديناميكية."], ["try / catch", "معالجة الاستثناءات."], ["class / struct", "تعريف صنف أو بنية."], ["::", "عامل النطاق (Scope)."]] }
+      ]}
+    ];
+
+    function showTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function filterDict(cat) {
+      document.querySelectorAll("#pyDictTable tbody tr, #cppDictTable tbody tr").forEach(tr => {
+        tr.style.display = (cat === "all" || tr.dataset.cat === cat) ? "" : "none";
+      });
+    }
+
+    function switchCodeLang(lang) {
+      codeLang = lang;
+      document.getElementById("btnPy").classList.toggle("active", lang === "python");
+      document.getElementById("btnCpp").classList.toggle("active", lang === "cpp");
+      const badge = document.getElementById("brandBadge");
+      badge.textContent = lang === "python" ? "PY" : "C++";
+      badge.classList.toggle("cpp", lang === "cpp");
+      document.getElementById("heroBox").classList.toggle("cpp-mode", lang === "cpp");
+      document.getElementById("playgroundEditor").value = lang === "python"
+        ? 'print ("go")\nx = 10\nprint(f"x = {x}")'
+        : 'cout << "go" << endl;\nint x = 10;\ncout << x * 2 << endl;';
+      renderLessons(document.getElementById("searchInput").value);
+    }
+
+    function switchUILang(lang) {
+      uiLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("btnAr").classList.toggle("active", lang === "ar");
+      document.getElementById("btnEn").classList.toggle("active", lang === "en");
+      populateVoices();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const st = document.getElementById("soundToggle");
+      st.textContent = soundEnabled ? "🔊 أصوات الكيبورد: مفعّلة" : "🔇 أصوات الكيبورد: مكتومة";
+      st.classList.toggle("on", soundEnabled);
+    }
+
+    function playKeyClick() {
+      if (!soundEnabled) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "triangle"; osc.frequency.value = 540;
+      gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.02);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.02);
+    }
+
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      const sel = document.getElementById("voiceSelect");
+      sel.innerHTML = "";
+      voices.forEach((v, i) => {
+        const o = document.createElement("option");
+        o.value = i; o.textContent = `${v.name} (${v.lang})`;
+        sel.appendChild(o);
+      });
+      const ar = voices.filter(v => v.lang.toLowerCase().startsWith("ar")).length;
+      const en = voices.filter(v => v.lang.toLowerCase().startsWith("en")).length;
+      document.getElementById("voiceInfo").textContent = `أصوات الجهاز: عربي (${ar}) • إنجليزي (${en})`;
+    }
+    if ("speechSynthesis" in window) { window.speechSynthesis.onvoiceschanged = populateVoices; setTimeout(populateVoices, 200); }
+
+    function renderLessons(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const list = codeLang === "python" ? pythonLessons : cppLessons;
+      const nav = document.getElementById("navList"), content = document.getElementById("content");
+      nav.innerHTML = ""; content.innerHTML = "";
+
+      list.forEach(sec => {
+        const items = sec.items.filter(it => !q || sec.title.toLowerCase().includes(q) || it.spoken.toLowerCase().includes(q) || it.code.toLowerCase().includes(q));
+        if (!items.length) return;
+        nav.innerHTML += `<li><a href="#${sec.id}">${sec.title}</a></li>`;
+        const secEl = document.createElement("section");
+        secEl.className = "lesson-section"; secEl.id = sec.id;
+        secEl.innerHTML = `<h2 class="section-title ${codeLang === "cpp" ? "cpp" : ""}">${sec.title}</h2>`;
+
+        items.forEach((it, idx) => {
+          const pid = `${sec.id}-${idx}`;
+          const tokens = it.tokens.map(([s, d]) => `<div class="token-item"><span class="token-sym">${s}</span><span>${d}</span></div>`).join("");
+          secEl.innerHTML += `
+            <div class="card" id="card-${pid}" data-code="${encodeURIComponent(it.code)}" data-out="${encodeURIComponent(it.out)}" data-voice="${encodeURIComponent(it.voice)}">
+              <h3>${it.title}</h3>
+              <div class="spoken-explain">💡 ${it.spoken}</div>
+              <div class="player">
+                <div class="player-header">
+                  <span>${codeLang === "python" ? "demo.py" : "main.cpp"}</span>
+                  <div class="controls">
+                    <button class="btn play-btn ${codeLang === "cpp" ? "cpp" : ""}" onclick="playDemo('${pid}')">▶ تشغيل الفيديو</button>
+                    <button class="btn voice-btn" onclick="speakCard('${pid}')">🎧 استمع</button>
+                    <button class="btn stop-btn" onclick="speechSynthesis.cancel()">⏹ إيقاف</button>
+                    <button class="btn run-btn" onclick="loadCard('${pid}')">🧪 جرّبه</button>
+                  </div>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" id="prog-${pid}"></div></div>
+                <div class="code-area" id="code-${pid}">${escapeHtml(it.code)}</div>
+                <div class="terminal" id="term-${pid}"></div>
+              </div>
+              <div class="tokens-grid">${tokens}</div>
+            </div>`;
+        });
+        content.appendChild(secEl);
+      });
+    }
+
+    function escapeHtml(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+    function playDemo(pid) {
+      if (timers.has(pid)) clearTimeout(timers.get(pid));
+      const card = document.getElementById(`card-${pid}`);
+      const code = decodeURIComponent(card.dataset.code), out = decodeURIComponent(card.dataset.out);
+      const codeEl = document.getElementById(`code-${pid}`), termEl = document.getElementById(`term-${pid}`), progEl = document.getElementById(`prog-${pid}`);
+      termEl.classList.remove("visible"); progEl.style.width = "0%";
+      let i = 0;
+      const step = () => {
+        if (i <= code.length) {
+          if (i > 0 && code[i - 1].trim()) playKeyClick();
+          codeEl.innerHTML = escapeHtml(code.slice(0, i)) + "▌";
+          progEl.style.width = `${Math.round((i / code.length) * 100)}%`;
+          i++;
+          timers.set(pid, setTimeout(step, 35));
+        } else {
+          codeEl.innerHTML = escapeHtml(code);
+          termEl.textContent = "Output:\n" + out;
+          termEl.classList.add("visible");
+        }
+      };
+      step();
+    }
+
+    function speakCard(pid) {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(decodeURIComponent(document.getElementById(`card-${pid}`).dataset.voice));
+      const voices = speechSynthesis.getVoices();
+      const v = voices[parseInt(document.getElementById("voiceSelect").value, 10)];
+      if (v) { u.voice = v; u.lang = v.lang; }
+      speechSynthesis.speak(u);
+    }
+
+    function loadCard(pid) {
+      document.getElementById("playgroundEditor").value = decodeURIComponent(document.getElementById(`card-${pid}`).dataset.code);
+      runPlayground();
+      document.getElementById("playgroundBox").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function clearPlayground() {
+      document.getElementById("playgroundEditor").value = "";
+      document.getElementById("playgroundOutput").textContent = "";
+    }
+
+    function generateAI() {
+      const p = document.getElementById("aiPrompt").value.trim().toLowerCase();
+      const nums = p.match(/\d+/g);
+      let code = "";
+      if (p.includes("مكتبة") || p.includes("lib")) {
+        code = codeLang === "python" ? "import math\nprint(int(math.sqrt(64)))" : "#include <cmath>\ncout << sqrt(64) << endl;";
+      } else if (p.includes("شرط") || p.includes("if")) {
+        code = codeLang === "python" ? 'x = 12\nif x > 10:\n    print("Big")' : 'int x = 12;\nif (x > 10) { cout << "Big" << endl; }';
+      } else if (p.includes("تكرار") || p.includes("عد") || p.includes("loop")) {
+        const end = nums ? Number(nums[nums.length - 1]) + 1 : 5;
+        code = codeLang === "python" ? `for i in range(1, ${end}):\n    print(i)` : `for (int i = 1; i < ${end}; i++) { cout << i << endl; }`;
+      } else if ((p.includes("اجمع") || p.includes("add")) && nums && nums.length >= 2) {
+        code = codeLang === "python" ? `print(${nums[0]} + ${nums[1]})` : `cout << ${nums[0]} + ${nums[1]} << endl;`;
+      } else {
+        const w = p.replace(/اطبع|print|go/gi, "").trim() || "go";
+        code = codeLang === "python" ? `print ("${w}")` : `cout << "${w}" << endl;`;
+      }
+      document.getElementById("playgroundEditor").value = code;
+      runPlayground();
+    }
+
+    function runPlayground() {
+      const code = document.getElementById("playgroundEditor").value;
+      const lines = code.split(/\r?\n/), vars = {}, out = [];
+      for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i].trim();
+        if (!raw || raw.startsWith("#") || raw.startsWith("//")) continue;
+        const forPy = raw.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*:$/);
+        if (forPy) {
+          const v = forPy[1], s = +forPy[2], e = +forPy[3], body = [];
+          while (i + 1 < lines.length && /^\s+/.test(lines[i + 1])) { i++; body.push(lines[i].trim()); }
+          for (let k = s; k < e; k++) { vars[v] = k; for (const b of body) { const pm = b.match(/^print\s*\((.*)\)$/); if (pm) out.push(evalVal(pm[1], vars)); } }
+          continue;
+        }
+        const asg = raw.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+        if (asg && !raw.startsWith("print")) { vars[asg[1]] = evalVal(asg[2], vars); continue; }
+        const pr = raw.match(/^print\s*\((.*)\)$/);
+        if (pr) { out.push(evalVal(pr[1], vars)); continue; }
+        const co = raw.match(/^cout\s*<<\s*(.+);$/);
+        if (co) {
+          let buf = "";
+          co[1].split("<<").forEach(p => { const t = p.trim(); buf += t === "endl" ? "\n" : evalVal(t, vars); });
+          out.push(buf.replace(/\n$/, ""));
+        }
+      }
+      document.getElementById("playgroundOutput").textContent = out.length ? out.join("\n") : "تم التنفيذ.";
+    }
+
+    function evalVal(expr, vars) {
+      let t = expr.trim();
+      if ((t.startsWith('f"') && t.endsWith('"')) || (t.startsWith("f'") && t.endsWith("'"))) {
+        return t.slice(2, -1).replace(/\{([^}]+)\}/g, (_, k) => k.trim() in vars ? vars[k.trim()] : k);
+      }
+      if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) return t.slice(1, -1);
+      if (t in vars) return String(vars[t]);
+      try { return String(new Function(...Object.keys(vars), "return (" + t + ");")(...Object.values(vars))); } catch { return t; }
+    }
+
+    function execCmd() {
+      const el = document.getElementById("cmdInput"), v = el.value.trim().toLowerCase();
+      if (!v) return;
+      if (v === "help") document.getElementById("playgroundOutput").textContent = "help | run | clear | py | cpp | <code line>";
+      else if (v === "clear") clearPlayground();
+      else if (v === "py") switchCodeLang("python");
+      else if (v === "cpp") switchCodeLang("cpp");
+      else if (v === "run") runPlayground();
+      else { const ed = document.getElementById("playgroundEditor"); ed.value += (ed.value ? "\n" : "") + el.value.trim(); runPlayground(); }
+      el.value = "";
+    }
+
+    function checkQ(qNum, ok) {
+      if (answered.has(qNum)) return;
+      answered.add(qNum);
+      if (ok) quizScore++;
+      document.getElementById("quizResult").textContent = `نتيجتك حتى الآن: ${quizScore} / 2`;
+    }
+
+    document.getElementById("searchInput").addEventListener("input", e => renderLessons(e.target.value));
+    renderLessons();
+    runPlayground();
+  </script>
+</body>
+</html>
