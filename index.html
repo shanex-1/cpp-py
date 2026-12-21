@@ -210,6 +210,7 @@
     html[dir="ltr"] .dict-table th, html[dir="ltr"] .dict-table td { text-align: left; }
     .dict-table th { background: var(--bg-panel); color: var(--yellow); }
     .dict-table td code { direction: ltr; display: inline-block; color: var(--cyan); font-weight: 700; }
+    .dict-table td p { margin: 0; }
 
     .cat-tag {
       display: inline-block;
@@ -598,7 +599,7 @@ print(f"x = {x}")</textarea>
       </div>
 
       <div class="grid-2" id="dictGrid">
-        <div class="box">
+        <div class="box" data-language="python">
           <h3>🐍 قاموس أوامر بايثون الكامل (Python)</h3>
           <table class="dict-table" id="pyDictTable">
             <thead><tr><th>التصنيف</th><th>الأمر / الكومند</th><th>الشرح والمثال</th></tr></thead>
@@ -631,7 +632,7 @@ print(f"x = {x}")</textarea>
           </table>
         </div>
 
-        <div class="box">
+        <div class="box" data-language="cpp">
           <h3>⚙️ قاموس أوامر C++ الكامل (C++)</h3>
           <table class="dict-table" id="cppDictTable">
             <thead><tr><th>التصنيف</th><th>الأمر / الكومند</th><th>الشرح والمثال</th></tr></thead>
@@ -664,7 +665,7 @@ print(f"x = {x}")</textarea>
           </table>
         </div>
 
-        <div class="box">
+        <div class="box" data-language="rust">
           <h3>🦀 قاموس أوامر رست الكامل (Rust)</h3>
           <table class="dict-table" id="rsDictTable">
             <thead><tr><th>التصنيف</th><th>الأمر / الكومند</th><th>الشرح والمثال</th></tr></thead>
@@ -683,7 +684,7 @@ print(f"x = {x}")</textarea>
           </table>
         </div>
 
-        <div class="box">
+        <div class="box" data-language="js">
           <h3>🟨 قاموس أوامر جافا سكربت الكامل (JavaScript)</h3>
           <table class="dict-table" id="jsDictTable">
             <thead><tr><th>التصنيف</th><th>الأمر / الكومند</th><th>الشرح والمثال</th></tr></thead>
@@ -706,8 +707,8 @@ print(f"x = {x}")</textarea>
 
     <!-- TAB 3: Detailed Guide per Language -->
     <div class="panel" id="deepTab">
-      <div class="grid-2">
-        <div class="box">
+      <div class="grid-2" id="deepGuideGrid">
+        <div class="box" data-language="python">
           <h3>🐍 شرح بايثون (Python) بالتفصيل</h3>
           <div class="tip-card">
             <h4>1. الجمل الشرطية في بايثون</h4>
@@ -727,7 +728,7 @@ print(f"x = {x}")</textarea>
           </div>
         </div>
 
-        <div class="box">
+        <div class="box" data-language="cpp">
           <h3>⚙️ شرح C++ بالتفصيل</h3>
           <div class="tip-card">
             <h4>1. الجمل الشرطية في C++</h4>
@@ -747,7 +748,7 @@ print(f"x = {x}")</textarea>
           </div>
         </div>
 
-        <div class="box">
+        <div class="box" data-language="rust">
           <h3>🦀 شرح رست (Rust) بالتفصيل</h3>
           <div class="tip-card">
             <h4>1. الملكية والاستعارة (Ownership &amp; Borrowing)</h4>
@@ -763,7 +764,7 @@ print(f"x = {x}")</textarea>
           </div>
         </div>
 
-        <div class="box">
+        <div class="box" data-language="js">
           <h3>🟨 شرح جافا سكربت (JavaScript) بالتفصيل</h3>
           <div class="tip-card">
             <h4>1. المتغيرات والمقارنة الصارمة</h4>
@@ -805,7 +806,7 @@ print(f"x = {x}")</textarea>
         <div class="grid-2" style="gap:12px;">
           <div>
             <div style="font-size:12.5px;color:var(--yellow);margin-bottom:4px;font-weight:700;">الكود الحالي:</div>
-            <textarea id="errInputEditor" class="playground-editor" style="min-height:130px;border:1px solid var(--border);border-radius:8px;" spellcheck="false">let name = abdo</textarea>
+            <textarea id="errInputEditor" class="playground-editor" style="min-height:130px;border:1px solid var(--border);border-radius:8px;" spellcheck="false">let name = player</textarea>
           </div>
           <div>
             <div style="font-size:12.5px;color:var(--green);margin-bottom:4px;font-weight:700;">النسخة المصحّحة:</div>
@@ -840,7 +841,7 @@ print(f"x = {x}")</textarea>
     <div class="panel" id="cheatTab">
       <div class="box">
         <h3>Matrix</h3>
-        <table class="dict-table">
+        <table class="dict-table" id="conceptMatrix">
           <thead><tr><th>المفهوم</th><th>Python</th><th>C++</th><th>Rust</th><th>JavaScript</th></tr></thead>
           <tbody>
             <tr><td>طباعة</td><td><code>print("hi")</code></td><td><code>cout &lt;&lt; "hi" &lt;&lt; endl;</code></td><td><code>println!("hi");</code></td><td><code>console.log("hi");</code></td></tr>
@@ -1089,15 +1090,14 @@ print(f"x = {x}")</textarea>
     }
 
     function applyDictLangFocus() {
-      const grid = document.getElementById("dictGrid");
-      if (!grid) return;
-      const boxes = Array.from(grid.querySelectorAll(":scope > .box"));
-      const mapIdx = { python: 0, cpp: 1, rust: 2, js: 3 };
-      const targetIdx = mapIdx[codeLang] ?? 0;
-      boxes.forEach((b, idx) => {
-        b.style.order = idx === targetIdx ? "-1" : "0";
-        b.style.outline = idx === targetIdx ? "2px solid var(--yellow)" : "none";
-        b.style.opacity = idx === targetIdx ? "1" : "0.72";
+      document.querySelectorAll("#dictGrid [data-language], #deepGuideGrid [data-language]").forEach(box => {
+        box.hidden = box.dataset.language !== codeLang;
+      });
+      const matrixColumn = { python: 1, cpp: 2, rust: 3, js: 4 }[codeLang] || 1;
+      document.querySelectorAll("#conceptMatrix tr").forEach(row => {
+        row.querySelectorAll("th, td").forEach((cell, index) => {
+          cell.hidden = index > 0 && index !== matrixColumn;
+        });
       });
     }
 
@@ -1281,7 +1281,8 @@ print(f"x = {x}")</textarea>
         }
         const descTd = tds[2];
         if (!descTd.dataset.arHtml) descTd.dataset.arHtml = descTd.innerHTML.trim();
-        descTd.innerHTML = toEn ? (dictRowEn[descTd.dataset.arHtml] || descTd.dataset.arHtml) : descTd.dataset.arHtml;
+        const description = toEn ? (dictRowEn[descTd.dataset.arHtml] || descTd.dataset.arHtml) : descTd.dataset.arHtml;
+        descTd.innerHTML = `<p>${description}</p>`;
       });
     }
 
@@ -1320,7 +1321,9 @@ print(f"x = {x}")</textarea>
         filters: ["الكل", "الجمل الشرطية", "التكرار", "المكتبات", "إدخال/إخراج", "أساسيات ودوال"],
         pyDictTitle: "🐍 قاموس أوامر بايثون الكامل (Python)",
         cppDictTitle: "⚙️ قاموس أوامر C++ الكامل (C++)",
-        dictHeaders: ["التصنيف", "الأمر / الكومند", "الشرح والمثال"],
+        rustDictTitle: "🦀 قاموس أوامر رست الكامل (Rust)",
+        jsDictTitle: "🟨 قاموس أوامر جافا سكربت الكامل (JavaScript)",
+        dictHeaders: ["التصنيف", "الأمر / الصيغة", "الشرح والمثال"],
         footer: "نسخة v20 • ترجمة كاملة عربي/إنجليزي + قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت"
       },
       en: {
@@ -1353,6 +1356,8 @@ print(f"x = {x}")</textarea>
         filters: ["All", "Conditionals", "Loops", "Libraries", "I/O", "Core & Functions"],
         pyDictTitle: "🐍 Complete Python Command Dictionary",
         cppDictTitle: "⚙️ Complete C++ Command Dictionary",
+        rustDictTitle: "🦀 Complete Rust Command Dictionary",
+        jsDictTitle: "🟨 Complete JavaScript Command Dictionary",
         dictHeaders: ["Category", "Command", "Description & Example"],
         footer: "v20 • Full AR/EN UI translation + Dictionary + Conditionals + Loops + Libraries + Editor + AI + CMD + TTS"
       }
@@ -1394,6 +1399,8 @@ print(f"x = {x}")</textarea>
       const dictBoxes = document.querySelectorAll("#dictTab .grid-2 .box h3");
       if (dictBoxes[0]) dictBoxes[0].textContent = t.pyDictTitle;
       if (dictBoxes[1]) dictBoxes[1].textContent = t.cppDictTitle;
+      if (dictBoxes[2]) dictBoxes[2].textContent = t.rustDictTitle;
+      if (dictBoxes[3]) dictBoxes[3].textContent = t.jsDictTitle;
       document.querySelectorAll(".dict-table thead tr").forEach(tr => {
         const ths = tr.querySelectorAll("th");
         if (ths.length === 3) {
@@ -1778,10 +1785,10 @@ ${outEl.textContent}`;
 
 
     const errorSamples = {
-      python: 'name = abdo\nprint("10" + 5)',
+      python: 'name = player\nprint("10" + 5)',
       cpp: 'cout << "Hi" << endl\nint x = "10";',
-      rust: 'let name = abdo\nprintln!("{}", name)',
-      js: 'const name = abdo\nif (x = 5) { console.log(x); }'
+      rust: 'let name = player\nprintln!("{}", name)',
+      js: 'const name = player\nif (x = 5) { console.log(x); }'
     };
 
     function loadSampleError() {
@@ -1805,7 +1812,7 @@ ${outEl.textContent}`;
         const trim = cur.trim();
         if (!trim) { fixedLines.push(cur); return; }
 
-        // Common unquoted identifier in assignment (e.g. let name = abdo or name = abdo)
+        // Common unquoted identifier in assignment (e.g. let name = player)
         const unquotedAssign = cur.match(/^(\s*(?:let(?:\s+mut)?|const|var)?\s*[a-zA-Z_]\w*\s*=\s*)([a-zA-Z_\u0600-\u06FF][a-zA-Z0-9_\u0600-\u06FF]*)(\s*;?\s*)$/);
         if (unquotedAssign && !["true","false","null","None","True","False"].includes(unquotedAssign[2])) {
           issues.push(`سطر ${n}: قيمة نصية غير محاطة بعلامات تنصيص (${unquotedAssign[2]}).`);
