@@ -291,13 +291,14 @@
 
     .playground-editor {
       width: 100%;
-      min-height: 120px;
+      min-height: 360px;
       background: var(--bg-code);
       color: #e6e9ef;
       border: none;
       padding: 14px 16px;
       font-family: Consolas, monospace;
-      font-size: 14px;
+      font-size: 15px;
+      line-height: 1.65;
       resize: vertical;
       outline: none;
       direction: ltr;
@@ -312,16 +313,18 @@
       border-top: 1px solid var(--border);
       align-items: center;
       direction: ltr;
+      min-height: 62px;
     }
     .cmd-input {
       flex: 1;
-      padding: 7px 10px;
+      min-width: 0;
+      padding: 12px 14px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--bg-code);
       color: var(--yellow);
       font-family: Consolas, monospace;
-      font-size: 13px;
+      font-size: 15px;
       outline: none;
     }
 
@@ -335,7 +338,7 @@
       white-space: pre-wrap;
       direction: ltr;
       text-align: left;
-      min-height: 52px;
+      min-height: 140px;
     }
 
     .btn {
@@ -353,6 +356,13 @@
     .btn.stop-btn { background: #991b1b; border-color: #ef4444; font-weight: 600; }
     .btn.play-btn { background: var(--py); border-color: var(--py); font-weight: 600; }
     .btn.play-btn.cpp { background: var(--cpp); border-color: var(--cpp); color: #06131d; }
+
+    @media (max-width: 600px) {
+      .playground-editor { min-height: 280px; }
+      .cmd-bar { flex-wrap: wrap; }
+      .cmd-input { flex-basis: calc(100% - 70px); }
+      .playground-output { min-height: 100px; }
+    }
 
     section.lesson-section { margin-bottom: 28px; scroll-margin-top: 20px; }
     .section-title { font-size: 18px; color: var(--cyan); padding-bottom: 8px; border-bottom: 2px solid var(--py); margin-bottom: 12px; }
@@ -561,13 +571,13 @@ print(f"x = {x}")</textarea>
               <button class="btn" onclick="clearAiChat()">مسح المحادثة</button>
             </div>
           </div>
-          <div id="aiChatMessages" style="max-height:220px;overflow-y:auto;background:#0d1016;border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+          <div id="aiChatMessages" style="max-height:360px;min-height:180px;overflow-y:auto;background:#0d1016;border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13px;">
             <div style="background:#1e2433;border-right:3px solid var(--purple);padding:8px 10px;border-radius:6px;">
-              <strong>AI:</strong> أهلاً بك! اسألني عن أي فرق بين Python و C++ و Rust و JavaScript، أو اطلب شرح خطأ في كودك الحالي.
+              <strong>AI:</strong> أهلاً بك! اسألني عن أي موضوع، ويمكنك أيضًا طلب شرح مفاهيم البرمجة.
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input type="text" id="aiChatInput" class="ai-input" placeholder="ناقش الذكاء الصناعي: ما الفرق بين Rust و C++؟ أو اشرح كودي..." onkeydown="if(event.key==='Enter') sendAiChat()" />
+            <input type="text" id="aiChatInput" class="ai-input" placeholder="اسأل عن أي موضوع..." onkeydown="if(event.key==='Enter') sendAiChat()" />
             <button class="btn voice-btn" onclick="sendAiChat()">إرسال</button>
             <button class="btn" id="aiVoiceBtn" onclick="toggleVoiceInput()">🎤 تحدث</button>
             <button class="btn" onclick="speakLastAiReply()">🔊 استمع للرد</button>
@@ -576,7 +586,7 @@ print(f"x = {x}")</textarea>
 
         <div class="cmd-bar">
           <span style="color:var(--green);font-family:Consolas,monospace;font-size:13px;">CMD&gt;</span>
-          <input type="text" id="cmdInput" class="cmd-input" placeholder="help | run | clear | py | cpp | print (&quot;go&quot;)" onkeydown="if(event.key==='Enter') execCmd()" />
+          <input type="text" id="cmdInput" class="cmd-input" placeholder="help | run | clear | python | cpp | rust | js | code line" onkeydown="if(event.key==='Enter') execCmd()" />
           <button class="btn run-btn" onclick="execCmd()">Exec</button>
         </div>
         <div class="playground-output" id="playgroundOutput">اكتب كوداً بالأعلى أو استخدم AI أو CMD ثم اضغط تشغيل...</div>
@@ -1045,16 +1055,22 @@ print(f"x = {x}")</textarea>
       python: [
         { label: "Python Tutorial 1", url: "https://youtu.be/XKHEtdqhLK8?si=vGTpWOoymk4bH0xd" },
         { label: "Python Tutorial 2", url: "https://youtu.be/ix9cRaBkVe0?si=3vwabOOODrlRmrEh" },
-        { label: "C++ Tutorial", url: "https://youtu.be/oIfT_3dURRg?si=6RCCoLcKbmBweGaU" },
         { label: "Rust Tutorial", url: "https://youtu.be/FPb9QN7CJZU?si=bsRmwPTlfdlsPmLV" },
         { label: "JavaScript Tutorial", url: "https://youtu.be/py4xUWniAs0?si=02qx97mzl8iG3bYU" }
+      ],
+      cpp: [
+        { label: "C++ Tutorial 1", url: "https://youtu.be/07AC2Syf4Yg?si=UOKPY9IonvU5Cser" },
+        { label: "C++ Tutorial 2", url: "https://youtu.be/35qTqtpQMxg?si=_LTuMuha7Zn9ktGw" }
+      ],
+      rust: [
+        { label: "Rust Tutorial Playlist", url: "https://youtube.com/playlist?list=PLjQ2-_RIGIVBPbV2H0ng0N4nuN7DsPkPa&si=SBEyRfoO6hq2snPh" }
       ]
     };
 
     function renderLangVideos() {
       const box = document.getElementById("langVideosBox");
       if (!box) return;
-      const list = codeLang === "python" ? langVideos.python : [];
+      const list = langVideos[codeLang] || [];
       box.style.display = list.length ? "flex" : "none";
       if (!list.length) {
         box.innerHTML = "";
@@ -1490,12 +1506,12 @@ print(f"x = {x}")</textarea>
           "Matrix",
           "Verification"
         ],
-        playgroundTitle: "Workspace Runner",
+        playgroundTitle: "محاكي محلي • Python و C++ و Rust و JavaScript",
         runBtn: "▶ تشغيل الكود",
         clearBtn: "مسح",
         aiPlaceholder: "اكتب ما تريد: اطبع go، اجمع 5 و 7، شرط، تكرار، مكتبة",
         aiBtn: "اكتب الكود",
-        cmdPlaceholder: 'help | run | clear | py | cpp | print ("go")',
+        cmdPlaceholder: "help | run | clear | python | cpp | rust | js | code line",
         playDemo: "▶ تشغيل الفيديو",
         listen: "🎧 استمع",
         stop: "⏹ إيقاف",
@@ -1525,12 +1541,12 @@ print(f"x = {x}")</textarea>
           "📋 Cheat Sheet",
           "✅ Quick Quiz"
         ],
-        playgroundTitle: "🧪 Interactive Playground & Runner",
+        playgroundTitle: "🧪 Local Simulator • Python, C++, Rust & JavaScript",
         runBtn: "▶ Run Code",
         clearBtn: "Clear",
         aiPlaceholder: "Type what you want: print go, add 5 and 7, if, loop, library",
         aiBtn: "Generate",
-        cmdPlaceholder: 'help | run | clear | py | cpp | print ("go")',
+        cmdPlaceholder: "help | run | clear | python | cpp | rust | js | code line",
         playDemo: "▶ Play Demo",
         listen: "🎧 Listen",
         stop: "⏹ Stop",
@@ -1905,6 +1921,8 @@ ${outEl.textContent}`;
           for (let k = s; k < e; k++) { vars[v] = k; for (const b of body) { const pm = b.match(/^print\s*\((.*)\)$/); if (pm) out.push(evalVal(pm[1], vars)); } }
           continue;
         }
+        const cppVar = raw.match(/^(?:int|double|float|auto|bool|(?:std::)?string)\s+([a-zA-Z_]\w*)\s*=\s*(.+);$/);
+        if (cppVar) { vars[cppVar[1]] = evalVal(cppVar[2], vars); continue; }
         const asg = raw.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
         if (asg && !raw.startsWith("print")) { vars[asg[1]] = evalVal(asg[2], vars); continue; }
         const pr = raw.match(/^print\s*\((.*)\)$/);
@@ -1948,21 +1966,89 @@ ${outEl.textContent}`;
         return t.slice(2, -1).replace(/\{([^}]+)\}/g, (_, k) => k.trim() in vars ? vars[k.trim()] : k);
       }
       if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) return t.slice(1, -1);
-      if (t in vars) return String(vars[t]);
-      try { return String(new Function(...Object.keys(vars), "return (" + t + ");")(...Object.values(vars))); } catch { return t; }
+      const tokenPattern = /\s*(\d+(?:\.\d+)?|[a-zA-Z_]\w*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[()+\-*/%])/y;
+      const tokens = [];
+      let position = 0;
+      try {
+        while (position < t.length) {
+          if (!t.slice(position).trim()) break;
+          tokenPattern.lastIndex = position;
+          const match = tokenPattern.exec(t);
+          if (!match) throw new Error("Unsupported expression");
+          position = tokenPattern.lastIndex;
+          const value = match[1];
+          if (/^\d/.test(value)) tokens.push(Number(value));
+          else if (/^["']/.test(value)) {
+            tokens.push(value[0] === '"' ? JSON.parse(value) : value.slice(1, -1).replace(/\\(['\\])/g, "$1"));
+          } else if (/^[a-zA-Z_]/.test(value)) {
+            if (!Object.prototype.hasOwnProperty.call(vars, value)) throw new Error("Unknown variable");
+            tokens.push(vars[value]);
+          } else tokens.push(value);
+        }
+
+        let index = 0;
+        function parsePrimary() {
+          const token = tokens[index++];
+          if (token === "(") {
+            const value = parseSum();
+            if (tokens[index++] !== ")") throw new Error("Unclosed parenthesis");
+            return value;
+          }
+          if (token === "+" || token === "-") {
+            const value = parsePrimary();
+            if (typeof value !== "number") throw new Error("Expected a number");
+            return token === "-" ? -value : value;
+          }
+          if (typeof token !== "number" && typeof token !== "string") throw new Error("Expected a value");
+          return token;
+        }
+        function parseProduct() {
+          let value = parsePrimary();
+          while (["*", "/", "%"].includes(tokens[index])) {
+            const operator = tokens[index++];
+            const right = parsePrimary();
+            if (typeof value !== "number" || typeof right !== "number") throw new Error("Expected numbers");
+            value = operator === "*" ? value * right : operator === "/" ? value / right : value % right;
+          }
+          return value;
+        }
+        function parseSum() {
+          let value = parseProduct();
+          while (tokens[index] === "+" || tokens[index] === "-") {
+            const operator = tokens[index++];
+            const right = parseProduct();
+            if (operator === "+" && (typeof value === "string" || typeof right === "string")) {
+              value = String(value) + String(right);
+            } else {
+              if (typeof value !== "number" || typeof right !== "number") throw new Error("Expected numbers");
+              value = operator === "+" ? value + right : value - right;
+            }
+          }
+          return value;
+        }
+        const result = parseSum();
+        if (index !== tokens.length) throw new Error("Unsupported expression");
+        return result;
+      } catch {
+        return t;
+      }
     }
 
     function execCmd() {
-      const el = document.getElementById("cmdInput"), v = el.value.trim().toLowerCase();
+      const el = document.getElementById("cmdInput"), command = el.value.trim(), v = command.toLowerCase();
       if (!v) return;
-      if (v === "help") document.getElementById("playgroundOutput").textContent = "help | run | clear | py | cpp | <code line>";
+      if (v === "help") {
+        document.getElementById("playgroundOutput").textContent = uiLang === "en"
+          ? "help | run | clear | python (py) | cpp (c++) | rust (rs) | js (javascript) | <code line>\nThe local simulator supports basic snippets in Python, C++, Rust, and JavaScript; it is not a full compiler or shell."
+          : "help | run | clear | python (py) | cpp (c++) | rust (rs) | js (javascript) | <سطر كود>\nالمحاكي المحلي يدعم أمثلة أساسية باللغات الأربع، وليس مترجمًا كاملًا أو طرفية نظام.";
+      }
       else if (v === "clear") clearPlayground();
-      else if (v === "py") switchCodeLang("python");
-      else if (v === "cpp") switchCodeLang("cpp");
+      else if (v === "py" || v === "python") switchCodeLang("python");
+      else if (v === "cpp" || v === "c++") switchCodeLang("cpp");
       else if (v === "rs" || v === "rust") switchCodeLang("rust");
-      else if (v === "js") switchCodeLang("js");
+      else if (v === "js" || v === "javascript") switchCodeLang("js");
       else if (v === "run") runPlayground();
-      else { const ed = document.getElementById("playgroundEditor"); ed.value += (ed.value ? "\n" : "") + el.value.trim(); runPlayground(); }
+      else { const ed = document.getElementById("playgroundEditor"); ed.value += (ed.value ? "\n" : "") + command; runPlayground(); }
       el.value = "";
     }
 
@@ -2236,8 +2322,10 @@ ${outEl.textContent}`;
     }
 
 
-    let lastAiReplyText = "أهلاً بك! اسألني عن لغات البرمجة.";
+    let lastAiReplyText = "أهلاً بك! اسألني عن أي موضوع.";
     let aiRecognition = null;
+    let aiChatPending = false;
+    const aiChatHistory = [];
 
     function appendAiMessage(sender, text, isUser = false) {
       const box = document.getElementById("aiChatMessages");
@@ -2260,46 +2348,42 @@ ${outEl.textContent}`;
       box.scrollTop = box.scrollHeight;
     }
 
-    function buildAiProgrammingReply(question) {
-      const q = question.toLowerCase();
-      const edCode = (document.getElementById("playgroundEditor")?.value || "").trim();
-
-      if (q.includes("كود") || q.includes("خطأ") || q.includes("code") || q.includes("error")) {
-        const diag = diagnoseInlineCode(edCode, codeLang);
-        if (diag.issues.length) {
-          return `فحصت كودك الحالي على (${codeLang.toUpperCase()}) ووجدت:
-• ${diag.issues.join("\n• ")}
-يمكنك الضغط على «إصلاح فوري في المحرر» لتطبيقه.`;
-        }
-        return `كودك الحالي على (${codeLang.toUpperCase()}) يبدو سليماً من حيث القواعد الأساسية. هل تريد تحويله إلى لغة أخرى أو تحسينه؟`;
+    async function requestAiReply(messages) {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      if (typeof data.reply !== "string" || !data.reply.trim()) {
+        throw new Error("استجابة النموذج غير صالحة.");
       }
-      if (q.includes("rust") && (q.includes("c++") || q.includes("cpp") || q.includes("فرق") || q.includes("مقارنة"))) {
-        return "الفرق الأهم بين Rust و C++:\n• Rust تفرض أمان الذاكرة وقت الترجمة عبر الملكية (Ownership) والاستعارة (& / &mut) بدون جامع قمامة.\n• C++ تمنحك تحكماً مباشراً جداً ومرونة واسعة، لكنها تتطلب حذراً أكبر مع المؤشرات والذاكرة.";
-      }
-      if (q.includes("python") && (q.includes("c++") || q.includes("js") || q.includes("فرق") || q.includes("مقارنة"))) {
-        return "الفرق السريع:\n• Python: أسرع في الكتابة والنماذج والبيانات، وتعتمد على المسافات البادئة.\n• JavaScript: لغة الويب الأساسية وتعمل في المتصفح وNode.js.\n• C++ و Rust: أداء عالٍ جداً للأنظمة والألعاب والمحركات.";
-      }
-      if (q.includes("تكرار") || q.includes("loop") || q.includes("for") || q.includes("while")) {
-        return "الحلقات حسب اللغة:\n• Python: for i in range(5):\n• C++: for (int i=0; i<5; i++) {}\n• Rust: for i in 0..5 {}\n• JS: for (let i=0; i<5; i++) {}";
-      }
-      if (q.includes("شرط") || q.includes("if") || q.includes("match") || q.includes("switch")) {
-        return "الجمل الشرطية:\n• Python: if / elif / else مع (:)\n• C++ و JS: if / else if / else + switch\n• Rust: if تعبير يرجع قيمة + match للمطابقة الشاملة.";
-      }
-      if (q.includes("مكتبة") || q.includes("import") || q.includes("include") || q.includes("cargo") || q.includes("pip")) {
-        return "إدارة المكتبات:\n• Python: import / from ... import و pip install\n• C++: #include <...>\n• Rust: use std::... و cargo add\n• JS: import / export و npm install";
-      }
-      return `بخصوص (${codeLang.toUpperCase()}): سؤالك "${question}" ممتاز. حدد هل تريد مقارنة بين لغتين، أم شرح ميزة (شروط، تكرار، مكتبات، ذاكرة)، أم مراجعة الكود الموجود في المحرر.`;
+      return data.reply.trim();
     }
 
-    function sendAiChat() {
+    async function sendAiChat() {
       const inp = document.getElementById("aiChatInput");
-      if (!inp) return;
+      if (!inp || aiChatPending) return;
       const q = inp.value.trim();
       if (!q) return;
+      aiChatPending = true;
       appendAiMessage("أنت", q, true);
-      const reply = buildAiProgrammingReply(q);
-      appendAiMessage("AI", reply, false);
       inp.value = "";
+      const sendButton = document.querySelector("#aiChatPanel button[onclick='sendAiChat()']");
+      if (sendButton) sendButton.disabled = true;
+      try {
+        const messages = [...aiChatHistory, { role: "user", content: q }].slice(-10);
+        const reply = await requestAiReply(messages);
+        aiChatHistory.push({ role: "user", content: q }, { role: "assistant", content: reply });
+        if (aiChatHistory.length > 10) aiChatHistory.splice(0, aiChatHistory.length - 10);
+        appendAiMessage("AI", reply, false);
+      } catch (error) {
+        appendAiMessage("AI", `تعذر الحصول على إجابة من النموذج: ${error.message}`, false);
+      } finally {
+        aiChatPending = false;
+        if (sendButton) sendButton.disabled = false;
+      }
     }
 
     function askAiTopic(topic) {
@@ -2310,14 +2394,18 @@ ${outEl.textContent}`;
         libs: "كيف أستخدم المكتبات في كل لغة؟"
       };
       const q = prompts[topic] || "اشرح لغات البرمجة";
-      appendAiMessage("أنت", q, true);
-      appendAiMessage("AI", buildAiProgrammingReply(q), false);
+      const inp = document.getElementById("aiChatInput");
+      if (inp) {
+        inp.value = q;
+        sendAiChat();
+      }
     }
 
     function clearAiChat() {
+      aiChatHistory.length = 0;
       const box = document.getElementById("aiChatMessages");
       if (box) {
-        box.innerHTML = `<div style="background:#1e2433;border-right:3px solid var(--purple);padding:8px 10px;border-radius:6px;"><strong>AI:</strong> تم مسح المحادثة. اسألني عن أي لغة برمجة.</div>`;
+        box.innerHTML = `<div style="background:#1e2433;border-right:3px solid var(--purple);padding:8px 10px;border-radius:6px;"><strong>AI:</strong> تم مسح المحادثة. اسألني عن أي موضوع.</div>`;
       }
     }
 
