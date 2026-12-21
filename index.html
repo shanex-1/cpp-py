@@ -1042,15 +1042,9 @@ print(f"x = {x}")</textarea>
     const langVideos = {
       python: [
         { label: "Python Tutorial 1", url: "https://youtu.be/XKHEtdqhLK8?si=vGTpWOoymk4bH0xd" },
-        { label: "Python Tutorial 2", url: "https://youtu.be/ix9cRaBkVe0?si=3vwabOOODrlRmrEh" }
-      ],
-      cpp: [
-        { label: "C++ Tutorial", url: "https://youtu.be/oIfT_3dURRg?si=6RCCoLcKbmBweGaU" }
-      ],
-      rust: [
-        { label: "Rust Tutorial", url: "https://youtu.be/FPb9QN7CJZU?si=bsRmwPTlfdlsPmLV" }
-      ],
-      js: [
+        { label: "Python Tutorial 2", url: "https://youtu.be/ix9cRaBkVe0?si=3vwabOOODrlRmrEh" },
+        { label: "C++ Tutorial", url: "https://youtu.be/oIfT_3dURRg?si=6RCCoLcKbmBweGaU" },
+        { label: "Rust Tutorial", url: "https://youtu.be/FPb9QN7CJZU?si=bsRmwPTlfdlsPmLV" },
         { label: "JavaScript Tutorial", url: "https://youtu.be/py4xUWniAs0?si=02qx97mzl8iG3bYU" }
       ]
     };
@@ -1058,7 +1052,7 @@ print(f"x = {x}")</textarea>
     function renderLangVideos() {
       const box = document.getElementById("langVideosBox");
       if (!box) return;
-      const list = langVideos[codeLang] || [];
+      const list = codeLang === "python" ? langVideos.python : [];
       const title = uiLang === "en" ? "Videos:" : "فيديوهات اللغة:";
       const links = list.map(v => `<a href="${v.url}" target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">▶ ${v.label}</a>`).join("");
       box.innerHTML = `<span style="font-size:12.5px;color:var(--yellow);font-weight:700;">${title}</span>${links}`;
