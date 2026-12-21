@@ -1349,6 +1349,85 @@ print(f"x = {x}")</textarea>
       ]
     };
 
+    const commandBeginnerByLanguage = {
+      python: [
+        ["print(\"مرحبا\") تعرض كلمة مرحبا على الشاشة. استخدمها عندما تريد إظهار نتيجة أو رسالة.", "print(\"Hello\") shows Hello on the screen. Use it to display a result or message."],
+        ["input(\"اسمك؟ \") يطلب من الشخص كتابة شيء ويحفظ ما كتبه كنص. إذا أدخل رقماً وتريد حسابه، حوّله مثل int(input()).", "input(\"Your name? \") asks someone to type and saves the answer as text. Convert it with int(input()) when you need to do math with a number."],
+        ["تضع f قبل النص، وتكتب اسم المتغير بين { }. مثال: name = \"سارة\" ثم f\"أهلاً {name}\" تعرض أهلاً سارة.", "Put f before the quotes and a variable inside { }. Example: name = \"Sara\" then f\"Hello {name}\" displays Hello Sara."],
+        ["تغيّر هذه الأوامر شكل القيمة: int(\"5\") تصبح 5، وfloat(\"2.5\") تصبح عدداً عشرياً، وstr(5) تصبح \"5\"، وbool(1) تصبح True.", "These commands change a value's form: int(\"5\") becomes 5, float(\"2.5\") becomes a decimal, str(5) becomes \"5\", and bool(1) becomes True."],
+        ["len([4, 7]) تعطي 2 لأنها تعد العناصر. type(\"مرحبا\") تخبرك أن القيمة نص؛ استخدمهما لمعرفة عدد الأشياء ونوعها.", "len([4, 7]) gives 2 because it counts the items. type(\"Hello\") tells you the value is text; use them to check a count and a value's kind."],
+        ["list قائمة تضع فيها أشياء بالترتيب، وdict دفتر يربط اسماً بقيمة، مثل {\"اسم\": \"علي\"}. set تمنع تكرار الشيء، وtuple قائمة لا تغيّرها بعد إنشائها.", "list is an ordered list of items; dict connects a name to a value, like {\"name\": \"Ali\"}. set keeps unique items, and tuple is a list you do not change after creating it."],
+        ["if تختبر سؤالاً قبل تنفيذ الأوامر. مثال: if age >= 18: print(\"بالغ\")؛ تنفذ الطباعة فقط إذا كان العمر 18 أو أكثر.", "if checks a question before running commands. Example: if age >= 18: print(\"Adult\"); it prints only when age is at least 18."],
+        ["تضيف elif سؤالاً آخر إذا لم ينجح if. مثال: افحص أولاً إن كان العمر 18، ثم elif age >= 13 لفحص عمر المراهقين.", "elif asks another question when the if test was false. For example, check age 18 first, then use elif age >= 13 for teenagers."],
+        ["تستخدم else لما يحدث إذا لم ينجح أي سؤال قبله. مثال: if score >= 50: print(\"نجاح\") وإلا else: print(\"إعادة المحاولة\").", "else handles what happens when earlier tests were false. Example: print \"Pass\" if score >= 50; otherwise print \"Try again\" in else."],
+        ["and تعني أن الشرطين يجب أن يصحّا، وor تعني أن واحداً منهما يكفي، وnot تعكس الإجابة. مثال: age >= 18 and has_id يعني تحقق الشرطين.", "and means both tests must be true, or means either one is enough, and not reverses an answer. Example: age >= 18 and has_id requires both."],
+        ["يفحص in هل الشيء موجوداً، وnot in هل هو غير موجود. مثال: if \"تفاح\" in fruits يفحص هل كلمة تفاح موجودة في قائمة الفواكه.", "in checks whether something is present; not in checks that it is absent. Example: if \"apple\" in fruits checks whether apple is in the fruit list."],
+        ["تختار match أمراً من عدة خيارات، وتكتب كل خيار بعد case. مثال: إذا كانت الكلمة \"ابدأ\" شغّل البرنامج؛ تحتاج هذه الميزة إلى Python 3.10 أو أحدث.", "match chooses from several options, each written after case. For example, run the program when the word is \"start\"; this needs Python 3.10 or later."],
+        ["for i in range(3) يكرر الأمر ثلاث مرات، وتكون قيمة i بالتتابع 0 ثم 1 ثم 2. يبدأ العد من صفر ولا يشمل الرقم الأخير.", "for i in range(3) repeats three times, with i set to 0, then 1, then 2. Counting starts at zero and stops before the last number."],
+        ["for fruit in fruits يمر على كل فاكهة في القائمة واحدة تلو الأخرى. داخل الحلقة، fruit تعني العنصر الذي وصل إليه البرنامج الآن.", "for fruit in fruits visits each fruit in the list one by one. Inside the loop, fruit means the item currently being handled."],
+        ["تكرر while الأوامر ما دام السؤال صحيحاً. غيّر القيمة التي يفحصها الشرط داخل الحلقة؛ وإلا قد يستمر التكرار بلا توقف.", "while repeats commands as long as its test is true. Change the value being checked inside the loop, or it may never stop."],
+        ["توقف break الحلقة فوراً. مثال: إذا وجدت الاسم الذي تبحث عنه داخل القائمة، استخدم break لتتوقف عن البحث.", "break stops the loop immediately. For example, use it to stop searching once you find the name you wanted."],
+        ["تتخطى continue بقية الأوامر في هذه الدورة وتنتقل إلى العنصر التالي. استخدمها لتجاهل عنصر لا تريد التعامل معه.", "continue skips the rest of this turn and moves to the next item. Use it when you want to ignore one item."],
+        ["تعطي enumerate() رقم العنصر وقيمته معاً أثناء المرور على القائمة. مثال: يظهر الرقم 0 مع أول عنصر، والرقم 1 مع الثاني.", "enumerate() gives you an item's number and value together. For example, the first item has number 0 and the second has number 1."],
+        ["import math يجهز أدوات الرياضيات. بعده يمكنك كتابة math.sqrt(9) للحصول على الجذر التربيعي للعدد 9.", "import math makes math tools available. Then math.sqrt(9) gives you the square root of 9."],
+        ["from math import sqrt يجلب أداة sqrt وحدها، لذلك تكتب sqrt(9) مباشرة بدلاً من math.sqrt(9).", "from math import sqrt brings in just sqrt, so you can write sqrt(9) instead of math.sqrt(9)."],
+        ["يعطي as اسماً قصيراً لشيء تستورده. مثال: import math as m يجعل بإمكانك كتابة m.sqrt(9) بدلاً من math.sqrt(9).", "as gives an imported item a short name. Example: import math as m lets you write m.sqrt(9) instead of math.sqrt(9)."],
+        ["اكتب pip install requests في الطرفية لتثبيت مكتبة اسمها requests. هذا أمر تكتبه خارج ملف Python، عادةً مرة عند إعداد المشروع.", "Type pip install requests in a terminal to install the requests library. This is a setup command, not something to put in a Python file."],
+        ["تبدأ def دالة باسم، وتعيد return النتيجة لاستخدامها لاحقاً. lambda طريقة قصيرة لدالة صغيرة؛ مثلاً lambda x: x * 2 تضاعف الرقم.", "def starts a named function, and return gives its result back to use later. lambda is a short way to make a tiny function, such as lambda x: x * 2."],
+        ["ضع الأمر الذي قد يفشل داخل try، واكتب ما تفعله عند الخطأ في except. تنفذ finally دائماً في النهاية، ويمكن استخدامها مثلاً لإغلاق ملف.", "Put a command that might fail inside try and say what to do in except. finally always runs at the end and can be used, for example, to close a file."]
+      ],
+      cpp: [
+        ["cout << \"مرحبا\"; تعرض كلمة مرحبا على الشاشة. أضف << بين كل شيء تريد طباعته، وأنهِ السطر بعلامة ;.", "cout << \"Hello\"; displays Hello on the screen. Put << between each value to print and end the statement with ;."],
+        ["cin >> age; تنتظر أن يكتب المستخدم قيمة وتحفظها في age. يجب أن يكون age معرّفاً بنوع يناسب ما سيدخله المستخدم، مثل int للأعداد.", "cin >> age; waits for input and saves it in age. Declare age with a type that fits the input, such as int for whole numbers."],
+        ["endl ينزل إلى سطر جديد. ويمكن كتابة cout << \"Hi\\n\" لطباعة السطر الجديد أيضاً؛ استخدم الطريقة الأسهل لك.", "endl moves output to a new line. You can also write cout << \"Hi\\n\" to add a new line; use whichever is clearer to you."],
+        ["int للأعداد الصحيحة مثل 7، وdouble للأعداد ذات الفاصلة مثل 2.5، وchar لحرف واحد، وstring للكلمات، وbool لإجابة true أو false.", "Use int for whole numbers like 7, double for decimal numbers like 2.5, char for one character, string for words, and bool for true or false."],
+        ["تجعل auto C++ تختار نوع المتغير من القيمة، مثل auto age = 12. تجعل const القيمة ثابتة بعد وضعها، مثل const int days = 7.", "auto lets C++ choose a variable's type from its value, as in auto age = 12. const marks a value that should not be changed, as in const int days = 7."],
+        ["ضع ; في نهاية معظم الأوامر. استخدم { } لجمع أوامر تريد تشغيلها معاً، مثل الأوامر داخل شرط أو حلقة.", "Put ; at the end of most commands. Use { } to group commands that belong together, such as the commands inside a condition or loop."],
+        ["تنفذ if الأوامر بين { } عندما يكون الشرط صحيحاً. مثال: if (age >= 18) { cout << \"Adult\"; }", "if runs the commands inside { } when its test is true. Example: if (age >= 18) { cout << \"Adult\"; }"],
+        ["تجرب else if شرطاً آخر إذا كان شرط if السابق غير صحيح. يمكنك إضافة أكثر من else if لفحص خيارات متعددة بالترتيب.", "else if tries another test when the earlier if test was false. Add more else if branches to check several choices in order."],
+        ["تنفذ else الأوامر عندما تكون كل الشروط السابقة غير صحيحة. لا تضع شرطاً بعدها؛ فهي الخيار الأخير.", "else runs commands when all earlier tests were false. It has no test of its own; it is the final option."],
+        ["&& تعني «و» ويجب أن يصح الشرطان، و|| تعني «أو» ويكفي شرط واحد، و! تعني «ليس» وتعكس الإجابة. مثال: age >= 18 && has_id.", "&& means AND, so both tests must pass; || means OR, so one is enough; ! means NOT and reverses the answer. Example: age >= 18 && has_id."],
+        ["تختار switch حالة تناسب قيمة، مثل رقم اليوم. اكتب الأوامر بعد case، وضع break لمنع الانتقال للحالة التالية؛ ويعمل default إذا لم تطابق أي حالة.", "switch chooses a case that matches a value, such as a day number. Put commands after case and use break to stop; default runs when no case matches."],
+        ["يختار ? : واحدة من قيمتين حسب الشرط. مثال: int fee = age >= 18 ? 10 : 5; يعطي fee القيمة 10 أو 5.", "? : chooses one of two values based on a test. Example: int fee = age >= 18 ? 10 : 5; sets fee to 10 or 5."],
+        ["تكرر for الأوامر مع عدّاد. في for (int i=0; i<3; i++) يبدأ i من صفر، ويزيد واحداً كل مرة، فتعمل الحلقة ثلاث مرات.", "for repeats commands with a counter. In for (int i=0; i<3; i++), i starts at zero and increases by one, so the loop runs three times."],
+        ["تمر هذه الحلقة على كل عنصر في vector دون كتابة أرقام الفهارس. مثال: for (auto x : nums) يضع كل رقم من nums في x.", "This loop visits every item in a vector without writing index numbers. Example: for (auto x : nums) puts each number from nums into x."],
+        ["تكرر while الأوامر ما دام الشرط صحيحاً. افحص أن قيمة الشرط تتغير داخل الحلقة، كي لا تبقى الحلقة تعمل إلى الأبد.", "while repeats commands while its test is true. Make sure the test's value changes inside the loop so it will not run forever."],
+        ["تعمل do { ... } while (condition); مرة واحدة على الأقل، ثم تفحص الشرط. استخدمها عندما تريد تنفيذ الأوامر أولاً ثم السؤال هل تكررها.", "do { ... } while (condition); runs at least once and checks the test afterward. Use it when you want to do the task before deciding whether to repeat it."],
+        ["توقف break الحلقة، أما continue فتتخطى بقية هذه المرة وتبدأ المرة التالية. مثال: استخدم continue لتجاهل الأرقام السالبة.", "break stops the loop; continue skips the rest of this turn and starts the next. For example, use continue to ignore negative numbers."],
+        ["أضف #include <iostream> أعلى الملف لاستخدام cin للقراءة وcout للطباعة. من دون هذا السطر، لن يعرف المترجم هذين الاسمين.", "Add #include <iostream> near the top to use cin for input and cout for output. Without it, the compiler may not know these names."],
+        ["أضف #include <vector> لاستخدام vector، وهي قائمة أعداد يمكن أن تكبر عند إضافة عناصر. مثال: vector<int> nums; ينشئ قائمة أعداد صحيحة.", "Add #include <vector> to use vector, a list that can grow when items are added. Example: vector<int> nums; creates a list of whole numbers."],
+        ["أضف #include <cmath> لاستخدام أدوات الرياضيات. sqrt(9) تحسب الجذر التربيعي، وpow(2, 3) تحسب 2 مرفوعة للأس 3.", "Add #include <cmath> to use math tools. sqrt(9) finds a square root, and pow(2, 3) calculates 2 to the power of 3."],
+        ["أضف #include <string> لاستخدام string لحفظ كلمات أو جمل، مثل string name = \"Ali\";. تحتاجه إضافةً إلى iostream إذا كنت تستخدم الطباعة والقراءة.", "Add #include <string> to use string for words or sentences, such as string name = \"Ali\";. You may also need iostream for input and output."],
+        ["تسمح using namespace std; بكتابة cout بدلاً من std::cout. هي اختصار تعليمي، لكن في المشاريع الأكبر اكتب std:: حتى تعرف من أين جاء الاسم.", "using namespace std; lets you write cout instead of std::cout. It is a teaching shortcut; in larger projects, std:: makes the name's source clear."],
+        ["تبدأ C++ تشغيل البرنامج من main(). عندما تنتهي الدالة بـ return 0; فهذا يعني أن البرنامج انتهى بنجاح.", "C++ starts running a program at main(). Ending it with return 0; tells the computer the program finished successfully."],
+        ["ضع الأوامر التي قد تسبب خطأ داخل try. إذا وقع خطأ، يستقبل catch المشكلة للتعامل معها، ويمكن throw لإطلاق خطأ عند اكتشاف مشكلة.", "Put commands that might fail inside try. If an error happens, catch handles it; throw can raise an error when your code finds a problem."]
+      ],
+      rust: [
+        ["println!(\"مرحبا\"); تطبع مرحبا وتنزل إلى سطر جديد. print!(\"مرحبا\"); تطبعها دون سطر جديد بعدها.", "println!(\"Hello\"); prints Hello and moves to a new line. print!(\"Hello\"); prints it without moving to a new line."],
+        ["تستخدم let score = 5; لإنشاء قيمة لا تغيّرها، وتستخدم let mut score = 5; إذا كنت تريد تغييرها لاحقاً. كلمة mut تعني أن القيمة قابلة للتغيير.", "Use let score = 5; for a value you will not change, or let mut score = 5; if you will change it later. mut means the value can be changed."],
+        ["i32 يحفظ عدداً صحيحاً، وf64 عدداً مثل 2.5، وbool إجابة true أو false. String يحفظ نصاً تملكه، مثل String::from(\"Hi\").", "i32 stores a whole number, f64 a number like 2.5, and bool true or false. String stores owned text, for example String::from(\"Hi\")."],
+        ["تختبر if شرطاً وتنفذ الأوامر بين { } إذا صح. مثال: if age >= 18 { println!(\"Adult\"); }", "if checks a test and runs commands inside { } when it is true. Example: if age >= 18 { println!(\"Adult\"); }"],
+        ["تختار match ما تفعله لكل قيمة ممكنة. مثال: 1 => println!(\"One\"), و _ => println!(\"Other\"); يرمز _ إلى أي قيمة أخرى.", "match chooses what to do for each possible value. Example: 1 => println!(\"One\"), and _ => println!(\"Other\"); _ means any other value."],
+        ["تكرر for الأوامر على مجموعة أرقام أو عناصر. 0..3 تعني الأرقام 0 و1 و2؛ استخدم 0..=3 إذا أردت تضمين الرقم 3.", "for repeats commands over numbers or items. 0..3 means 0, 1, and 2; use 0..=3 when you also want to include 3."],
+        ["تكرر while الأوامر ما دام الشرط صحيحاً. أما loop فتكرر باستمرار إلى أن تكتب break داخلها لإيقافها.", "while repeats commands while its test is true. loop repeats continuously until you put break inside it to stop."],
+        ["يتيح use اختصار اسم طويل من مكتبة Rust. مثال: use std::cmp::max; يسمح لك بكتابة max(3, 5) لاختيار العدد الأكبر.", "use shortens a long Rust library name. Example: use std::cmp::max; lets you write max(3, 5) to choose the larger number."],
+        ["اكتب cargo add serde في الطرفية لإضافة مكتبة للمشروع. واكتب cargo run من مجلد المشروع لبنائه وتشغيله.", "Type cargo add serde in a terminal to add a library. Type cargo run in the project folder to build and run your program."],
+        ["تبدأ fn دالة، ويخبر -> بنوع النتيجة التي تعيدها. Option تعني أن النتيجة قد تكون موجودة أو غير موجودة؛ Result تعطيك نجاحاً أو خطأ لتتعامل معه.", "fn starts a function, and -> tells you what kind of result it returns. Option means a value may be present or missing; Result gives success or an error to handle."]
+      ],
+      js: [
+        ["console.log(\"مرحبا\"); تعرض مرحبا في وحدة التحكم. استخدمها لترى قيمة متغير أثناء تجربة البرنامج.", "console.log(\"Hello\"); shows Hello in the console. Use it to see a variable's value while testing your program."],
+        ["اكتب النص بين علامتي backtick، وضع اسم المتغير داخل ${ }. مثال: `أهلاً ${name}` تضع قيمة name داخل الجملة.", "Put text between backticks and a variable inside ${ }. Example: `Hello ${name}` inserts the value of name into the sentence."],
+        ["تستخدم const لقيمة لن تعيد ربط اسمها، وlet لقيمة قد تغيّرها. مثال: const name = \"Ali\"; وlet score = 0; ثم يمكن تغيير score.", "Use const for a name you will not reassign and let for one that may change. Example: const name = \"Ali\"; and let score = 0; score can then change."],
+        ["Array قائمة عناصر، وObject يجمع معلومات بأسماء مثل {name: \"Ali\"}، وMap يحفظ أزواج مفتاح وقيمة. ابدأ بـ Array للقوائم البسيطة وObject لوصف شيء له خصائص.", "Array is a list, Object groups named information like {name: \"Ali\"}, and Map stores key-value pairs. Start with Array for simple lists and Object for things with named properties."],
+        ["if تختار ماذا يفعل البرنامج، و&& تعني أن الشرطين صحيحان، و|| تعني أن واحداً يكفي. استخدم === للسؤال هل القيمتان متساويتان، مثل score === 10.", "if chooses what the program does; && requires both tests and || needs either one. Use === to ask whether two values are equal, such as score === 10."],
+        ["تستخدم switch لاختيار أمر حسب قيمة، مثل رقم اليوم. يستخدم ? : لاختيار إحدى قيمتين بسرعة: const label = age >= 18 ? \"Adult\" : \"Child\";.", "Use switch to choose an action from a value, such as a day number. Use ? : for a quick choice between two values: const label = age >= 18 ? \"Adult\" : \"Child\";."],
+        ["تكرر for مع عدّاد، وfor..of على كل عنصر، وwhile ما دام شرطها صحيحاً. forEach تنفذ أمراً لكل عنصر؛ أما map فتنشئ قائمة جديدة من النتائج.", "for repeats with a counter, for..of visits each item, and while repeats while a test is true. forEach does something for each item; map makes a new list of results."],
+        ["تجعل export شيئاً متاحاً من ملف، ويجلب import ذلك الشيء في ملف آخر. مثال: تصدّر دالة add من ملف ثم تستوردها لاستخدامها بدلاً من نسخها.", "export makes something available from a file, and import brings it into another file. For example, export an add function and import it instead of copying it."],
+        ["اكتب npm install lodash في الطرفية لإضافة مكتبة خارجية للمشروع. Math موجودة أصلاً في JavaScript؛ مثال Math.sqrt(9) يحسب الجذر دون تثبيت أي شيء.", "Type npm install lodash in a terminal to add an outside library. Math is already part of JavaScript; Math.sqrt(9) calculates a square root without installing anything."],
+        ["تبدأ function دالة عادية، و=> طريقة أقصر لكتابة دالة. ضع الأوامر التي قد تفشل داخل try، واكتب في catch ما تفعله إذا حدث خطأ.", "function starts a regular function, and => is a shorter way to write one. Put commands that may fail in try and say what to do in catch if an error happens."]
+      ]
+    };
+
     function translateDictTables() {
       const toEn = uiLang === "en";
       document.querySelectorAll(".dict-table tbody tr").forEach(tr => {
@@ -1362,15 +1441,30 @@ print(f"x = {x}")</textarea>
         const descTd = tds[2];
         if (!descTd.dataset.arHtml) descTd.dataset.arHtml = descTd.innerHTML.trim();
         const description = toEn ? (dictRowEn[descTd.dataset.arHtml] || descTd.dataset.arHtml) : descTd.dataset.arHtml;
-        descTd.innerHTML = `<p>${description}</p>`;
         const tableLanguage = { pyDictTable: "python", cppDictTable: "cpp", rsDictTable: "rust", jsDictTable: "js" }[tr.closest("table")?.id];
         const rowIndex = Array.prototype.indexOf.call(tr.parentElement.children, tr);
         const detail = commandDetailByLanguage[tableLanguage]?.[rowIndex];
+        const beginnerText = commandBeginnerByLanguage[tableLanguage]?.[rowIndex]?.[toEn ? 1 : 0];
+        descTd.replaceChildren();
+        if (beginnerText) {
+          const beginnerParagraph = document.createElement("p");
+          beginnerParagraph.className = "command-beginner";
+          beginnerParagraph.textContent = beginnerText;
+          descTd.appendChild(beginnerParagraph);
+        }
         if (detail) {
+          const extraDetails = document.createElement("details");
+          const summary = document.createElement("summary");
+          summary.textContent = toEn ? "More detail" : "تفاصيل إضافية";
+          extraDetails.appendChild(summary);
+          const originalParagraph = document.createElement("p");
+          originalParagraph.innerHTML = description;
+          extraDetails.appendChild(originalParagraph);
           const detailParagraph = document.createElement("p");
           detailParagraph.className = "command-detail";
           detailParagraph.textContent = uiLang === "en" ? detail.en : detail.ar;
-          descTd.appendChild(detailParagraph);
+          extraDetails.appendChild(detailParagraph);
+          descTd.appendChild(extraDetails);
         }
       });
     }
