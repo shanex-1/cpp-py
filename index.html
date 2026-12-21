@@ -2165,44 +2165,7 @@ ${outEl.textContent}`;
 • Python: import / from ... import و pip install
 • C++: #include <...>
 • Rust: use std::... و cargo add
-• JS: import / export و npm install";
-      }
-      return `بخصوص (${codeLang.toUpperCase()}): سؤالك "${question}" ممتاز. حدد هل تريد مقارنة بين لغتين، أم شرح ميزة (شروط، تكرار، مكتبات، ذاكرة)، أم مراجعة الكود الموجود في المحرر.`;
-    }
-
-    function sendAiChat() {
-      const inp = document.getElementById("aiChatInput");
-      if (!inp) return;
-      const q = inp.value.trim();
-      if (!q) return;
-      appendAiMessage("أنت", q, true);
-      const reply = buildAiProgrammingReply(q);
-      appendAiMessage("AI", reply, false);
-      inp.value = "";
-    }
-
-    function askAiTopic(topic) {
-      const prompts = {
-        compare: "قارن بين Python و C++ و Rust و JavaScript",
-        loops: "اشرح حلقات التكرار في اللغات الأربع",
-        cond: "اشرح الجمل الشرطية و match و switch",
-        libs: "كيف أستخدم المكتبات في كل لغة؟"
-      };
-      const q = prompts[topic] || "اشرح لغات البرمجة";
-      appendAiMessage("أنت", q, true);
-      appendAiMessage("AI", buildAiProgrammingReply(q), false);
-    }
-
-    function clearAiChat() {
-      const box = document.getElementById("aiChatMessages");
-      if (box) {
-        box.innerHTML = `<div style="background:#1e2433;border-right:3px solid var(--purple);padding:8px 10px;border-radius:6px;"><strong>AI:</strong> تم مسح المحادثة. اسألني عن أي لغة برمجة.</div>`;
-      }
-    }
-
-    function speakLastAiReply() {
-      if (!("speechSynthesis" in window)) return;
-      speechSynthesis.cancel();
+l      speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(lastAiReplyText);
       ensureVoicesLoaded(); const voices = speechSynthesis.getVoices();
       const v = voices[parseInt(document.getElementById("voiceSelect")?.value || "0", 10)];
@@ -2413,8 +2376,7 @@ print(json.dumps({'ok': True}))",
         };
         try {
           new Function("console", ed.value)(fakeConsole);
-          outEl.textContent = logs.length ? logs.join("
-") : "تم التنفيذ بدون مخرجات.";
+          outEl.textContent = logs.length ? logs.join("\n") : "تم التنفيذ بدون مخرجات.";
         } catch (e) {
           outEl.textContent = "خطأ JS: " + e.message;
         }
