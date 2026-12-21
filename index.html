@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دليل بايثون و C++ الشامل (نسخة v9) | Python & C++ Guide</title>
+  <title>دليل بايثون و C++ و Rust و JavaScript الشامل (v11)</title>
   <style>
     :root {
       --bg-dark: #14171c;
@@ -87,7 +87,15 @@
     }
     .switch-btn.active.py { background: var(--py); color: #fff; }
     .switch-btn.active.cpp { background: var(--cpp); color: #06131d; }
+    .switch-btn.active.rs { background: #f97316; color: #111; }
+    .switch-btn.active.js { background: #eab308; color: #111; }
     .switch-btn.active.ui { background: var(--yellow); color: #111; }
+    .brand-badge.rs { background: linear-gradient(135deg, #c2410c, #f97316); color: #fff; }
+    .brand-badge.js { background: linear-gradient(135deg, #ca8a04, #facc15); color: #111; }
+    .btn.play-btn.rs { background: #f97316; border-color: #fb923c; color: #111; }
+    .btn.play-btn.js { background: #eab308; border-color: #facc15; color: #111; }
+    .section-title.rs { border-bottom-color: #f97316; }
+    .section-title.js { border-bottom-color: #eab308; }
 
     .sound-toggle {
       width: 100%;
@@ -199,6 +207,7 @@
 
     .dict-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
     .dict-table th, .dict-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: right; vertical-align: top; }
+    html[dir="ltr"] .dict-table th, html[dir="ltr"] .dict-table td { text-align: left; }
     .dict-table th { background: var(--bg-panel); color: var(--yellow); }
     .dict-table td code { direction: ltr; display: inline-block; color: var(--cyan); font-weight: 700; }
 
@@ -386,12 +395,14 @@
   <aside>
     <div class="brand">
       <div class="brand-badge" id="brandBadge">PY</div>
-      <h1 id="brandTitle">دليل بايثون و C++ (v9)</h1>
+      <h1 id="brandTitle">دليل بايثون و C++ (v11)</h1>
     </div>
 
-    <div class="switch-row">
+    <div class="switch-row" style="flex-wrap:wrap;">
       <button class="switch-btn active py" id="btnPy" onclick="switchCodeLang('python')">Python</button>
       <button class="switch-btn cpp" id="btnCpp" onclick="switchCodeLang('cpp')">C++</button>
+      <button class="switch-btn rs" id="btnRs" onclick="switchCodeLang('rust')">Rust</button>
+      <button class="switch-btn js" id="btnJs" onclick="switchCodeLang('js')">JS</button>
     </div>
 
     <div class="switch-row">
@@ -412,7 +423,7 @@
 
   <main>
     <div class="hero" id="heroBox">
-      <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v9)</h2>
+      <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v11)</h2>
       <p id="heroDesc">قاموس كامل لكل الأوامر + الجمل الشرطية + التكرار + استخدام المكتبات في كلا اللغتين، مع محرر و AI و CMD وصوت واختبار.</p>
     </div>
 
@@ -468,7 +479,7 @@ print(f"x = {x}")</textarea>
         </div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-2" id="dictGrid">
         <div class="box">
           <h3>🐍 قاموس أوامر بايثون الكامل (Python)</h3>
           <table class="dict-table" id="pyDictTable">
@@ -534,6 +545,44 @@ print(f"x = {x}")</textarea>
             </tbody>
           </table>
         </div>
+
+        <div class="box">
+          <h3>🦀 قاموس أوامر رست الكامل (Rust)</h3>
+          <table class="dict-table" id="rsDictTable">
+            <thead><tr><th>التصنيف</th><th>الأمر / الكومند</th><th>الشرح والمثال</th></tr></thead>
+            <tbody>
+              <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>println!() / print!()</code></td><td>ماكرو الطباعة: <code>println!("hi {}", x);</code></td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>let / let mut</code></td><td>متغير ثابت أو قابل للتعديل: <code>let mut hp = 100;</code></td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>i32 / f64 / bool / String</code></td><td>أنواع البيانات والملكية.</td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>if / else if / else</code></td><td>تعبير شرطي يرجع قيمة: <code>let r = if x &gt; 0 { 1 } else { 0 };</code></td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>match</code></td><td>مطابقة أنماط شاملة: <code>match code { 200 =&gt; "ok", _ =&gt; "err" }</code></td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>for x in 0..5</code></td><td>حلقة على مدى أو مجموعة.</td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>while / loop</code></td><td>تكرار بشرط أو حلقة لا نهائية مع <code>break</code>.</td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>use std::...</code></td><td>استيراد وحدة قياسية: <code>use std::collections::HashMap;</code></td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>cargo add / cargo run</code></td><td>إدارة الحزم وبناء وتشغيل المشروع.</td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">دوال وأخطاء</span></td><td><code>fn / -&gt; / Option / Result</code></td><td>تعريف دالة وإرجاع قيمة أو نتيجة آمنة.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="box">
+          <h3>🟨 قاموس أوامر جافا سكربت الكامل (JavaScript)</h3>
+          <table class="dict-table" id="jsDictTable">
+            <thead><tr><th>التصنيف</th><th>الأمر / الكومند</th><th>الشرح والمثال</th></tr></thead>
+            <tbody>
+              <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>console.log()</code></td><td>طباعة في الطرفية/المتصفح: <code>console.log("hi");</code></td></tr>
+              <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>`...${x}...`</code></td><td>Template literals لدمج المتغيرات.</td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>const / let</code></td><td>ثابت أو متغير بنطاق كتلة.</td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>Array / Object / Map</code></td><td>مصفوفات وكائنات وخرائط.</td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>if / else if / else</code></td><td>شروط مع <code>===</code> و <code>&amp;&amp;</code> و <code>||</code>.</td></tr>
+              <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>switch / ? :</code></td><td>اختيار متعدد أو شرط ثلاثي.</td></tr>
+              <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>for / for..of / while</code></td><td>حلقات تكرار و <code>forEach</code> / <code>map</code>.</td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>import / export</code></td><td>وحدات ES Modules: <code>import { sqrt } from "./math.js";</code></td></tr>
+              <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>npm install / Math</code></td><td>تثبيت حزم واستخدام المكتبات المدمجة.</td></tr>
+              <tr data-cat="core"><td><span class="cat-tag">دوال وأخطاء</span></td><td><code>function / =&gt; / try..catch</code></td><td>دوال عادية وسهمية ومعالجة أخطاء.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -579,6 +628,38 @@ print(f"x = {x}")</textarea>
             <p>تُحدّد نوع الإرجاع قبل الدالة، وتدعم التمرير بالمرجع <code>&amp;</code> والمؤشرات <code>*</code> و <code>try/catch</code> و <code>class</code>.</p>
           </div>
         </div>
+
+        <div class="box">
+          <h3>🦀 شرح رست (Rust) بالتفصيل</h3>
+          <div class="tip-card">
+            <h4>1. الملكية والاستعارة (Ownership &amp; Borrowing)</h4>
+            <p>كل قيمة لها مالك واحد، ويمكن الاستعارة بـ <code>&amp;T</code> للقراءة أو <code>&amp;mut T</code> للتعديل دون جامع قمامة.</p>
+          </div>
+          <div class="tip-card">
+            <h4>2. الشروط والتكرار و match</h4>
+            <p><code>if</code> و <code>match</code> تعبيران يمكن إرجاع قيمتهما، مع <code>for</code> و <code>while</code> و <code>loop</code>.</p>
+          </div>
+          <div class="tip-card">
+            <h4>3. الوحدات و Cargo</h4>
+            <p>تستورد بـ <code>use</code> وتدير الحزم والبناء عبر <code>cargo</code>، مع <code>Option</code> و <code>Result</code> للأمان.</p>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>🟨 شرح جافا سكربت (JavaScript) بالتفصيل</h3>
+          <div class="tip-card">
+            <h4>1. المتغيرات والمقارنة الصارمة</h4>
+            <p>استخدم <code>const</code> و <code>let</code> و <code>===</code> لتجنب التحويل التلقائي غير المتوقع للأنواع.</p>
+          </div>
+          <div class="tip-card">
+            <h4>2. الدوال والوحدات</h4>
+            <p>تدعم <code>function</code> والدوال السهمية <code>=&gt;</code> ووحدات <code>import/export</code> و <code>try/catch</code>.</p>
+          </div>
+          <div class="tip-card">
+            <h4>3. التكرار والمصفوفات</h4>
+            <p><code>for</code> و <code>for..of</code> و <code>map</code> و <code>filter</code> لتنفيذ العمليات على البيانات بوضوح.</p>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -608,12 +689,13 @@ print(f"x = {x}")</textarea>
       <div class="box">
         <h3>📋 مقارنة وملخص سريع</h3>
         <table class="dict-table">
-          <thead><tr><th>المفهوم</th><th>Python</th><th>C++</th></tr></thead>
+          <thead><tr><th>المفهوم</th><th>Python</th><th>C++</th><th>Rust</th><th>JavaScript</th></tr></thead>
           <tbody>
-            <tr><td>طباعة</td><td><code>print("hi")</code></td><td><code>cout &lt;&lt; "hi" &lt;&lt; endl;</code></td></tr>
-            <tr><td>شرط</td><td><code>if x &gt; 0: ... elif ...:</code></td><td><code>if (x &gt; 0) { } else if (...) { }</code></td></tr>
-            <tr><td>تكرار</td><td><code>for i in range(3):</code></td><td><code>for (int i=0; i&lt;3; i++) {}</code></td></tr>
-            <tr><td>مكتبة</td><td><code>import math</code></td><td><code>#include &lt;cmath&gt;</code></td></tr>
+            <tr><td>طباعة</td><td><code>print("hi")</code></td><td><code>cout &lt;&lt; "hi" &lt;&lt; endl;</code></td><td><code>println!("hi");</code></td><td><code>console.log("hi");</code></td></tr>
+            <tr><td>متغير</td><td><code>x = 10</code></td><td><code>int x = 10;</code></td><td><code>let mut x = 10;</code></td><td><code>let x = 10;</code></td></tr>
+            <tr><td>شرط</td><td><code>if x &gt; 0: ... elif ...:</code></td><td><code>if (x &gt; 0) { } else if (...) { }</code></td><td><code>if x &gt; 0 { } else if ... { }</code></td><td><code>if (x &gt; 0) { } else if (...) { }</code></td></tr>
+            <tr><td>تكرار</td><td><code>for i in range(3):</code></td><td><code>for (int i=0; i&lt;3; i++) {}</code></td><td><code>for i in 0..3 { }</code></td><td><code>for (let i=0; i&lt;3; i++) {}</code></td></tr>
+            <tr><td>مكتبة</td><td><code>import math</code></td><td><code>#include &lt;cmath&gt;</code></td><td><code>use std::cmp::max;</code></td><td><code>import { max } from "./m.js";</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -643,7 +725,7 @@ print(f"x = {x}")</textarea>
       </div>
     </div>
 
-    <footer>نسخة v9 • قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت</footer>
+    <footer>نسخة v11 • قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت</footer>
   </main>
 
   <script>
@@ -672,6 +754,76 @@ print(f"x = {x}")</textarea>
       ]},
       { id: "py-ds-err", title: "7. الهياكل والأخطاء والبرمجة الكائنية (list / dict / try / class)", items: [
         { title: "القوائم والقواميس ومعالجة الأخطاء", spoken: "list قائمة مرتبة، dict قاموس مفتاح وقيمة، try/except تمنع توقف البرنامج عند الخطأ، و class تعرّف كائناً.", voice: "القوائم والقواميس وتراي إكسبت وكلاس.", code: 'stats = {"hp": 100, "mp": 50}\ntry:\n    print(stats["hp"] + 20)\nexcept KeyError:\n    print("Missing key")', out: "120", tokens: [["[ ]", "قائمة list."], ["{k: v}", "قاموس dict."], ["try / except", "اصطياد الأخطاء."], ["class", "تعريف صنف كائني."]] }
+      ]}
+    ];
+
+    const rustLessons = [
+      { id: "rs-io", title: "1. الطباعة والإخراج (println! / print! / {:?})", items: [
+        { title: "ماكرو الطباعة في رست", spoken: "في رست الطباعة تتم عبر ماكرو ينتهي بعلامة تعجب مثل println! وتدعم تنسيق القيم داخل {}.", voice: "برنت إل إن تطبع في رست مع علامة التعجب.", code: 'let name = "Ali";
+let level = 5;
+println!("Player: {} | Lv.{}", name, level);', out: "Player: Ali | Lv.5", tokens: [["println!()", "ماكرو طباعة مع سطر جديد."], ["{}", "مكان إدراج القيمة."], ["let", "تعريف متغير ثابت افتراضياً."]] }
+      ]},
+      { id: "rs-vars", title: "2. المتغيرات والملكية (let / mut / & / &mut)", items: [
+        { title: "التعديل والملكية والاستعارة", spoken: "let mut تسمح بتعديل المتغير، والاستعارة &mut تعطي مرجعاً قابلاً للتعديل مع الحفاظ على أمان الذاكرة.", voice: "ليت ميوت للتعديل والاستعارة في رست.", code: 'let mut score = 10;
+score += 5;
+println!("{}", score);', out: "15", tokens: [["let mut", "متغير قابل للتعديل."], ["&T", "استعارة للقراءة فقط."], ["&mut T", "استعارة للتعديل."]] }
+      ]},
+      { id: "rs-cond", title: "3. الجمل الشرطية و match (if / else / match)", items: [
+        { title: "الشروط ومطابقة الأنماط", spoken: "if في رست تعبير يمكن إرجاع قيمته، و match تفحص الحالات بدقة شاملة.", voice: "إف وماتش في رست.", code: 'let grade = 88;
+let rank = if grade >= 90 { "A" } else if grade >= 80 { "B" } else { "C" };
+println!("{}", rank);', out: "B", tokens: [["if ... { }", "تعبير شرطي بدون أقواس إجبارية."], ["match", "مطابقة شاملة للحالات."], ["_", "الحالة الافتراضية."]] }
+      ]},
+      { id: "rs-loops", title: "4. التكرار (for / while / loop / break)", items: [
+        { title: "المدى والحلقات في رست", spoken: "0..4 مدى من 0 إلى 3، و break تخرج من الحلقة فوراً.", voice: "حلقات فور ووايل في رست.", code: 'for i in 1..=3 {
+    println!("{}", i);
+}', out: "1
+2
+3", tokens: [["1..=3", "مدى شامل من 1 إلى 3."], ["for", "تكرار على مدى أو مجموعة."], ["break", "خروج فوري."]] }
+      ]},
+      { id: "rs-funcs", title: "5. الدوال والإرجاع (fn / ->)", items: [
+        { title: "تعريف الدوال في رست", spoken: "fn تعرّف الدالة و -> تحدد نوع الإرجاع، وآخر تعبير بدون فاصلة منقوطة يُرجع تلقائياً.", voice: "إف إن لتعريف الدوال في رست.", code: 'fn add(a: i32, b: i32) -> i32 {
+    a + b
+}
+println!("{}", add(7, 8));', out: "15", tokens: [["fn", "تعريف دالة."], ["-> i32", "نوع الإرجاع."], ["a + b", "إرجاع ضمني بدون ;."]] }
+      ]},
+      { id: "rs-libs", title: "6. الوحدات و Cargo (use / mod / cargo)", items: [
+        { title: "استيراد الوحدات في رست", spoken: "use تستورد الأدوات من المكتبة القياسية أو الحزم الخارجية المثبتة عبر Cargo.", voice: "يوز لاستيراد الوحدات في رست.", code: 'use std::cmp::max;
+println!("{}", max(12, 25));', out: "25", tokens: [["use", "استيراد وحدة أو دالة."], ["::", "فصل المسارات."], ["cargo run", "بناء وتشغيل المشروع."]] }
+      ]}
+    ];
+
+    const jsLessons = [
+      { id: "js-io", title: "1. الطباعة والقوالب (console.log / Template Literals)", items: [
+        { title: "الطباعة ودمج المتغيرات في JS", spoken: "console.log تطبع النتائج، والقوالب العكسية ` ` تدمج المتغيرات بسهولة عبر ${}.", voice: "كونسول دوت لوج تطبع في جافا سكربت.", code: 'const name = "Ali";
+const level = 5;
+console.log(`Player: ${name} | Lv.${level}`);', out: "Player: Ali | Lv.5", tokens: [["console.log()", "طباعة في الطرفية أو المتصفح."], ["const", "ثابت لا يُعاد إسناده."], ["${ }", "دمج متغير داخل قالب نصي."]] }
+      ]},
+      { id: "js-vars", title: "2. المتغيرات والأنواع (const / let / ===)", items: [
+        { title: "تعريف المتغيرات والمقارنة الصارمة", spoken: "استخدم const للثوابت و let للمتغيرات، و === للمقارنة دون تحويل تلقائي للأنواع.", voice: "كونست وليت في جافا سكربت.", code: 'let x = 10;
+const bonus = 5;
+console.log(x + bonus, x === 10);', out: "15 true", tokens: [["let", "متغير بنطاق كتلة."], ["const", "قيمة ثابتة."], ["===", "مقارنة صارمة للقيمة والنوع."]] }
+      ]},
+      { id: "js-cond", title: "3. الجمل الشرطية والمنطق (if / else if / switch)", items: [
+        { title: "اتخاذ القرار في جافا سكربت", spoken: "if و else if و else تحدد المسار، و && و || تربط الشروط.", voice: "إف وإلس في جافا سكربت.", code: 'const score = 85;
+if (score >= 90) console.log("A");
+else if (score >= 80) console.log("B");
+else console.log("C");', out: "B", tokens: [["if / else if", "فحص الشروط."], ["&& / ||", "روابط منطقية."], ["? :", "شرط مختصر."]] }
+      ]},
+      { id: "js-loops", title: "4. التكرار والمصفوفات (for / for..of / map)", items: [
+        { title: "حلقات التكرار في JS", spoken: "for..of تمر على عناصر المصفوفة مباشرة، و map تحوّل العناصر إلى مصفوفة جديدة.", voice: "حلقات فور وماب في جافا سكربت.", code: 'const nums = [1, 2, 3];
+for (const n of nums) {
+  console.log(n * 2);
+}', out: "2
+4
+6", tokens: [["for..of", "المرور على قيم المصفوفة."], ["map()", "تحويل عناصر المصفوفة."], ["break", "إنهاء الحلقة."]] }
+      ]},
+      { id: "js-funcs", title: "5. الدوال والدوال السهمية (function / =>)", items: [
+        { title: "بناء الدوال في جافا سكربت", spoken: "يمكن كتابة الدوال بـ function أو بصيغة سهمية مختصرة =>.", voice: "الدوال السهمية في جافا سكربت.", code: 'const add = (a, b) => a + b;
+console.log(add(7, 8));', out: "15", tokens: [["=>", "دالة سهمية مختصرة."], ["return", "إرجاع النتيجة."], ["function", "تعريف دالة تقليدية."]] }
+      ]},
+      { id: "js-libs", title: "6. الوحدات والمكتبات (import / export / Math)", items: [
+        { title: "استخدام الوحدات والمكتبات", spoken: "ES Modules تستخدم import و export لتقسيم الكود، و Math توفر دوال رياضية جاهزة.", voice: "إمبورت وإكسبورت في جافا سكربت.", code: 'const root = Math.sqrt(81);
+console.log(root);', out: "9", tokens: [["import / export", "مشاركة الدوال بين الملفات."], ["Math", "مكتبة رياضية مدمجة."], ["npm", "مدير حزم جافا سكربت."]] }
       ]}
     ];
 
@@ -707,7 +859,7 @@ print(f"x = {x}")</textarea>
     }
 
     function filterDict(cat) {
-      document.querySelectorAll("#pyDictTable tbody tr, #cppDictTable tbody tr").forEach(tr => {
+      document.querySelectorAll("#pyDictTable tbody tr, #cppDictTable tbody tr, #rsDictTable tbody tr, #jsDictTable tbody tr").forEach(tr => {
         tr.style.display = (cat === "all" || tr.dataset.cat === cat) ? "" : "none";
       });
     }
@@ -716,25 +868,221 @@ print(f"x = {x}")</textarea>
       codeLang = lang;
       document.getElementById("btnPy").classList.toggle("active", lang === "python");
       document.getElementById("btnCpp").classList.toggle("active", lang === "cpp");
+      document.getElementById("btnRs").classList.toggle("active", lang === "rust");
+      document.getElementById("btnJs").classList.toggle("active", lang === "js");
       const badge = document.getElementById("brandBadge");
-      badge.textContent = lang === "python" ? "PY" : "C++";
-      badge.classList.toggle("cpp", lang === "cpp");
+      badge.classList.remove("cpp", "rs", "js");
+      if (lang === "python") { badge.textContent = "PY"; }
+      else if (lang === "cpp") { badge.textContent = "C++"; badge.classList.add("cpp"); }
+      else if (lang === "rust") { badge.textContent = "RS"; badge.classList.add("rs"); }
+      else { badge.textContent = "JS"; badge.classList.add("js"); }
       document.getElementById("heroBox").classList.toggle("cpp-mode", lang === "cpp");
-      document.getElementById("playgroundEditor").value = lang === "python"
-        ? 'print ("go")\nx = 10\nprint(f"x = {x}")'
-        : 'cout << "go" << endl;\nint x = 10;\ncout << x * 2 << endl;';
+      const defaults = {
+        python: 'print ("go")\nx = 10\nprint(f"x = {x}")',
+        cpp: 'cout << "go" << endl;\nint x = 10;\ncout << x * 2 << endl;',
+        rust: 'let x = 10;\nprintln!("x = {}", x);',
+        js: 'const x = 10;\nconsole.log(`x = ${x}`);'
+      };
+      document.getElementById("playgroundEditor").value = defaults[lang] || defaults.python;
       renderLessons(document.getElementById("searchInput").value);
     }
 
 
+
+    const dictRowEn = {
+      // Categories
+      "إدخال/إخراج": "I/O",
+      "أساسيات": "Core",
+      "شرطية": "Conditionals",
+      "تكرار": "Loops",
+      "مكتبات": "Libraries",
+      "دوال وأخطاء": "Functions & Errors",
+      // Python descriptions
+      'اطبع على الشاشة: <code>print("hi")</code>': 'Print to screen: <code>print("hi")</code>',
+      'اقرأ من المستخدم (نص دائماً): <code>name = input()</code>': 'Read from user (always string): <code>name = input()</code>',
+      'دمج متغيرات داخل النص: <code>f"{x}"</code>': 'Embed variables in string: <code>f"{x}"</code>',
+      'تحويل الأنواع: <code>int("5")</code>، <code>float("2.5")</code>': 'Type casting: <code>int("5")</code>, <code>float("2.5")</code>',
+      'طول العنصر ونوعه: <code>len([1,2])</code>': 'Length and type: <code>len([1,2])</code>',
+      'هياكل البيانات: <code>[1,2]</code>، <code>{"a":1}</code>': 'Data structures: <code>[1,2]</code>, <code>{"a":1}</code>',
+      'ينفّذ الكتلة إذا تحقق الشرط: <code>if x &gt; 0:</code>': 'Runs block if condition is true: <code>if x &gt; 0:</code>',
+      'شرط إضافي إذا فشل <code>if</code>: <code>elif x == 0:</code>': 'Extra condition if <code>if</code> fails: <code>elif x == 0:</code>',
+      'المسار البديل الأخير: <code>else:</code>': 'Fallback branch: <code>else:</code>',
+      'روابط منطقية: <code>if a &gt; 0 and b &gt; 0:</code>': 'Logical operators: <code>if a &gt; 0 and b &gt; 0:</code>',
+      'اختبار الانتماء: <code>if "x" in items:</code>': 'Membership test: <code>if "x" in items:</code>',
+      'مطابقة القيم (بايثون 3.10+): <code>case "go":</code>': 'Structural pattern matching (3.10+): <code>case "go":</code>',
+      'تكرار بعدد خطوات: <code>for i in range(5):</code>': 'Counted loop: <code>for i in range(5):</code>',
+      'المرور على عناصر قائمة: <code>for x in nums:</code>': 'Iterate over list items: <code>for x in nums:</code>',
+      'تكرار طالما الشرط صحيح: <code>while hp &gt; 0:</code>': 'Loop while condition is true: <code>while hp &gt; 0:</code>',
+      'الخروج الفوري من الحلقة.': 'Exit the loop immediately.',
+      'تخطي اللفة الحالية والانتقال للتالية.': 'Skip current iteration and continue.',
+      'إرجاع الفهرس والقيمة معاً في <code>for</code>.': 'Returns index and value in <code>for</code>.',
+      'استدعاء مكتبة: <code>import math</code>': 'Import a module: <code>import math</code>',
+      'استدعاء دالة محددة: <code>from random import randint</code>': 'Import specific item: <code>from random import randint</code>',
+      'اسم مختصر: <code>import numpy as np</code>': 'Alias import: <code>import numpy as np</code>',
+      'تثبيت مكتبة خارجية من الطرفية (CMD/Terminal).': 'Install external package from CMD/Terminal.',
+      'تعريف دالة وإرجاع قيمة أو دالة مجهولة.': 'Define function, return value, or lambda.',
+      'اصطياد الأخطاء ومنع انهيار البرنامج.': 'Catch errors and prevent crashes.',
+      // C++ descriptions
+      'طباعة على الشاشة: <code>cout &lt;&lt; "hi";</code>': 'Print to screen: <code>cout &lt;&lt; "hi";</code>',
+      'قراءة من المستخدم: <code>cin &gt;&gt; x;</code>': 'Read from user: <code>cin &gt;&gt; x;</code>',
+      'نزول سطر جديد.': 'Insert a new line.',
+      'أنواع البيانات الأساسية وتحديدها مسبقاً.': 'Primitive statically-typed data types.',
+      'استنتاج النوع تلقائياً أو ثابت غير قابل للتعديل.': 'Automatic type deduction or immutable constant.',
+      'نهاية الجملة (إجبارية) وحصر الكتل البرمجية.': 'Statement terminator (required) and block braces.',
+      'تنفيذ كتلة عند تحقق الشرط.': 'Execute block if condition is true.',
+      'شرط بديل إضافي.': 'Additional fallback condition.',
+      'المسار الافتراضي عند فشل الشروط.': 'Default branch when conditions fail.',
+      'روابط منطقية: و، أو، نفي.': 'Logical operators: AND, OR, NOT.',
+      'اختيار متعدد حسب قيمة ثابتة.': 'Multi-way branch on constant value.',
+      'شرط مختصر ثلاثي: <code>(x&gt;0) ? "pos" : "neg"</code>': 'Ternary shorthand: <code>(x&gt;0) ? "pos" : "neg"</code>',
+      'حلقة عداد: <code>for (int i=0; i&lt;5; i++)</code>': 'Counter loop: <code>for (int i=0; i&lt;5; i++)</code>',
+      'حلقة مدى (Range-based for) على العناصر.': 'Range-based loop over elements.',
+      'تكرار طالما الشرط صحيح.': 'Loop while condition is true.',
+      'تنفيذ مرة واحدة على الأقل ثم فحص الشرط.': 'Run at least once, then check condition.',
+      'الخروج من الحلقة أو تخطي اللفة الحالية.': 'Break out or skip current iteration.',
+      'تضمين مكتبة الإدخال والإخراج.': 'Include I/O header.',
+      'تضمين المصفوفات الديناميكية.': 'Include dynamic arrays header.',
+      'تضمين الدوال الرياضية (<code>sqrt</code>, <code>pow</code>).': 'Include math functions (<code>sqrt</code>, <code>pow</code>).',
+      'تضمين التعامل المتقدم مع النصوص.': 'Include string utilities header.',
+      'تجنب كتابة <code>std::</code> قبل كل أمر قياسي.': 'Avoid typing <code>std::</code> prefix.',
+      'نقطة بداية البرنامج وإرجاع حالة النجاح.': 'Entry point and success exit code.',
+      'معالجة الاستثناءات والأخطاء وقت التشغيل.': 'Runtime exception handling.',
+      // Rust descriptions
+      'ماكرو الطباعة: <code>println!("hi {}", x);</code>': 'Print macro: <code>println!("hi {}", x);</code>',
+      'متغير ثابت أو قابل للتعديل: <code>let mut hp = 100;</code>': 'Immutable or mutable binding: <code>let mut hp = 100;</code>',
+      'أنواع البيانات والملكية.': 'Data types and ownership.',
+      'تعبير شرطي يرجع قيمة: <code>let r = if x &gt; 0 { 1 } else { 0 };</code>': 'Conditional expression: <code>let r = if x &gt; 0 { 1 } else { 0 };</code>',
+      'مطابقة أنماط شاملة: <code>match code { 200 =&gt; "ok", _ =&gt; "err" }</code>': 'Exhaustive pattern matching: <code>match code { 200 =&gt; "ok", _ =&gt; "err" }</code>',
+      'حلقة على مدى أو مجموعة.': 'Loop over range or iterator.',
+      'تكرار بشرط أو حلقة لا نهائية مع <code>break</code>.': 'Conditional or infinite loop with <code>break</code>.',
+      'استيراد وحدة قياسية: <code>use std::collections::HashMap;</code>': 'Import std item: <code>use std::collections::HashMap;</code>',
+      'إدارة الحزم وبناء وتشغيل المشروع.': 'Package management, build, and run.',
+      'تعريف دالة وإرجاع قيمة أو نتيجة آمنة.': 'Define function and return value or safe result.',
+      // JS descriptions
+      'طباعة في الطرفية/المتصفح: <code>console.log("hi");</code>': 'Log to console: <code>console.log("hi");</code>',
+      'Template literals لدمج المتغيرات.': 'Template literals for interpolation.',
+      'ثابت أو متغير بنطاق كتلة.': 'Block-scoped constant or variable.',
+      'مصفوفات وكائنات وخرائط.': 'Arrays, objects, and maps.',
+      'شروط مع <code>===</code> و <code>&amp;&amp;</code> و <code>||</code>.': 'Conditionals with <code>===</code>, <code>&amp;&amp;</code>, <code>||</code>.',
+      'اختيار متعدد أو شرط ثلاثي.': 'Switch or ternary expression.',
+      'حلقات تكرار و <code>forEach</code> / <code>map</code>.': 'Loops, <code>forEach</code>, and <code>map</code>.',
+      'وحدات ES Modules: <code>import { sqrt } from "./math.js";</code>': 'ES Modules: <code>import { sqrt } from "./math.js";</code>',
+      'تثبيت حزم واستخدام المكتبات المدمجة.': 'Install packages and use built-ins.',
+      'دوال عادية وسهمية ومعالجة أخطاء.': 'Functions, arrows, and error handling.'
+    };
+
+    const lessonEnMap = {
+      "1. الطباعة والإخراج (print / f-string / sep / end)": "1. Printing & Output (print / f-string / sep / end)",
+      "الطباعة المتقدمة في بايثون": "Advanced Printing in Python",
+      "2. المتغيرات والأنواع والتحويل (int / float / str / bool)": "2. Variables, Types & Casting (int / float / str / bool)",
+      "تخزين البيانات وتحويل الأنواع": "Storing Data & Type Conversion",
+      "3. الجمل الشرطية والمنطق (if / elif / else / and / or)": "3. Conditionals & Logic (if / elif / else / and / or)",
+      "اتخاذ القرار والشروط المركبة": "Decision Making & Compound Conditions",
+      "4. التكرار والتحكم (for / range / while / break / continue)": "4. Loops & Control (for / range / while / break / continue)",
+      "حلقات التكرار والتحكم بالحركة": "Loops & Flow Control",
+      "5. الدوال والمعاملات والقيم الافتراضية (def / return / *args)": "5. Functions, Params & Defaults (def / return / *args)",
+      "بناء الدوال وإرجاع النتائج": "Defining Functions & Returning Values",
+      "6. المكتبات والحزم (import / from / as / pip)": "6. Libraries & Packages (import / from / as / pip)",
+      "استدعاء المكتبات في بايثون": "Importing Libraries in Python",
+      "7. الهياكل والأخطاء والبرمجة الكائنية (list / dict / try / class)": "7. Structures, Errors & OOP (list / dict / try / class)",
+      "القوائم والقواميس ومعالجة الأخطاء": "Lists, Dicts & Error Handling",
+      "1. الطباعة والإدخال (cout / cin / endl / << / >>)": "1. Output & Input (cout / cin / endl / << / >>)",
+      "الإخراج والإدخال في C++": "I/O Streams in C++",
+      "2. المتغيرات والأنواع والثوابت (int / double / string / const)": "2. Variables, Types & Constants (int / double / string / const)",
+      "تعريف الأنواع والثوابت": "Declaring Types & Constants",
+      "3. الجمل الشرطية والمنطق (if / else if / switch / &&)": "3. Conditionals & Logic (if / else if / switch / &&)",
+      "الشروط والاختيار المتعدد": "Conditionals & Switch",
+      "4. التكرار (for / range-for / while / do-while)": "4. Loops (for / range-for / while / do-while)",
+      "حلقات التكرار في C++": "Loops in C++",
+      "5. الدوال والمرجعيات (return type / & / overload)": "5. Functions & References (return type / & / overload)",
+      "تعريف الدوال وتمرير القيم": "Defining Functions & Passing Values",
+      "6. المكتبات والرؤوس (#include / namespace)": "6. Libraries & Headers (#include / namespace)",
+      "تضمين المكتبات القياسية": "Including Standard Headers",
+      "7. المصفوفات والاستثناءات والكائنات (vector / try / class)": "7. Vectors, Exceptions & Classes (vector / try / class)",
+      "vector و try/catch و class": "vector, try/catch & class",
+      "1. الطباعة والإخراج (println! / print! / {:?})": "1. Output Macros (println! / print! / {:?})",
+      "ماكرو الطباعة في رست": "Print Macros in Rust",
+      "2. المتغيرات والملكية (let / mut / & / &mut)": "2. Variables & Ownership (let / mut / & / &mut)",
+      "التعديل والملكية والاستعارة": "Mutability, Ownership & Borrowing",
+      "3. الجمل الشرطية و match (if / else / match)": "3. Conditionals & match (if / else / match)",
+      "الشروط ومطابقة الأنماط": "Conditionals & Pattern Matching",
+      "4. التكرار (for / while / loop / break)": "4. Loops (for / while / loop / break)",
+      "المدى والحلقات في رست": "Ranges & Loops in Rust",
+      "5. الدوال والإرجاع (fn / ->)": "5. Functions & Returns (fn / ->)",
+      "تعريف الدوال في رست": "Defining Functions in Rust",
+      "6. الوحدات و Cargo (use / mod / cargo)": "6. Modules & Cargo (use / mod / cargo)",
+      "استيراد الوحدات في رست": "Importing Modules in Rust",
+      "1. الطباعة والقوالب (console.log / Template Literals)": "1. Logging & Templates (console.log / Template Literals)",
+      "الطباعة ودمج المتغيرات في JS": "Logging & Interpolation in JS",
+      "2. المتغيرات والأنواع (const / let / ===)": "2. Variables & Equality (const / let / ===)",
+      "تعريف المتغيرات والمقارنة الصارمة": "Variables & Strict Equality",
+      "3. الجمل الشرطية والمنطق (if / else if / switch)": "3. Conditionals & Logic (if / else if / switch)",
+      "اتخاذ القرار في جافا سكربت": "Decision Making in JS",
+      "4. التكرار والمصفوفات (for / for..of / map)": "4. Loops & Arrays (for / for..of / map)",
+      "حلقات التكرار في JS": "Loops in JS",
+      "5. الدوال والدوال السهمية (function / =>)": "5. Functions & Arrows (function / =>)",
+      "بناء الدوال في جافا سكربت": "Writing Functions in JS",
+      "6. الوحدات والمكتبات (import / export / Math)": "6. Modules & Libraries (import / export / Math)",
+      "استخدام الوحدات والمكتبات": "Using Modules & Libraries"
+    };
+
+    const spokenEnMap = {
+      "print تخرج القيم على الشاشة؛ f-string تدمج المتغيرات داخل { }؛ sep يحدد الفاصل بين العناصر و end يحدد نهاية السطر.": "print outputs values; f-strings interpolate variables inside { }; sep sets the separator and end sets the line ending.",
+      "المتغير اسم يشير لقيمة في الذاكرة؛ بايثون تحدد النوع تلقائياً، و input ترجع نصاً دائماً لذلك نستخدم int أو float للحساب.": "A variable binds a name to a value; Python infers types dynamically, and input() always returns a string so cast with int() or float().",
+      "if تفحص الشرط الأول، elif تفحص شروطاً إضافية، else تعمل عند فشل الجميع، و and/or/not تربط الشروط.": "if checks the first condition, elif checks additional ones, else is the fallback, and and/or/not combine logic.",
+      "for تكرر على مدى أو قائمة؛ while تستمر طالما الشرط صحيح؛ break تخرج فوراً و continue تتخطى اللفة الحالية.": "for iterates ranges or collections; while runs while true; break exits immediately and continue skips to the next iteration.",
+      "def تعرّف دالة؛ المعاملات تستقبل المدخلات؛ القيم الافتراضية تعمل عند عدم تمريرها؛ return ترجع النتيجة.": "def defines a function; parameters accept inputs; defaults apply when omitted; return sends back the result.",
+      "import تستدعي مكتبة كاملة؛ from تستدعي دالة محددة؛ as تعطي اسماً مختصراً؛ pip install يثبّت حزمة خارجية.": "import loads a module; from imports specific items; as creates an alias; pip install installs third-party packages.",
+      "list قائمة مرتبة، dict قاموس مفتاح وقيمة، try/except تمنع توقف البرنامج عند الخطأ، و class تعرّف كائناً.": "list is ordered, dict is key-value, try/except prevents crashes, and class defines objects.",
+      "cout ترسل البيانات إلى الشاشة عبر <<، cin تستقبل البيانات عبر >>، و endl ينزل سطراً جديداً.": "cout streams output via <<, cin reads input via >>, and endl inserts a newline.",
+      "في C++ يجب تحديد نوع المتغير قبل اسمه، و const تجعل القيمة ثابتة لا تتغير.": "C++ requires explicit types before variable names; const marks values as immutable.",
+      "نضع الشرط بين ( ) والكتلة بين { }؛ && تعني و، || تعني أو، و switch تختار حسب قيمة ثابتة.": "Conditions go in ( ) and blocks in { }; && is AND, || is OR, and switch branches on constants.",
+      "for العداد فيها تهيئة وشرط وزيادة؛ while تفحص أولاً؛ do-while تنفذ مرة واحدة على الأقل.": "for has init/condition/increment; while checks first; do-while executes at least once.",
+      "في C++ نكتب نوع الإرجاع قبل اسم الدالة، ويمكن التمرير بالمرجع & لتعديل المتغير الأصلي.": "Specify return type before function name; & passes by reference to mutate the caller's variable.",
+      "#include تضمّن ملفات الرأس مثل iostream و vector و cmath قبل الترجمة.": "#include embeds headers like iostream, vector, and cmath before compilation.",
+      "vector مصفوفة مرنة قابلة للتوسع، try/catch تعالج الأخطاء، و class تبني الكائنات.": "vector is a resizable array, try/catch handles exceptions, and class defines objects.",
+      "في رست الطباعة تتم عبر ماكرو ينتهي بعلامة تعجب مثل println! وتدعم تنسيق القيم داخل {}.": "Rust uses macros ending with ! like println! and formats values inside {}.",
+      "let mut تسمح بتعديل المتغير، والاستعارة &mut تعطي مرجعاً قابلاً للتعديل مع الحفاظ على أمان الذاكرة.": "let mut allows mutation; &mut borrows mutably while preserving memory safety.",
+      "if في رست تعبير يمكن إرجاع قيمته، و match تفحص الحالات بدقة شاملة.": "Rust's if is an expression that returns a value, and match enforces exhaustive pattern matching.",
+      "0..4 مدى من 0 إلى 3، و break تخرج من الحلقة فوراً.": "0..4 is a half-open range up to 3; break exits the loop immediately.",
+      "fn تعرّف الدالة و -> تحدد نوع الإرجاع، وآخر تعبير بدون فاصلة منقوطة يُرجع تلقائياً.": "fn defines a function, -> sets return type, and a trailing expression without ; returns implicitly.",
+      "use تستورد الأدوات من المكتبة القياسية أو الحزم الخارجية المثبتة عبر Cargo.": "use brings items into scope from std or Cargo crates.",
+      "console.log تطبع النتائج، والقوالب العكسية ` ` تدمج المتغيرات بسهولة عبر ${}.": "console.log prints output, and backticks ` ` interpolate variables with ${}.",
+      "استخدم const للثوابت و let للمتغيرات، و === للمقارنة دون تحويل تلقائي للأنواع.": "Use const for constants, let for variables, and === for strict equality without coercion.",
+      "if و else if و else تحدد المسار، و && و || تربط الشروط.": "if, else if, and else branch execution; && and || combine conditions.",
+      "for..of تمر على عناصر المصفوفة مباشرة، و map تحوّل العناصر إلى مصفوفة جديدة.": "for..of iterates array values directly; map transforms elements into a new array.",
+      "يمكن كتابة الدوال بـ function أو بصيغة سهمية مختصرة =>.": "Functions can use function declarations or concise => arrow syntax.",
+      "ES Modules تستخدم import و export لتقسيم الكود، و Math توفر دوال رياضية جاهزة.": "ES Modules use import/export to split code; Math provides built-in math helpers."
+    };
+
+    function translateDictTables() {
+      const toEn = uiLang === "en";
+      document.querySelectorAll(".dict-table tbody tr").forEach(tr => {
+        const tds = tr.querySelectorAll("td");
+        if (tds.length < 3) return;
+        const tag = tds[0].querySelector(".cat-tag");
+        if (tag) {
+          if (!tag.dataset.ar) tag.dataset.ar = tag.textContent.trim();
+          tag.textContent = toEn ? (dictRowEn[tag.dataset.ar] || tag.dataset.ar) : tag.dataset.ar;
+        }
+        const descTd = tds[2];
+        if (!descTd.dataset.arHtml) descTd.dataset.arHtml = descTd.innerHTML.trim();
+        descTd.innerHTML = toEn ? (dictRowEn[descTd.dataset.arHtml] || descTd.dataset.arHtml) : descTd.dataset.arHtml;
+      });
+    }
+
+    function trText(map, s) {
+      return uiLang === "en" ? (map[s] || s) : s;
+    }
+
     const i18n = {
       ar: {
-        brandTitle: "دليل بايثون و C++ (v9)",
+        brandTitle: "دليل بايثون و C++ (v11)",
         soundOn: "🔊 أصوات الكيبورد: مفعّلة",
         soundOff: "🔇 أصوات الكيبورد: مكتومة",
         voiceInfo: (ar, en) => `أصوات الجهاز: عربي (${ar}) • إنجليزي (${en})`,
         searchPlaceholder: "ابحث عن أمر أو كلمة...",
-        heroTitle: "دليل بايثون و C++ الشامل (نسخة v9)",
+        heroTitle: "دليل بايثون و C++ الشامل (نسخة v11)",
         heroDesc: "قاموس كامل لكل الأوامر + الجمل الشرطية + التكرار + استخدام المكتبات في كلا اللغتين، مع محرر و AI و CMD وصوت واختبار.",
         tabs: [
           "📖 الدروس والمحرر",
@@ -759,15 +1107,15 @@ print(f"x = {x}")</textarea>
         pyDictTitle: "🐍 قاموس أوامر بايثون الكامل (Python)",
         cppDictTitle: "⚙️ قاموس أوامر C++ الكامل (C++)",
         dictHeaders: ["التصنيف", "الأمر / الكومند", "الشرح والمثال"],
-        footer: "نسخة v9 • ترجمة كاملة عربي/إنجليزي + قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت"
+        footer: "نسخة v11 • ترجمة كاملة عربي/إنجليزي + قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت"
       },
       en: {
-        brandTitle: "Python & C++ Guide (v9)",
+        brandTitle: "Python & C++ Guide (v11)",
         soundOn: "🔊 Key Sounds: ON",
         soundOff: "🔇 Key Sounds: OFF",
         voiceInfo: (ar, en) => `Device Voices: Arabic (${ar}) • English (${en})`,
         searchPlaceholder: "Search a command or keyword...",
-        heroTitle: "Complete Python & C++ Guide (v9)",
+        heroTitle: "Complete Python & C++ Guide (v11)",
         heroDesc: "Full command dictionary + conditionals + loops + libraries in both languages, with editor, AI, CMD, TTS, and quiz.",
         tabs: [
           "📖 Lessons & Editor",
@@ -792,7 +1140,7 @@ print(f"x = {x}")</textarea>
         pyDictTitle: "🐍 Complete Python Command Dictionary",
         cppDictTitle: "⚙️ Complete C++ Command Dictionary",
         dictHeaders: ["Category", "Command", "Description & Example"],
-        footer: "v9 • Full AR/EN UI translation + Dictionary + Conditionals + Loops + Libraries + Editor + AI + CMD + TTS"
+        footer: "v11 • Full AR/EN UI translation + Dictionary + Conditionals + Loops + Libraries + Editor + AI + CMD + TTS"
       }
     };
 
@@ -840,6 +1188,7 @@ print(f"x = {x}")</textarea>
           ths[2].textContent = t.dictHeaders[2];
         }
       });
+      translateDictTables();
     }
 
     function switchUILang(lang) {
@@ -892,7 +1241,10 @@ print(f"x = {x}")</textarea>
 
     function renderLessons(filter = "") {
       const q = filter.trim().toLowerCase();
-      const list = codeLang === "python" ? pythonLessons : cppLessons;
+      const list = codeLang === "python" ? pythonLessons
+        : codeLang === "cpp" ? cppLessons
+        : codeLang === "rust" ? rustLessons
+        : jsLessons;
       const nav = document.getElementById("navList"), content = document.getElementById("content");
       nav.innerHTML = ""; content.innerHTML = "";
 
@@ -902,20 +1254,20 @@ print(f"x = {x}")</textarea>
         nav.innerHTML += `<li><a href="#${sec.id}">${sec.title}</a></li>`;
         const secEl = document.createElement("section");
         secEl.className = "lesson-section"; secEl.id = sec.id;
-        secEl.innerHTML = `<h2 class="section-title ${codeLang === "cpp" ? "cpp" : ""}">${sec.title}</h2>`;
+        secEl.innerHTML = `<h2 class="section-title ${codeLang === "cpp" ? "cpp" : codeLang === "rust" ? "rs" : codeLang === "js" ? "js" : ""}">${trText(lessonEnMap, sec.title)}</h2>`;
 
         items.forEach((it, idx) => {
           const pid = `${sec.id}-${idx}`;
           const tokens = it.tokens.map(([s, d]) => `<div class="token-item"><span class="token-sym">${s}</span><span>${d}</span></div>`).join("");
           secEl.innerHTML += `
             <div class="card" id="card-${pid}" data-code="${encodeURIComponent(it.code)}" data-out="${encodeURIComponent(it.out)}" data-voice="${encodeURIComponent(it.voice)}">
-              <h3>${it.title}</h3>
-              <div class="spoken-explain">💡 ${it.spoken}</div>
+              <h3>${trText(lessonEnMap, it.title)}</h3>
+              <div class="spoken-explain">💡 ${trText(spokenEnMap, it.spoken)}</div>
               <div class="player">
                 <div class="player-header">
-                  <span>${codeLang === "python" ? "demo.py" : "main.cpp"}</span>
+                  <span>${codeLang === "python" ? "demo.py" : codeLang === "cpp" ? "main.cpp" : codeLang === "rust" ? "main.rs" : "app.js"}</span>
                   <div class="controls">
-                    <button class="btn play-btn ${codeLang === "cpp" ? "cpp" : ""}" onclick="playDemo('${pid}')">${i18n[uiLang].playDemo}</button>
+                    <button class="btn play-btn ${codeLang === "cpp" ? "cpp" : codeLang === "rust" ? "rs" : codeLang === "js" ? "js" : ""}" onclick="playDemo('${pid}')">${i18n[uiLang].playDemo}</button>
                     <button class="btn voice-btn" onclick="speakCard('${pid}')">${i18n[uiLang].listen}</button>
                     <button class="btn stop-btn" onclick="speechSynthesis.cancel()">${i18n[uiLang].stop}</button>
                     <button class="btn run-btn" onclick="loadCard('${pid}')">${i18n[uiLang].tryIt}</button>
@@ -1043,6 +1395,8 @@ print(f"x = {x}")</textarea>
       else if (v === "clear") clearPlayground();
       else if (v === "py") switchCodeLang("python");
       else if (v === "cpp") switchCodeLang("cpp");
+      else if (v === "rs" || v === "rust") switchCodeLang("rust");
+      else if (v === "js") switchCodeLang("js");
       else if (v === "run") runPlayground();
       else { const ed = document.getElementById("playgroundEditor"); ed.value += (ed.value ? "\n" : "") + el.value.trim(); runPlayground(); }
       el.value = "";
