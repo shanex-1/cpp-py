@@ -154,7 +154,7 @@
     }
     .nav-list a:hover { background: var(--bg-card); color: var(--yellow); }
 
-    main { flex: 1; padding: 24px 30px; max-width: 1160px; margin: 0 auto; }
+    main { flex: 1; width: 100%; padding: 24px 30px; max-width: 1600px; margin: 0 auto; }
 
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
     .tab-btn {
@@ -291,7 +291,7 @@
 
     .playground-editor {
       width: 100%;
-      min-height: 360px;
+      min-height: 520px;
       background: var(--bg-code);
       color: #e6e9ef;
       border: none;
@@ -338,7 +338,15 @@
       white-space: pre-wrap;
       direction: ltr;
       text-align: left;
-      min-height: 140px;
+      min-height: 180px;
+    }
+
+    .ai-chat-panel {
+      background: #141821;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 22px;
+      overflow: hidden;
     }
 
     .btn {
@@ -358,7 +366,7 @@
     .btn.play-btn.cpp { background: var(--cpp); border-color: var(--cpp); color: #06131d; }
 
     @media (max-width: 600px) {
-      .playground-editor { min-height: 280px; }
+      .playground-editor { min-height: 320px; }
       .cmd-bar { flex-wrap: wrap; }
       .cmd-input { flex-basis: calc(100% - 70px); }
       .playground-output { min-height: 100px; }
@@ -560,36 +568,36 @@ print(f"x = {x}")</textarea>
         </div>
 
         
-        <div id="aiChatPanel" style="background:#141821;border-top:1px solid var(--border);padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <span style="font-size:13px;font-weight:700;color:#e9d5ff;">AI Technical Copilot</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn" onclick="askAiTopic('compare')">مقارنة اللغات</button>
-              <button class="btn" onclick="askAiTopic('loops')">الحلقات</button>
-              <button class="btn" onclick="askAiTopic('cond')">الشروط</button>
-              <button class="btn" onclick="askAiTopic('libs')">المكتبات</button>
-              <button class="btn" onclick="clearAiChat()">مسح المحادثة</button>
-            </div>
-          </div>
-          <div id="aiChatMessages" style="max-height:360px;min-height:180px;overflow-y:auto;background:#0d1016;border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13px;">
-            <div style="background:#1e2433;border-right:3px solid var(--purple);padding:8px 10px;border-radius:6px;">
-              <strong>AI:</strong> أهلاً بك! اسألني عن أي موضوع، ويمكنك أيضًا طلب شرح مفاهيم البرمجة.
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input type="text" id="aiChatInput" class="ai-input" placeholder="اسأل عن أي موضوع..." onkeydown="if(event.key==='Enter') sendAiChat()" />
-            <button class="btn voice-btn" onclick="sendAiChat()">إرسال</button>
-            <button class="btn" id="aiVoiceBtn" onclick="toggleVoiceInput()">🎤 تحدث</button>
-            <button class="btn" onclick="speakLastAiReply()">🔊 استمع للرد</button>
-          </div>
-        </div>
-
         <div class="cmd-bar">
           <span style="color:var(--green);font-family:Consolas,monospace;font-size:13px;">CMD&gt;</span>
           <input type="text" id="cmdInput" class="cmd-input" placeholder="help | run | clear | python | cpp | rust | js | code line" onkeydown="if(event.key==='Enter') execCmd()" />
           <button class="btn run-btn" onclick="execCmd()">Exec</button>
         </div>
         <div class="playground-output" id="playgroundOutput">اكتب كوداً بالأعلى أو استخدم AI أو CMD ثم اضغط تشغيل...</div>
+      </div>
+
+      <div id="aiChatPanel" class="ai-chat-panel" style="border-top:1px solid var(--border);padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:13px;font-weight:700;color:#e9d5ff;">AI Technical Copilot</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" onclick="askAiTopic('compare')">مقارنة اللغات</button>
+            <button class="btn" onclick="askAiTopic('loops')">الحلقات</button>
+            <button class="btn" onclick="askAiTopic('cond')">الشروط</button>
+            <button class="btn" onclick="askAiTopic('libs')">المكتبات</button>
+            <button class="btn" onclick="clearAiChat()">مسح المحادثة</button>
+          </div>
+        </div>
+        <div id="aiChatMessages" style="max-height:360px;min-height:180px;overflow-y:auto;background:#0d1016;border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+          <div style="background:#1e2433;border-right:3px solid var(--purple);padding:8px 10px;border-radius:6px;">
+            <strong>AI:</strong> أهلاً بك! اسألني عن أي موضوع، ويمكنك أيضًا طلب شرح مفاهيم البرمجة.
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="text" id="aiChatInput" class="ai-input" placeholder="اسأل عن أي موضوع..." onkeydown="if(event.key==='Enter') sendAiChat()" />
+          <button class="btn voice-btn" onclick="sendAiChat()">إرسال</button>
+          <button class="btn" id="aiVoiceBtn" onclick="toggleVoiceInput()">🎤 تحدث</button>
+          <button class="btn" onclick="speakLastAiReply()">🔊 استمع للرد</button>
+        </div>
       </div>
 
       <div id="content"></div>
