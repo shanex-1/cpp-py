@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دليل بايثون و C++ الشامل (نسخة v8 الشاملة) | Python & C++ Guide</title>
+  <title>دليل بايثون و C++ الشامل (نسخة v9) | Python & C++ Guide</title>
   <style>
     :root {
       --bg-dark: #14171c;
@@ -386,7 +386,7 @@
   <aside>
     <div class="brand">
       <div class="brand-badge" id="brandBadge">PY</div>
-      <h1 id="brandTitle">دليل بايثون و C++ (v8)</h1>
+      <h1 id="brandTitle">دليل بايثون و C++ (v9)</h1>
     </div>
 
     <div class="switch-row">
@@ -412,7 +412,7 @@
 
   <main>
     <div class="hero" id="heroBox">
-      <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v8 الشاملة)</h2>
+      <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v9)</h2>
       <p id="heroDesc">قاموس كامل لكل الأوامر + الجمل الشرطية + التكرار + استخدام المكتبات في كلا اللغتين، مع محرر و AI و CMD وصوت واختبار.</p>
     </div>
 
@@ -643,7 +643,7 @@ print(f"x = {x}")</textarea>
       </div>
     </div>
 
-    <footer>نسخة v8 الشاملة • قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت</footer>
+    <footer>نسخة v9 • قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت</footer>
   </main>
 
   <script>
@@ -726,13 +726,129 @@ print(f"x = {x}")</textarea>
       renderLessons(document.getElementById("searchInput").value);
     }
 
+
+    const i18n = {
+      ar: {
+        brandTitle: "دليل بايثون و C++ (v9)",
+        soundOn: "🔊 أصوات الكيبورد: مفعّلة",
+        soundOff: "🔇 أصوات الكيبورد: مكتومة",
+        voiceInfo: (ar, en) => `أصوات الجهاز: عربي (${ar}) • إنجليزي (${en})`,
+        searchPlaceholder: "ابحث عن أمر أو كلمة...",
+        heroTitle: "دليل بايثون و C++ الشامل (نسخة v9)",
+        heroDesc: "قاموس كامل لكل الأوامر + الجمل الشرطية + التكرار + استخدام المكتبات في كلا اللغتين، مع محرر و AI و CMD وصوت واختبار.",
+        tabs: [
+          "📖 الدروس والمحرر",
+          "📚 قاموس الأوامر الكامل",
+          "🧠 شرح مفصل لكل لغة",
+          "⚠️ أخطاء شائعة وحلولها",
+          "📋 مقارنة وملخص سريع",
+          "✅ اختبار سريع"
+        ],
+        playgroundTitle: "🧪 مساحة التدريب وتنفيذ الأوامر",
+        runBtn: "▶ تشغيل الكود",
+        clearBtn: "مسح",
+        aiPlaceholder: "اكتب ما تريد: اطبع go، اجمع 5 و 7، شرط، تكرار، مكتبة",
+        aiBtn: "اكتب الكود",
+        cmdPlaceholder: 'help | run | clear | py | cpp | print ("go")',
+        playDemo: "▶ تشغيل الفيديو",
+        listen: "🎧 استمع",
+        stop: "⏹ إيقاف",
+        tryIt: "🧪 جرّبه",
+        filterLabel: "فلترة القاموس:",
+        filters: ["الكل", "الجمل الشرطية", "التكرار", "المكتبات", "إدخال/إخراج", "أساسيات ودوال"],
+        pyDictTitle: "🐍 قاموس أوامر بايثون الكامل (Python)",
+        cppDictTitle: "⚙️ قاموس أوامر C++ الكامل (C++)",
+        dictHeaders: ["التصنيف", "الأمر / الكومند", "الشرح والمثال"],
+        footer: "نسخة v9 • ترجمة كاملة عربي/إنجليزي + قاموس كامل + شروط + تكرار + مكتبات + محرر + AI + CMD + صوت"
+      },
+      en: {
+        brandTitle: "Python & C++ Guide (v9)",
+        soundOn: "🔊 Key Sounds: ON",
+        soundOff: "🔇 Key Sounds: OFF",
+        voiceInfo: (ar, en) => `Device Voices: Arabic (${ar}) • English (${en})`,
+        searchPlaceholder: "Search a command or keyword...",
+        heroTitle: "Complete Python & C++ Guide (v9)",
+        heroDesc: "Full command dictionary + conditionals + loops + libraries in both languages, with editor, AI, CMD, TTS, and quiz.",
+        tabs: [
+          "📖 Lessons & Editor",
+          "📚 Full Command Dictionary",
+          "🧠 Deep Dive per Language",
+          "⚠️ Common Mistakes",
+          "📋 Cheat Sheet",
+          "✅ Quick Quiz"
+        ],
+        playgroundTitle: "🧪 Interactive Playground & Runner",
+        runBtn: "▶ Run Code",
+        clearBtn: "Clear",
+        aiPlaceholder: "Type what you want: print go, add 5 and 7, if, loop, library",
+        aiBtn: "Generate",
+        cmdPlaceholder: 'help | run | clear | py | cpp | print ("go")',
+        playDemo: "▶ Play Demo",
+        listen: "🎧 Listen",
+        stop: "⏹ Stop",
+        tryIt: "🧪 Try It",
+        filterLabel: "Filter Dictionary:",
+        filters: ["All", "Conditionals", "Loops", "Libraries", "I/O", "Core & Functions"],
+        pyDictTitle: "🐍 Complete Python Command Dictionary",
+        cppDictTitle: "⚙️ Complete C++ Command Dictionary",
+        dictHeaders: ["Category", "Command", "Description & Example"],
+        footer: "v9 • Full AR/EN UI translation + Dictionary + Conditionals + Loops + Libraries + Editor + AI + CMD + TTS"
+      }
+    };
+
+    function applyUILanguage() {
+      const t = i18n[uiLang];
+      document.documentElement.lang = uiLang;
+      document.documentElement.dir = uiLang === "ar" ? "rtl" : "ltr";
+      document.getElementById("brandTitle").textContent = t.brandTitle;
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroDesc").textContent = t.heroDesc;
+      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+      document.getElementById("playgroundTitle").textContent = t.playgroundTitle;
+      document.getElementById("aiPrompt").placeholder = t.aiPlaceholder;
+      document.getElementById("cmdInput").placeholder = t.cmdPlaceholder;
+      document.querySelector("footer").textContent = t.footer;
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      t.tabs.forEach((label, idx) => { if (tabBtns[idx]) tabBtns[idx].textContent = label; });
+
+      const runBtns = document.querySelectorAll("#playgroundBox .run-btn");
+      if (runBtns[0]) runBtns[0].textContent = t.runBtn;
+      const clearBtn = document.querySelector("#playgroundBox .playground-header .btn:not(.run-btn)");
+      if (clearBtn) clearBtn.textContent = t.clearBtn;
+      const aiBtn = document.querySelector("#playgroundBox .ai-strip .voice-btn");
+      if (aiBtn) aiBtn.textContent = t.aiBtn;
+
+      const st = document.getElementById("soundToggle");
+      st.textContent = soundEnabled ? t.soundOn : t.soundOff;
+
+      const filterBox = document.querySelector("#dictTab .box");
+      if (filterBox) {
+        const span = filterBox.querySelector("span");
+        if (span) span.textContent = t.filterLabel;
+        const fBtns = filterBox.querySelectorAll("button");
+        t.filters.forEach((lbl, idx) => { if (fBtns[idx]) fBtns[idx].textContent = lbl; });
+      }
+      const dictBoxes = document.querySelectorAll("#dictTab .grid-2 .box h3");
+      if (dictBoxes[0]) dictBoxes[0].textContent = t.pyDictTitle;
+      if (dictBoxes[1]) dictBoxes[1].textContent = t.cppDictTitle;
+      document.querySelectorAll(".dict-table thead tr").forEach(tr => {
+        const ths = tr.querySelectorAll("th");
+        if (ths.length === 3) {
+          ths[0].textContent = t.dictHeaders[0];
+          ths[1].textContent = t.dictHeaders[1];
+          ths[2].textContent = t.dictHeaders[2];
+        }
+      });
+    }
+
     function switchUILang(lang) {
       uiLang = lang;
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       document.getElementById("btnAr").classList.toggle("active", lang === "ar");
       document.getElementById("btnEn").classList.toggle("active", lang === "en");
-      populateVoices();
+      applyUILanguage();
+      populateVoices(true);
+      renderLessons(document.getElementById("searchInput").value);
     }
 
     function toggleSound() {
@@ -753,7 +869,7 @@ print(f"x = {x}")</textarea>
       osc.start(); osc.stop(audioCtx.currentTime + 0.02);
     }
 
-    function populateVoices() {
+    function populateVoices(autoSelect = false) {
       if (!("speechSynthesis" in window)) return;
       const voices = window.speechSynthesis.getVoices();
       const sel = document.getElementById("voiceSelect");
@@ -765,7 +881,12 @@ print(f"x = {x}")</textarea>
       });
       const ar = voices.filter(v => v.lang.toLowerCase().startsWith("ar")).length;
       const en = voices.filter(v => v.lang.toLowerCase().startsWith("en")).length;
-      document.getElementById("voiceInfo").textContent = `أصوات الجهاز: عربي (${ar}) • إنجليزي (${en})`;
+      document.getElementById("voiceInfo").textContent = i18n[uiLang].voiceInfo(ar, en);
+      if (autoSelect && voices.length) {
+        const pref = uiLang === "en" ? "en" : "ar";
+        const idx = voices.findIndex(v => v.lang.toLowerCase().startsWith(pref));
+        if (idx >= 0) sel.value = String(idx);
+      }
     }
     if ("speechSynthesis" in window) { window.speechSynthesis.onvoiceschanged = populateVoices; setTimeout(populateVoices, 200); }
 
@@ -794,10 +915,10 @@ print(f"x = {x}")</textarea>
                 <div class="player-header">
                   <span>${codeLang === "python" ? "demo.py" : "main.cpp"}</span>
                   <div class="controls">
-                    <button class="btn play-btn ${codeLang === "cpp" ? "cpp" : ""}" onclick="playDemo('${pid}')">▶ تشغيل الفيديو</button>
-                    <button class="btn voice-btn" onclick="speakCard('${pid}')">🎧 استمع</button>
-                    <button class="btn stop-btn" onclick="speechSynthesis.cancel()">⏹ إيقاف</button>
-                    <button class="btn run-btn" onclick="loadCard('${pid}')">🧪 جرّبه</button>
+                    <button class="btn play-btn ${codeLang === "cpp" ? "cpp" : ""}" onclick="playDemo('${pid}')">${i18n[uiLang].playDemo}</button>
+                    <button class="btn voice-btn" onclick="speakCard('${pid}')">${i18n[uiLang].listen}</button>
+                    <button class="btn stop-btn" onclick="speechSynthesis.cancel()">${i18n[uiLang].stop}</button>
+                    <button class="btn run-btn" onclick="loadCard('${pid}')">${i18n[uiLang].tryIt}</button>
                   </div>
                 </div>
                 <div class="progress-bar"><div class="progress-fill" id="prog-${pid}"></div></div>
@@ -935,6 +1056,7 @@ print(f"x = {x}")</textarea>
     }
 
     document.getElementById("searchInput").addEventListener("input", e => renderLessons(e.target.value));
+    applyUILanguage();
     renderLessons();
     runPlayground();
   </script>
