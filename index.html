@@ -1847,7 +1847,10 @@ print(f"x = {x}")</textarea>
                 <div class="dict-video-list">
                   <div class="dict-video-header">
                     <h5 id="lesson-video-title-${lesson.id}">${videoTitle}</h5>
-                    <button class="btn" type="button" ${lesson.videos.length < 2 ? "hidden" : ""} ${videoIndex === lesson.videos.length - 1 ? "disabled" : ""} onclick="nextLessonVideo('${lesson.id}')">${english ? "Next video ▶" : "الفيديو التالي ▶"}</button>
+                    <div style="display:flex;gap:6px;align-items:center;" ${lesson.videos.length < 2 ? "hidden" : ""}>
+                      <button class="btn" type="button" data-video-prev ${videoIndex === 0 ? "disabled" : ""} onclick="changeLessonVideo('${lesson.id}', -1)">${english ? "◀ Previous" : "السابق ◀"}</button>
+                      <button class="btn" type="button" data-video-next ${videoIndex === lesson.videos.length - 1 ? "disabled" : ""} onclick="changeLessonVideo('${lesson.id}', 1)">${english ? "Next ▶" : "التالي ▶"}</button>
+                    </div>
                   </div>
                   <iframe class="lesson-video" id="lesson-video-${lesson.id}" src="https://www.youtube-nocookie.com/embed/${lesson.videos[videoIndex]}" title="${videoTitle}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
                 </div>
@@ -1886,12 +1889,12 @@ print(f"x = {x}")</textarea>
       runPlayground(code, output, inputValue);
     }
 
-    function nextLessonVideo(lessonId) {
+    function changeLessonVideo(lessonId, direction) {
       const lesson = pythonVideoLessons.find(item => item.id === lessonId);
       const row = document.querySelector(`.dict-practice-row[data-video-for="${lessonId}"]`);
       if (!lesson || !row) return;
-      const nextIndex = Number(row.dataset.videoIndex) + 1;
-      if (nextIndex >= lesson.videos.length) return;
+      const nextIndex = Number(row.dataset.videoIndex) + Number(direction);
+      if (nextIndex < 0 || nextIndex >= lesson.videos.length) return;
       row.dataset.videoIndex = String(nextIndex);
       const videoTitle = uiLang === "en"
         ? `${lesson.titleEn} — Video ${nextIndex + 1} of ${lesson.videos.length}`
@@ -1900,7 +1903,8 @@ print(f"x = {x}")</textarea>
       player.src = `https://www.youtube-nocookie.com/embed/${lesson.videos[nextIndex]}`;
       player.title = videoTitle;
       document.getElementById(`lesson-video-title-${lessonId}`).textContent = videoTitle;
-      row.querySelector(".dict-video-header button").disabled = nextIndex === lesson.videos.length - 1;
+      row.querySelector("[data-video-prev]").disabled = nextIndex === 0;
+      row.querySelector("[data-video-next]").disabled = nextIndex === lesson.videos.length - 1;
     }
 
     function escapeHtml(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
