@@ -370,13 +370,13 @@
     .player { background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 12px; direction: ltr; text-align: left; }
     .player-header { background: #1d2026; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); }
     .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .dict-practice-row > td { padding: 10px; }
+    .dict-practice-row > td { padding: 10px 10px 0; }
     .dict-table tr[id^="dict-command-"] { scroll-margin-top: 18px; }
     .dict-practice-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 9px; padding: 14px; }
     .dict-practice-heading { display: none; }
     .dict-practice-heading h4 { color: var(--yellow); font-size: 16px; margin-bottom: 4px; }
     .dict-practice-heading p { color: var(--muted); }
-    .dict-practice-layout { display: grid; grid-template-areas: "console video"; grid-template-columns: minmax(210px, 24%) minmax(0, 76%); gap: 8px; align-items: stretch; direction: ltr; width: 100%; margin: 0; }
+    .dict-practice-layout { display: grid; grid-template-areas: "console video"; grid-template-columns: minmax(210px, 24%) minmax(0, 76%); gap: 5px; align-items: stretch; direction: ltr; width: 100%; margin: 0; }
     .dict-practice-card { overflow: hidden; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
     .dict-video-list { min-width: 0; }
     .lesson-console { min-width: 0; }
@@ -412,7 +412,7 @@
       body { flex-direction: column; }
       aside { width: 100%; height: auto; position: relative; border: none; border-bottom: 1px solid var(--border); }
       main { padding: 18px 14px; width: 100%; }
-      .dict-practice-layout { grid-template-areas: "video" "console"; grid-template-columns: minmax(0, 1fr); }
+      .dict-practice-layout { grid-template-areas: "video" "console"; grid-template-columns: minmax(0, 1fr); gap: 5px; margin-bottom: 0; }
       .lesson-console textarea { min-height: 220px; }
     }
     @media (max-width: 720px) {
