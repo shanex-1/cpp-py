@@ -386,7 +386,7 @@
     .lesson-console { grid-area: console; background: var(--bg-panel); border: 0; border-radius: 0; padding: 0; direction: rtl; text-align: right; }
     .dict-video-header, .lesson-console-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; min-height: 36px; padding: 6px 8px; background: #1d2026; }
     .dict-video-header h5, .lesson-console-toolbar strong { color: var(--text); font-size: 14px; }
-    .lesson-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 0; background: var(--bg-code); }
+    .lesson-video { display: block; flex: 1 1 0%; min-height: 0; width: 100%; aspect-ratio: auto; border: 0; border-radius: 0; background: var(--bg-code); }
     .lesson-console textarea { display: block; width: 100%; min-height: 250px; max-height: 410px; border: 0; border-radius: 0; background: var(--bg-code); color: var(--text); padding: 10px; margin: 0; font: 14px/1.5 Consolas, monospace; direction: ltr; text-align: left; resize: vertical; white-space: pre; }
     .lesson-output-panel { margin-top: 0; background: var(--bg-code); border: 0; border-radius: 0; overflow: hidden; }
     .lesson-output-heading { padding: 8px 10px; background: var(--bg-panel); color: var(--text); font-size: 13px; font-weight: 700; border-bottom: 1px solid var(--border); }
@@ -413,6 +413,7 @@
       aside { width: 100%; height: auto; position: relative; border: none; border-bottom: 1px solid var(--border); }
       main { padding: 18px 14px; width: 100%; }
       .dict-practice-layout { grid-template-areas: "video" "console"; grid-template-columns: minmax(0, 1fr); gap: 5px; margin-bottom: 0; }
+      .lesson-video { flex: none; aspect-ratio: 16 / 9; }
       .lesson-console textarea { min-height: 220px; }
     }
     @media (max-width: 720px) {
