@@ -370,13 +370,13 @@
     .player { background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 12px; direction: ltr; text-align: left; }
     .player-header { background: #1d2026; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); }
     .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .video-lessons { margin: 18px 0 24px; }
-    .video-lessons-title { color: var(--cyan); font-size: 20px; margin-bottom: 12px; }
-    .video-lesson-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
-    .video-lesson-card h3 { color: var(--yellow); margin-bottom: 4px; }
-    .video-lesson-description { color: var(--muted); margin-bottom: 12px; }
-    .video-practice-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 12px; align-items: start; direction: ltr; }
-    .video-list, .lesson-console { min-width: 0; }
+    .dict-practice-row > td { padding: 10px; }
+    .dict-practice-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 9px; padding: 14px; }
+    .dict-practice-heading { text-align: center; margin-bottom: 12px; }
+    .dict-practice-heading h4 { color: var(--yellow); font-size: 16px; margin-bottom: 4px; }
+    .dict-practice-heading p { color: var(--muted); }
+    .dict-practice-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 12px; align-items: start; direction: ltr; }
+    .dict-video-list, .lesson-console { min-width: 0; }
     .lesson-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-code); margin-bottom: 10px; }
     .lesson-console { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px; direction: rtl; text-align: right; }
     .lesson-console label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 5px; }
@@ -405,7 +405,7 @@
       main { padding: 18px 14px; width: 100%; }
     }
     @media (max-width: 720px) {
-      .video-practice-layout { grid-template-columns: minmax(0, 1fr); }
+      .dict-practice-layout { grid-template-columns: minmax(0, 1fr); }
     }
   
     :root {
@@ -598,10 +598,6 @@ print(f"x = {x}")</textarea>
         <div class="playground-output" id="playgroundOutput">اكتب كوداً بالأعلى أو استخدم AI أو CMD ثم اضغط تشغيل...</div>
       </div>
 
-      <section class="video-lessons" id="pythonVideoLessons">
-        <h2 class="video-lessons-title">أوامر بايثون مع فيديوهات وتمرين مباشر</h2>
-        <div id="pythonVideoLessonList"></div>
-      </section>
       <div id="content"></div>
     </div>
 
@@ -625,16 +621,19 @@ print(f"x = {x}")</textarea>
           <table class="dict-table" id="pyDictTable">
             <thead><tr><th>التصنيف</th><th>الأمر / الكومند</th><th>الشرح والمثال</th></tr></thead>
             <tbody>
-              <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>print()</code></td><td>اطبع على الشاشة: <code>print("hi")</code></td></tr>
-              <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>input()</code></td><td>اقرأ من المستخدم (نص دائماً): <code>name = input()</code></td></tr>
+              <tr data-cat="io" data-video-topic="print"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>print()</code></td><td>اطبع على الشاشة: <code>print("hi")</code></td></tr>
+              <tr data-cat="io" data-video-topic="input"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>input()</code></td><td>اقرأ من المستخدم (نص دائماً): <code>name = input()</code></td></tr>
               <tr data-cat="io"><td><span class="cat-tag">إدخال/إخراج</span></td><td><code>f"..."</code></td><td>دمج متغيرات داخل النص: <code>f"{x}"</code></td></tr>
+              <tr data-cat="core" data-extra-dict data-video-topic="variables"><td><span class="cat-tag">أساسيات</span></td><td><code>name = value</code></td><td>المتغير يخزن قيمة لاستخدامها لاحقاً، مثل <code>name = "Ali"</code>.</td></tr>
               <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>int / float / str / bool</code></td><td>تحويل الأنواع: <code>int("5")</code>، <code>float("2.5")</code></td></tr>
+              <tr data-cat="core" data-extra-dict data-video-topic="numbers"><td><span class="cat-tag">أساسيات</span></td><td><code>+ - * /</code></td><td>العمليات الحسابية الأساسية للجمع والطرح والضرب والقسمة.</td></tr>
               <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>len() / type()</code></td><td>طول العنصر ونوعه: <code>len([1,2])</code></td></tr>
-              <tr data-cat="core"><td><span class="cat-tag">أساسيات</span></td><td><code>list / dict / set / tuple</code></td><td>هياكل البيانات: <code>[1,2]</code>، <code>{"a":1}</code></td></tr>
+              <tr data-cat="core" data-video-topic="lists"><td><span class="cat-tag">أساسيات</span></td><td><code>list / dict / set / tuple</code></td><td>هياكل البيانات: <code>[1,2]</code>، <code>{"a":1}</code></td></tr>
               <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>if</code></td><td>ينفّذ الكتلة إذا تحقق الشرط: <code>if x &gt; 0:</code></td></tr>
               <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>elif</code></td><td>شرط إضافي إذا فشل <code>if</code>: <code>elif x == 0:</code></td></tr>
               <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>else</code></td><td>المسار البديل الأخير: <code>else:</code></td></tr>
               <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>and / or / not</code></td><td>روابط منطقية: <code>if a &gt; 0 and b &gt; 0:</code></td></tr>
+              <tr data-cat="cond" data-extra-dict data-video-topic="comparison"><td><span class="cat-tag">شرطية</span></td><td><code>== != &gt; &lt; &gt;= &lt;=</code></td><td>قارن القيم للحصول على نتيجة منطقية <code>True</code> أو <code>False</code>.</td></tr>
               <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>in / not in</code></td><td>اختبار الانتماء: <code>if "x" in items:</code></td></tr>
               <tr data-cat="cond"><td><span class="cat-tag">شرطية</span></td><td><code>match / case</code></td><td>مطابقة القيم (بايثون 3.10+): <code>case "go":</code></td></tr>
               <tr data-cat="loop"><td><span class="cat-tag">تكرار</span></td><td><code>for ... in range()</code></td><td>تكرار بعدد خطوات: <code>for i in range(5):</code></td></tr>
@@ -647,8 +646,9 @@ print(f"x = {x}")</textarea>
               <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>from mod import fn</code></td><td>استدعاء دالة محددة: <code>from random import randint</code></td></tr>
               <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>import mod as alias</code></td><td>اسم مختصر: <code>import numpy as np</code></td></tr>
               <tr data-cat="lib"><td><span class="cat-tag">مكتبات</span></td><td><code>pip install pkg</code></td><td>تثبيت مكتبة خارجية من الطرفية (CMD/Terminal).</td></tr>
-              <tr data-cat="core"><td><span class="cat-tag">دوال وأخطاء</span></td><td><code>def / return / lambda</code></td><td>تعريف دالة وإرجاع قيمة أو دالة مجهولة.</td></tr>
+              <tr data-cat="core" data-video-topic="functions"><td><span class="cat-tag">دوال وأخطاء</span></td><td><code>def / return / lambda</code></td><td>تعريف دالة وإرجاع قيمة أو دالة مجهولة.</td></tr>
               <tr data-cat="core"><td><span class="cat-tag">دوال وأخطاء</span></td><td><code>try / except / finally</code></td><td>اصطياد الأخطاء ومنع انهيار البرنامج.</td></tr>
+              <tr data-cat="core" data-video-topic="project"><td><span class="cat-tag">تطبيق عملي</span></td><td><code>مشروع صغير</code></td><td>طبّق الأوامر السابقة في برنامج بسيط قابل للتجربة.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1191,6 +1191,11 @@ print(f"x = {x}")</textarea>
       "تكرار": "Loops",
       "مكتبات": "Libraries",
       "دوال وأخطاء": "Functions & Errors",
+      "تطبيق عملي": "Practice",
+      "المتغير يخزن قيمة لاستخدامها لاحقاً، مثل <code>name = \"Ali\"</code>.": 'A variable stores a value for later use, such as <code>name = "Ali"</code>.',
+      "العمليات الحسابية الأساسية للجمع والطرح والضرب والقسمة.": "Basic arithmetic operators for addition, subtraction, multiplication, and division.",
+      "قارن القيم للحصول على نتيجة منطقية <code>True</code> أو <code>False</code>.": "Compare values to get a Boolean result: <code>True</code> or <code>False</code>.",
+      "طبّق الأوامر السابقة في برنامج بسيط قابل للتجربة.": "Apply the commands above in a small program you can try.",
       // Python descriptions
       'اطبع على الشاشة: <code>print("hi")</code>': 'Print to screen: <code>print("hi")</code>',
       'اقرأ من المستخدم (نص دائماً): <code>name = input()</code>': 'Read from user (always string): <code>name = input()</code>',
@@ -1521,7 +1526,8 @@ print(f"x = {x}")</textarea>
         if (!descTd.dataset.arHtml) descTd.dataset.arHtml = descTd.innerHTML.trim();
         const description = toEn ? (dictRowEn[descTd.dataset.arHtml] || descTd.dataset.arHtml) : descTd.dataset.arHtml;
         const tableLanguage = { pyDictTable: "python", cppDictTable: "cpp", rsDictTable: "rust", jsDictTable: "js" }[tr.closest("table")?.id];
-        const rowIndex = Array.prototype.indexOf.call(tr.parentElement.children, tr);
+        const commandRows = [...tr.parentElement.children].filter(row => !row.classList.contains("dict-practice-row") && !row.hasAttribute("data-extra-dict") && row.querySelectorAll("td").length >= 3);
+        const rowIndex = commandRows.indexOf(tr);
         const detail = commandDetailByLanguage[tableLanguage]?.[rowIndex];
         const beginnerText = commandBeginnerByLanguage[tableLanguage]?.[rowIndex]?.[toEn ? 1 : 0];
         descTd.replaceChildren();
@@ -1672,6 +1678,7 @@ print(f"x = {x}")</textarea>
         }
       });
       translateDictTables();
+      renderDictionaryVideoLessons();
     }
 
     function switchUILang(lang) {
@@ -1746,8 +1753,6 @@ print(f"x = {x}")</textarea>
         : jsLessons;
       const nav = document.getElementById("navList"), content = document.getElementById("content");
       nav.innerHTML = ""; content.innerHTML = "";
-      renderPythonVideoLessons();
-
       list.forEach(sec => {
         const items = sec.items.filter(it => !q || sec.title.toLowerCase().includes(q) || it.spoken.toLowerCase().includes(q) || it.code.toLowerCase().includes(q));
         if (!items.length) return;
@@ -1784,37 +1789,46 @@ print(f"x = {x}")</textarea>
       });
     }
 
-    function renderPythonVideoLessons() {
-      const section = document.getElementById("pythonVideoLessons");
-      section.hidden = codeLang !== "python";
-      if (section.hidden) return;
+    function renderDictionaryVideoLessons() {
+      const tableBody = document.querySelector("#pyDictTable tbody");
+      if (!tableBody) return;
       const english = uiLang === "en";
-      section.querySelector(".video-lessons-title").textContent = english ? "Python Commands, Videos & Live Practice" : "أوامر بايثون مع فيديوهات وتمرين مباشر";
-      const lessonList = document.getElementById("pythonVideoLessonList");
-      if (lessonList.dataset.renderedLanguage === uiLang) return;
-      const savedValues = new Map([...lessonList.querySelectorAll("textarea, input, .lesson-console-output")].map(element => [element.id, element.value ?? element.textContent]));
-      lessonList.innerHTML = pythonVideoLessons.map(lesson => `
-        <article class="video-lesson-card">
-          <h3>${english ? lesson.titleEn : lesson.title}</h3>
-          <p class="video-lesson-description">${english ? lesson.descriptionEn : lesson.description}</p>
-          <div class="video-practice-layout">
-            <div class="video-list">
-              ${lesson.videos.map((videoId, index) => `
-                <iframe class="lesson-video" src="https://www.youtube-nocookie.com/embed/${videoId}" title="${english ? lesson.titleEn : lesson.title} - ${english ? "Video" : "فيديو"} ${index + 1}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-              `).join("")}
-            </div>
-            <div class="lesson-console">
-              <label for="lesson-code-${lesson.id}">${english ? "Write and try the code" : "اكتب وجرب الكود"}</label>
-              <textarea id="lesson-code-${lesson.id}" spellcheck="false">${escapeHtml(lesson.code)}</textarea>
-              <label for="lesson-input-${lesson.id}">${english ? "input value (used in the input lesson)" : "قيمة input (تستخدم في درس الإدخال)"}</label>
-              <input id="lesson-input-${lesson.id}" type="text" value="${english ? "Sara" : "سارة"}" />
-              <button class="btn run-btn" onclick="runVideoLesson('${lesson.id}')">${english ? "▶ Run Code" : "▶ تشغيل الكود"}</button>
-              <div id="lesson-output-${lesson.id}" class="lesson-console-output" aria-live="polite">${english ? "Output will appear here" : "النتيجة ستظهر هنا"}</div>
-            </div>
-          </div>
-        </article>
-      `).join("");
-      lessonList.dataset.renderedLanguage = uiLang;
+      const savedValues = new Map([...tableBody.querySelectorAll(".lesson-console textarea, .lesson-console input, .lesson-console-output")].map(element => [element.id, element.value ?? element.textContent]));
+      tableBody.querySelectorAll(".dict-practice-row").forEach(row => row.remove());
+      pythonVideoLessons.forEach(lesson => {
+        const commandRow = tableBody.querySelector(`tr[data-video-topic="${lesson.id}"]`);
+        if (!commandRow) return;
+        const practiceRow = document.createElement("tr");
+        practiceRow.className = "dict-practice-row";
+        practiceRow.dataset.cat = commandRow.dataset.cat;
+        practiceRow.dataset.videoFor = lesson.id;
+        practiceRow.innerHTML = `
+          <td colspan="3">
+            <section class="dict-practice-card">
+              <header class="dict-practice-heading">
+                <h4>${english ? lesson.titleEn : lesson.title}</h4>
+                <p>${english ? lesson.descriptionEn : lesson.description}</p>
+              </header>
+              <div class="dict-practice-layout">
+                <div class="dict-video-list">
+                  ${lesson.videos.map((videoId, index) => `
+                    <iframe class="lesson-video" src="https://www.youtube-nocookie.com/embed/${videoId}" title="${english ? lesson.titleEn : lesson.title} - ${english ? "Video" : "فيديو"} ${index + 1}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                  `).join("")}
+                </div>
+                <div class="lesson-console">
+                  <label for="lesson-code-${lesson.id}">${english ? "Write and try the code" : "اكتب وجرب الكود"}</label>
+                  <textarea id="lesson-code-${lesson.id}" spellcheck="false">${escapeHtml(lesson.code)}</textarea>
+                  <label for="lesson-input-${lesson.id}">${english ? "input value" : "قيمة input"}</label>
+                  <input id="lesson-input-${lesson.id}" type="text" value="${english ? "Sara" : "سارة"}" />
+                  <button class="btn run-btn" onclick="runVideoLesson('${lesson.id}')">${english ? "▶ Run Code" : "▶ تشغيل الكود"}</button>
+                  <div id="lesson-output-${lesson.id}" class="lesson-console-output" aria-live="polite">${english ? "Output will appear here" : "النتيجة ستظهر هنا"}</div>
+                </div>
+              </div>
+            </section>
+          </td>
+        `;
+        commandRow.after(practiceRow);
+      });
       savedValues.forEach((value, id) => {
         const element = document.getElementById(id);
         if (element) {
