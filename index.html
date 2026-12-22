@@ -370,6 +370,19 @@
     .player { background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 12px; direction: ltr; text-align: left; }
     .player-header { background: #1d2026; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); }
     .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .video-lessons { margin: 18px 0 24px; }
+    .video-lessons-title { color: var(--cyan); font-size: 20px; margin-bottom: 12px; }
+    .video-lesson-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    .video-lesson-card h3 { color: var(--yellow); margin-bottom: 4px; }
+    .video-lesson-description { color: var(--muted); margin-bottom: 12px; }
+    .video-practice-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 12px; align-items: start; direction: ltr; }
+    .video-list, .lesson-console { min-width: 0; }
+    .lesson-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-code); margin-bottom: 10px; }
+    .lesson-console { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px; direction: rtl; text-align: right; }
+    .lesson-console label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+    .lesson-console input, .lesson-console textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-code); color: var(--text); padding: 8px; margin-bottom: 8px; font: 13px Consolas, monospace; direction: ltr; text-align: left; }
+    .lesson-console textarea { min-height: 120px; resize: vertical; white-space: pre; }
+    .lesson-console-output { min-height: 42px; margin-top: 8px; padding: 8px; background: var(--bg-code); border-radius: 6px; color: var(--green); white-space: pre-wrap; direction: ltr; text-align: left; font: 13px Consolas, monospace; }
     .progress-bar { width: 100%; height: 4px; background: #2a2e36; }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--py), var(--yellow));  }
     .code-area { padding: 14px 16px; font-family: Consolas, monospace; font-size: 14px; white-space: pre-wrap; min-height: 50px; }
@@ -390,6 +403,9 @@
       body { flex-direction: column; }
       aside { width: 100%; height: auto; position: relative; border: none; border-bottom: 1px solid var(--border); }
       main { padding: 18px 14px; width: 100%; }
+    }
+    @media (max-width: 720px) {
+      .video-practice-layout { grid-template-columns: minmax(0, 1fr); }
     }
   
     :root {
@@ -582,6 +598,10 @@ print(f"x = {x}")</textarea>
         <div class="playground-output" id="playgroundOutput">اكتب كوداً بالأعلى أو استخدم AI أو CMD ثم اضغط تشغيل...</div>
       </div>
 
+      <section class="video-lessons" id="pythonVideoLessons">
+        <h2 class="video-lessons-title">أوامر بايثون مع فيديوهات وتمرين مباشر</h2>
+        <div id="pythonVideoLessonList"></div>
+      </section>
       <div id="content"></div>
     </div>
 
@@ -960,6 +980,65 @@ print(f"x = {x}")</textarea>
       { id: "py-ds-err", title: "7. الهياكل والأخطاء والبرمجة الكائنية (list / dict / try / class)", items: [
         { title: "القوائم والقواميس ومعالجة الأخطاء", spoken: "list قائمة مرتبة، dict قاموس مفتاح وقيمة، try/except تمنع توقف البرنامج عند الخطأ، و class تعرّف كائناً.", voice: "القوائم والقواميس وتراي إكسبت وكلاس.", code: 'stats = {"hp": 100, "mp": 50}\ntry:\n    print(stats["hp"] + 20)\nexcept KeyError:\n    print("Missing key")', out: "120", tokens: [["[ ]", "قائمة list."], ["{k: v}", "قاموس dict."], ["try / except", "اصطياد الأخطاء."], ["class", "تعريف صنف كائني."]] }
       ]}
+    ];
+
+    const pythonVideoLessons = [
+      {
+        id: "print", title: "أمر print — الطباعة", titleEn: "print — Output",
+        description: "استخدم print لعرض النصوص والنتائج. عدّل المثال في الكونسول وشغّله بجانب الفيديو.",
+        descriptionEn: "Use print to show text and results. Edit the example in the console and run it beside the video.",
+        videos: ["oMMW_Cx0qW8", "Vl1mHJMrEnk", "5O_m0IGwQLw"],
+        code: 'print("مرحبا يا عالم")\nprint(2 + 3)'
+      },
+      {
+        id: "variables", title: "المتغيرات", titleEn: "Variables",
+        description: "المتغير اسم نخزن تحته قيمة ونستخدمه لاحقاً في البرنامج.",
+        descriptionEn: "A variable is a named value that you can store and use later in your program.",
+        videos: ["gQxch0k9B0E"],
+        code: 'name = "علي"\nage = 12\nprint(name)\nprint(age)'
+      },
+      {
+        id: "numbers", title: "الأرقام والعمليات الحسابية", titleEn: "Numbers and Arithmetic",
+        description: "جرّب العمليات الحسابية الأساسية على الأعداد الصحيحة والعشرية.",
+        descriptionEn: "Try basic arithmetic operations with integers and decimal numbers.",
+        videos: ["HjfiVp0L3LI"],
+        code: 'first = 10\nsecond = 3\nprint(first + second)\nprint(first * second)'
+      },
+      {
+        id: "input", title: "أمر input — إدخال البيانات", titleEn: "input — User Input",
+        description: "اكتب قيمة الإدخال في الحقل، ثم شغّل الكود لتجربة input من دون مغادرة الصفحة.",
+        descriptionEn: "Enter a value in the input field, then run the code to try input without leaving the page.",
+        videos: ["bWE45B_O9Lk"],
+        code: 'name = input("ما اسمك؟ ")\nprint("أهلاً " + name)'
+      },
+      {
+        id: "project", title: "مشروع صغير", titleEn: "Small Project",
+        description: "عدّل السعر والكمية لتجربة برنامج بسيط يحسب إجمالي المشتريات.",
+        descriptionEn: "Change the price and quantity to try a small program that calculates a purchase total.",
+        videos: ["hYC0ObXfGjs"],
+        code: 'price = 20\nquantity = 3\ntotal = price * quantity\nprint(total)'
+      },
+      {
+        id: "lists", title: "القوائم", titleEn: "Lists",
+        description: "القائمة تجمع عدة قيم مرتبة داخل متغير واحد؛ جرّب تغيير عناصرها.",
+        descriptionEn: "A list stores multiple ordered values in one variable; try changing its items.",
+        videos: ["SGp9syExKxk"],
+        code: 'scores = [10, 20, 30]\nprint(scores)'
+      },
+      {
+        id: "functions", title: "الدوال", titleEn: "Functions",
+        description: "الدالة تجمع أوامر قابلة لإعادة الاستخدام. غيّر قيمة الإدخال وشاهد القيمة التي تعيدها.",
+        descriptionEn: "A function groups reusable commands. Change the argument and see the returned value.",
+        videos: ["EgwCjNCx_v4", "HjiAlW4fbRw"],
+        code: 'def double(number):\n    return number * 2\nprint(double(5))'
+      },
+      {
+        id: "comparison", title: "المقارنة", titleEn: "Comparison",
+        description: "عمليات المقارنة مثل == و > و <= تعيد قيمة منطقية True أو False.",
+        descriptionEn: "Comparison operators such as ==, >, and <= return the Boolean values True or False.",
+        videos: ["b4AEoHvCD_A", "WCN4GDOZitU", "IT1C46MDoxo"],
+        code: 'age = 18\nprint(age >= 18)\nprint(age == 20)'
+      }
     ];
 
     const rustLessons = [
@@ -1667,6 +1746,7 @@ print(f"x = {x}")</textarea>
         : jsLessons;
       const nav = document.getElementById("navList"), content = document.getElementById("content");
       nav.innerHTML = ""; content.innerHTML = "";
+      renderPythonVideoLessons();
 
       list.forEach(sec => {
         const items = sec.items.filter(it => !q || sec.title.toLowerCase().includes(q) || it.spoken.toLowerCase().includes(q) || it.code.toLowerCase().includes(q));
@@ -1702,6 +1782,53 @@ print(f"x = {x}")</textarea>
         });
         content.appendChild(secEl);
       });
+    }
+
+    function renderPythonVideoLessons() {
+      const section = document.getElementById("pythonVideoLessons");
+      section.hidden = codeLang !== "python";
+      if (section.hidden) return;
+      const english = uiLang === "en";
+      section.querySelector(".video-lessons-title").textContent = english ? "Python Commands, Videos & Live Practice" : "أوامر بايثون مع فيديوهات وتمرين مباشر";
+      const lessonList = document.getElementById("pythonVideoLessonList");
+      if (lessonList.dataset.renderedLanguage === uiLang) return;
+      const savedValues = new Map([...lessonList.querySelectorAll("textarea, input, .lesson-console-output")].map(element => [element.id, element.value ?? element.textContent]));
+      lessonList.innerHTML = pythonVideoLessons.map(lesson => `
+        <article class="video-lesson-card">
+          <h3>${english ? lesson.titleEn : lesson.title}</h3>
+          <p class="video-lesson-description">${english ? lesson.descriptionEn : lesson.description}</p>
+          <div class="video-practice-layout">
+            <div class="video-list">
+              ${lesson.videos.map((videoId, index) => `
+                <iframe class="lesson-video" src="https://www.youtube-nocookie.com/embed/${videoId}" title="${english ? lesson.titleEn : lesson.title} - ${english ? "Video" : "فيديو"} ${index + 1}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+              `).join("")}
+            </div>
+            <div class="lesson-console">
+              <label for="lesson-code-${lesson.id}">${english ? "Write and try the code" : "اكتب وجرب الكود"}</label>
+              <textarea id="lesson-code-${lesson.id}" spellcheck="false">${escapeHtml(lesson.code)}</textarea>
+              <label for="lesson-input-${lesson.id}">${english ? "input value (used in the input lesson)" : "قيمة input (تستخدم في درس الإدخال)"}</label>
+              <input id="lesson-input-${lesson.id}" type="text" value="${english ? "Sara" : "سارة"}" />
+              <button class="btn run-btn" onclick="runVideoLesson('${lesson.id}')">${english ? "▶ Run Code" : "▶ تشغيل الكود"}</button>
+              <div id="lesson-output-${lesson.id}" class="lesson-console-output" aria-live="polite">${english ? "Output will appear here" : "النتيجة ستظهر هنا"}</div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+      lessonList.dataset.renderedLanguage = uiLang;
+      savedValues.forEach((value, id) => {
+        const element = document.getElementById(id);
+        if (element) {
+          if (element.matches("textarea, input")) element.value = value;
+          else element.textContent = value;
+        }
+      });
+    }
+
+    function runVideoLesson(lessonId) {
+      const code = document.getElementById(`lesson-code-${lessonId}`).value;
+      const inputValue = document.getElementById(`lesson-input-${lessonId}`).value;
+      const output = document.getElementById(`lesson-output-${lessonId}`);
+      runPlayground(code, output, inputValue);
     }
 
     function escapeHtml(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
@@ -1892,27 +2019,33 @@ console.log(add(${nums[0]}, ${nums[1]}));`;
 ${outEl.textContent}`;
     }
 
-    function runPlayground() {
-      const code = document.getElementById("playgroundEditor").value;
-      const lines = code.split(/\r?\n/), vars = {}, out = [];
+    function runPlayground(code = document.getElementById("playgroundEditor").value, outputEl = document.getElementById("playgroundOutput"), inputValue = "") {
+      const lines = code.split(/\r?\n/), vars = {}, functions = {}, out = [];
       for (let i = 0; i < lines.length; i++) {
         const raw = lines[i].trim();
         if (!raw || raw.startsWith("#") || raw.startsWith("//")) continue;
+        const definition = raw.match(/^def\s+([a-zA-Z_]\w*)\s*\(\s*([a-zA-Z_]\w*)\s*\)\s*:$/);
+        if (definition) {
+          const returnLine = lines[i + 1]?.trim().match(/^return\s+(.+)$/);
+          if (returnLine) functions[definition[1]] = { parameter: definition[2], expression: returnLine[1] };
+          if (returnLine) i++;
+          continue;
+        }
         const forPy = raw.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*:$/);
         if (forPy) {
           const v = forPy[1], s = +forPy[2], e = +forPy[3], body = [];
           while (i + 1 < lines.length && /^\s+/.test(lines[i + 1])) { i++; body.push(lines[i].trim()); }
-          for (let k = s; k < e; k++) { vars[v] = k; for (const b of body) { const pm = b.match(/^print\s*\((.*)\)$/); if (pm) out.push(evalVal(pm[1], vars)); } }
+          for (let k = s; k < e; k++) { vars[v] = k; for (const b of body) { const pm = b.match(/^print\s*\((.*)\)$/); if (pm) out.push(evalVal(pm[1], vars, inputValue, functions)); } }
           continue;
         }
         const asg = raw.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
-        if (asg && !raw.startsWith("print")) { vars[asg[1]] = evalVal(asg[2], vars); continue; }
+        if (asg && !raw.startsWith("print")) { vars[asg[1]] = evalVal(asg[2], vars, inputValue, functions); continue; }
         const pr = raw.match(/^print\s*\((.*)\)$/);
-        if (pr) { out.push(evalVal(pr[1], vars)); continue; }
+        if (pr) { out.push(evalVal(pr[1], vars, inputValue, functions)); continue; }
         const co = raw.match(/^cout\s*<<\s*(.+);$/);
         if (co) {
           let buf = "";
-          co[1].split("<<").forEach(p => { const t = p.trim(); buf += t === "endl" ? "\n" : evalVal(t, vars); });
+          co[1].split("<<").forEach(p => { const t = p.trim(); buf += t === "endl" ? "\n" : evalVal(t, vars, inputValue, functions); });
           out.push(buf.replace(/\n$/, ""));
           continue;
         }
@@ -1922,7 +2055,7 @@ ${outEl.textContent}`;
           if (inner.startsWith("`") && inner.endsWith("`")) {
             out.push(inner.slice(1, -1).replace(/\$\{([^}]+)\}/g, (_, k) => k.trim() in vars ? vars[k.trim()] : k));
           } else {
-            out.push(evalVal(inner, vars));
+            out.push(evalVal(inner, vars, inputValue, functions));
           }
           continue;
         }
@@ -1931,25 +2064,31 @@ ${outEl.textContent}`;
           const parts = rpl[1].split(",");
           let fmt = (parts[0] || "").trim();
           if (fmt.startsWith('"') && fmt.endsWith('"')) fmt = fmt.slice(1, -1);
-          const args = parts.slice(1).map(a => evalVal(a, vars));
+          const args = parts.slice(1).map(a => evalVal(a, vars, inputValue, functions));
           let idx = 0;
           out.push(fmt.replace(/\{\}/g, () => args[idx++] ?? ""));
           continue;
         }
         const rlet = raw.match(/^(?:let(?:\s+mut)?|const|let)\s+([a-zA-Z_]\w*)(?:\s*:\s*[^=]+)?\s*=\s*([^;]+);?$/);
-        if (rlet) { vars[rlet[1]] = evalVal(rlet[2], vars); continue; }
+        if (rlet) { vars[rlet[1]] = evalVal(rlet[2], vars, inputValue, functions); continue; }
       }
-      document.getElementById("playgroundOutput").textContent = out.length ? out.join("\n") : "تم التنفيذ.";
+      outputEl.textContent = out.length ? out.join("\n") : "تم التنفيذ.";
     }
 
-    function evalVal(expr, vars) {
+    function evalVal(expr, vars, inputValue = "", functions = {}) {
       let t = expr.trim();
       if ((t.startsWith('f"') && t.endsWith('"')) || (t.startsWith("f'") && t.endsWith("'"))) {
         return t.slice(2, -1).replace(/\{([^}]+)\}/g, (_, k) => k.trim() in vars ? vars[k.trim()] : k);
       }
+      if (/^input\s*\((?:["'][\s\S]*["'])?\)$/.test(t)) return inputValue;
       if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) return t.slice(1, -1);
-      if (t in vars) return String(vars[t]);
-      try { return String(new Function(...Object.keys(vars), "return (" + t + ");")(...Object.values(vars))); } catch { return t; }
+      if (t in vars) return vars[t];
+      const call = t.match(/^([a-zA-Z_]\w*)\((.*)\)$/);
+      if (call && functions[call[1]]) {
+        const fn = functions[call[1]], localVars = { ...vars, [fn.parameter]: evalVal(call[2], vars, inputValue, functions) };
+        return evalVal(fn.expression, localVars, inputValue, functions);
+      }
+      try { return new Function(...Object.keys(vars), "return (" + t + ");")(...Object.values(vars)); } catch { return t; }
     }
 
     function execCmd() {
