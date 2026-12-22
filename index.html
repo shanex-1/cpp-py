@@ -376,16 +376,18 @@
     .dict-practice-heading { text-align: center; margin-bottom: 12px; }
     .dict-practice-heading h4 { color: var(--yellow); font-size: 16px; margin-bottom: 4px; }
     .dict-practice-heading p { color: var(--muted); }
-    .dict-practice-layout { display: grid; grid-template-areas: "console video"; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px; align-items: start; direction: ltr; width: 100%; }
-    .dict-practice-card { overflow-x: hidden; }
+    .dict-practice-layout { display: grid; grid-template-areas: "console video"; grid-template-columns: minmax(280px, 31%) minmax(0, 69%); gap: 16px; align-items: stretch; direction: ltr; width: 100%; max-width: 1180px; margin-inline: auto; }
+    .dict-practice-card { overflow-x: hidden; border: 1px solid #33415e; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16); }
     .dict-video-list { min-width: 0; }
     .lesson-console { min-width: 0; }
     .dict-video-list { grid-area: video; }
+    .dict-video-list { display: flex; flex-direction: column; background: #080c14; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+    .dict-video-header { min-height: 42px; }
     .lesson-console { grid-area: console; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; direction: rtl; text-align: right; }
     .dict-video-header, .lesson-console-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .dict-video-header h5, .lesson-console-toolbar strong { color: var(--text); font-size: 14px; }
-    .lesson-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-code); }
-    .lesson-console textarea { display: block; width: 100%; min-height: 250px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-code); color: var(--text); padding: 10px; margin: 0; font: 14px/1.5 Consolas, monospace; direction: ltr; text-align: left; resize: vertical; white-space: pre; }
+    .lesson-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 6px; background: var(--bg-code); }
+    .lesson-console textarea { display: block; width: 100%; min-height: 250px; max-height: 410px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-code); color: var(--text); padding: 10px; margin: 0; font: 14px/1.5 Consolas, monospace; direction: ltr; text-align: left; resize: vertical; white-space: pre; }
     .lesson-output-panel { margin-top: 14px; background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .lesson-output-heading { padding: 8px 10px; background: var(--bg-panel); color: var(--text); font-size: 13px; font-weight: 700; border-bottom: 1px solid var(--border); }
     .lesson-console-output { min-height: 190px; padding: 12px; color: var(--green); white-space: pre-wrap; direction: ltr; text-align: left; font: 14px/1.55 Consolas, monospace; }
@@ -410,10 +412,21 @@
       body { flex-direction: column; }
       aside { width: 100%; height: auto; position: relative; border: none; border-bottom: 1px solid var(--border); }
       main { padding: 18px 14px; width: 100%; }
+      .dict-practice-layout { grid-template-areas: "video" "console"; grid-template-columns: minmax(0, 1fr); }
+      .lesson-console textarea { min-height: 220px; }
     }
     @media (max-width: 720px) {
-      .dict-practice-layout { grid-template-areas: "console" "video"; grid-template-columns: minmax(0, 1fr); width: 100%; }
-      .dict-practice-card { padding: 10px; }
+      .dict-practice-layout { grid-template-areas: "video" "console"; grid-template-columns: minmax(0, 1fr); width: 100%; }
+      .dict-practice-card { padding: 8px; }
+      .dict-practice-heading { margin-bottom: 8px; }
+      .dict-practice-heading h4 { font-size: 15px; }
+      .dict-practice-heading p { font-size: 12.5px; line-height: 1.5; }
+      .dict-video-header { gap: 4px; }
+      .dict-video-header h5 { width: 100%; text-align: center; }
+      .dict-video-header > div { margin: 0 auto; }
+      .lesson-console { padding: 8px; }
+      .lesson-console textarea { min-height: 180px; font-size: 13px; }
+      .lesson-console-output { min-height: 120px; }
     }
   
     :root {
