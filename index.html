@@ -964,6 +964,78 @@ print(f"x = {x}")</textarea>
     let codeLang = "python", uiLang = "ar", soundEnabled = true, audioCtx = null, quizScore = 0;
     const answered = new Set();
     const timers = new Map();
+    const pageStateKey = "cpp-py-page-state-v1";
+
+    function readPageState() {
+      try { return JSON.parse(localStorage.getItem(pageStateKey) || "{}"); } catch (e) { return {}; }
+    }
+
+    function savePageState(extra = {}) {
+      const state = readPageState();
+      const practiceState = {};
+      document.querySelectorAll(".dict-practice-row[data-video-for]").forEach(row => {
+        practiceState[row.dataset.videoFor] = {
+          videoIndex: Number(row.dataset.videoIndex) || 0,
+          code: document.getElementById(`lesson-code-${row.dataset.videoFor}`)?.value || "",
+          output: document.getElementById(`lesson-output-${row.dataset.videoFor}`)?.textContent || ""
+        };
+      });
+      const activePanel = document.querySelector(".panel.active");
+      const nextState = {
+        ...state,
+        codeLang,
+        uiLang,
+        activeTab: activePanel?.id || state.activeTab || "lessonsTab",
+        hash: location.hash || "",
+        scrollY: window.scrollY,
+        practice: practiceState,
+        ...extra
+      };
+      try { localStorage.setItem(pageStateKey, JSON.stringify(nextState)); } catch (e) {}
+    }
+
+    function restorePageState() {
+      const state = readPageState();
+      if (state.codeLang) codeLang = state.codeLang;
+      if (state.uiLang) uiLang = state.uiLang;
+      const tabId = state.activeTab || "lessonsTab";
+      const tabIndex = { lessonsTab: 0, dictTab: 1, deepTab: 2, mistakesTab: 3, cheatTab: 4, quizTab: 5, studioTab: 6 }[tabId] ?? 0;
+      const tabButton = document.querySelectorAll(".tab-btn")[tabIndex];
+      if (tabId && tabButton) showTab(tabId, tabButton, true);
+      if (state.practice) {
+        Object.entries(state.practice).forEach(([lessonId, lessonState]) => {
+          const row = document.querySelector(`.dict-practice-row[data-video-for="${lessonId}"]`);
+          const code = document.getElementById(`lesson-code-${lessonId}`);
+          const output = document.getElementById(`lesson-output-${lessonId}`);
+          if (row) {
+            const index = Number(lessonState.videoIndex) || 0;
+            row.dataset.videoIndex = String(index);
+            const lesson = pythonVideoLessons.find(item => item.id === lessonId);
+            if (lesson) {
+              const player = document.getElementById(`lesson-video-${lessonId}`);
+              if (player) player.src = `https://www.youtube-nocookie.com/embed/${lesson.videos[index]}`;
+              const title = uiLang === "en"
+                ? `${lesson.titleEn} — Video ${index + 1} of ${lesson.videos.length}`
+                : `${lesson.title} — الفيديو ${index + 1} من ${lesson.videos.length}`;
+              const titleEl = document.getElementById(`lesson-video-title-${lessonId}`);
+              if (titleEl) titleEl.textContent = title;
+              if (player) player.title = title;
+              const prev = row.querySelector("[data-video-prev]");
+              const next = row.querySelector("[data-video-next]");
+              if (prev) prev.disabled = index === 0;
+              if (next) next.disabled = index === lesson.videos.length - 1;
+            }
+          }
+          if (code && lessonState.code !== undefined) code.value = lessonState.code;
+          if (output && lessonState.output !== undefined) output.textContent = lessonState.output;
+        });
+      }
+      setTimeout(() => {
+        const target = location.hash && document.querySelector(location.hash);
+        if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
+        else if (Number.isFinite(state.scrollY)) window.scrollTo({ top: state.scrollY, behavior: "auto" });
+      }, 180);
+    }
 
     const pythonLessons = [
       { id: "py-io", title: "1. الطباعة والإخراج (print / f-string / sep / end)", items: [
@@ -1114,12 +1186,13 @@ print(f"x = {x}")</textarea>
       ]}
     ];
 
-    function showTab(id, btn) {
+    function showTab(id, btn, skipSave = false) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       btn.classList.add("active");
       if (id === "dictTab") renderDictionaryNav();
+      if (!skipSave) savePageState();
     }
 
     function renderDictionaryNav() {
@@ -1135,7 +1208,7 @@ print(f"x = {x}")</textarea>
         const command = row.querySelector("td:nth-child(2)")?.innerText.trim();
         if (!command) return "";
         if (!row.id) row.id = `dict-command-${index + 1}`;
-        return `<li><a href="#${row.id}">${escapeHtml(command)}</a></li>`;
+        return `<li><a href="#${row.id}" onclick="savePageState({hash:'#${row.id}'})">${escapeHtml(command)}</a></li>`;
       }).join("");
     }
 
@@ -1193,6 +1266,7 @@ print(f"x = {x}")</textarea>
       renderLangVideos();
       renderLessons(document.getElementById("searchInput").value);
       if (document.getElementById("dictTab").classList.contains("active")) renderDictionaryNav();
+      savePageState();
     }
 
     function applyDictLangFocus() {
@@ -1715,6 +1789,7 @@ print(f"x = {x}")</textarea>
       applyUILanguage();
       setTimeout(() => populateVoices(true), 0);
       renderLessons(document.getElementById("searchInput").value);
+      savePageState();
     }
 
     function resetUiState() {
@@ -1887,6 +1962,7 @@ print(f"x = {x}")</textarea>
         : "";
       const output = document.getElementById(`lesson-output-${lessonId}`);
       runPlayground(code, output, inputValue);
+      savePageState();
     }
 
     function changeLessonVideo(lessonId, direction) {
@@ -1905,6 +1981,7 @@ print(f"x = {x}")</textarea>
       document.getElementById(`lesson-video-title-${lessonId}`).textContent = videoTitle;
       row.querySelector("[data-video-prev]").disabled = nextIndex === 0;
       row.querySelector("[data-video-next]").disabled = nextIndex === lesson.videos.length - 1;
+      savePageState();
     }
 
     function escapeHtml(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
@@ -2787,6 +2864,7 @@ ${outEl.textContent}`;
     function safeBoot() {
       try { applyUILanguage(); } catch (err) { console.error(err); }
       try { renderLessons(); } catch (err) {} try { applyDictLangFocus(); renderLangVideos(); } catch (err) {}
+      try { restorePageState(); } catch (err) { console.error(err); }
       try {
         const ed = document.getElementById("playgroundEditor");
         if (ed && !ed.dataset.aiBound) {
@@ -2807,6 +2885,17 @@ ${outEl.textContent}`;
     } else {
       safeBoot();
     }
+
+    let pageScrollSaveTimer = null;
+    window.addEventListener("scroll", () => {
+      clearTimeout(pageScrollSaveTimer);
+      pageScrollSaveTimer = setTimeout(() => savePageState(), 120);
+    }, { passive: true });
+    window.addEventListener("beforeunload", () => savePageState());
+    window.addEventListener("hashchange", () => savePageState());
+    document.addEventListener("input", event => {
+      if (event.target.matches(".lesson-console textarea")) savePageState();
+    });
   </script>
 </body>
 </html>
