@@ -371,12 +371,15 @@
     .player-header { background: #1d2026; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted); }
     .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .dict-practice-row > td { padding: 10px; }
+    .dict-table tr[id^="dict-command-"] { scroll-margin-top: 18px; }
     .dict-practice-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 9px; padding: 14px; }
     .dict-practice-heading { text-align: center; margin-bottom: 12px; }
     .dict-practice-heading h4 { color: var(--yellow); font-size: 16px; margin-bottom: 4px; }
     .dict-practice-heading p { color: var(--muted); }
-    .dict-practice-layout { display: grid; grid-template-areas: "console video"; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; direction: ltr; }
-    .dict-video-list, .lesson-console { min-width: 0; }
+    .dict-practice-layout { display: grid; grid-template-areas: "console video"; grid-template-columns: 440px 880px; gap: 14px; align-items: start; direction: ltr; width: 1334px; }
+    .dict-practice-card { overflow-x: auto; }
+    .dict-video-list { min-width: 440px; }
+    .lesson-console { min-width: 440px; }
     .dict-video-list { grid-area: video; }
     .lesson-console { grid-area: console; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; direction: rtl; text-align: right; }
     .dict-video-header, .lesson-console-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -409,7 +412,7 @@
       main { padding: 18px 14px; width: 100%; }
     }
     @media (max-width: 720px) {
-      .dict-practice-layout { grid-template-areas: "console" "video"; grid-template-columns: minmax(0, 1fr); }
+      .dict-practice-layout { grid-template-areas: "console" "video"; grid-template-columns: 440px; width: 440px; }
     }
   
     :root {
@@ -1116,6 +1119,24 @@ print(f"x = {x}")</textarea>
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       btn.classList.add("active");
+      if (id === "dictTab") renderDictionaryNav();
+    }
+
+    function renderDictionaryNav() {
+      const nav = document.getElementById("navList");
+      const tableBody = document.querySelector("#pyDictTable tbody");
+      if (!nav) return;
+      if (!tableBody || codeLang !== "python") {
+        nav.innerHTML = "";
+        return;
+      }
+      const rows = [...tableBody.querySelectorAll("tr[data-cat]")].filter(row => !row.classList.contains("dict-practice-row"));
+      nav.innerHTML = rows.map((row, index) => {
+        const command = row.querySelector("td:nth-child(2)")?.innerText.trim();
+        if (!command) return "";
+        if (!row.id) row.id = `dict-command-${index + 1}`;
+        return `<li><a href="#${row.id}">${escapeHtml(command)}</a></li>`;
+      }).join("");
     }
 
     function filterDict(cat) {
@@ -1171,6 +1192,7 @@ print(f"x = {x}")</textarea>
       applyDictLangFocus();
       renderLangVideos();
       renderLessons(document.getElementById("searchInput").value);
+      if (document.getElementById("dictTab").classList.contains("active")) renderDictionaryNav();
     }
 
     function applyDictLangFocus() {
@@ -1683,6 +1705,7 @@ print(f"x = {x}")</textarea>
       });
       translateDictTables();
       renderDictionaryVideoLessons();
+      if (document.getElementById("dictTab").classList.contains("active")) renderDictionaryNav();
     }
 
     function switchUILang(lang) {
