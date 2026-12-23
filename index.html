@@ -384,7 +384,7 @@
     .dict-practice-heading { display: none; }
     .dict-practice-heading h4 { color: var(--yellow); font-size: 16px; margin-bottom: 4px; }
     .dict-practice-heading p { color: var(--muted); }
-    .dict-practice-layout { display: grid; grid-template-areas: "console video"; grid-template-columns: minmax(0, 24fr) minmax(0, 76fr); gap: 6px; column-gap: 6px; align-items: stretch; direction: ltr; width: 100%; margin: 0; }
+    .dict-practice-layout { display: grid; grid-template-areas: "console resize video"; grid-template-columns: minmax(180px, var(--console-width, 24fr)) 10px minmax(0, 76fr); gap: 6px; column-gap: 6px; align-items: stretch; direction: ltr; width: 100%; margin: 0; }
     .dict-practice-card { overflow: hidden; border: 0; border-radius: 0; padding: 0; box-shadow: none; }
     .dict-practice-card { box-shadow: 0 12px 32px rgba(0,0,0,.24); }
     .dict-linked-command { scroll-margin-top: 58px; }
@@ -394,6 +394,10 @@
     .dict-video-list { min-width: 0; }
     .lesson-console { min-width: 0; }
     .dict-video-list { grid-area: video; }
+    .lesson-console-resizer { grid-area: resize; align-self: stretch; display: flex; justify-content: center; align-items: center; padding: 0; border: 0; background: #080c14; cursor: col-resize; touch-action: none; }
+    .lesson-console-resizer span { width: 3px; height: 42px; border-radius: 3px; background: #596579; transition: background .15s ease; }
+    .lesson-console-resizer:hover span, .lesson-console-resizer:focus-visible span { background: var(--py); }
+    .dict-practice-layout.is-resizing, .dict-practice-layout.is-resizing * { cursor: col-resize !important; user-select: none !important; }
     .dict-video-list { display: flex; flex-direction: column; background: #080c14; border: 0; border-radius: 0; padding: 0; }
     .dict-video-header { min-height: 42px; }
     .lesson-console { grid-area: console; background: var(--bg-panel); border: 0; border-radius: 0; padding: 0; direction: rtl; text-align: right; }
@@ -404,6 +408,16 @@
     .lesson-output-panel { margin-top: 0; background: var(--bg-code); border: 0; border-radius: 0; overflow: hidden; }
     .lesson-output-heading { padding: 8px 10px; background: var(--bg-panel); color: var(--text); font-size: 13px; font-weight: 700; border-bottom: 1px solid var(--border); }
     .lesson-console-output { min-height: 190px; padding: 12px; color: var(--green); white-space: pre-wrap; direction: ltr; text-align: left; font: 14px/1.55 Consolas, monospace; }
+    .lang-video-panel { display: grid !important; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 10px; align-items: stretch; padding: 10px; background: rgba(11,14,20,.72); border: 1px solid var(--border); border-radius: 10px; }
+    .lang-video-panel h3 { grid-column: 1 / -1; margin: 0; color: var(--yellow); font-size: 15px; }
+    .lang-video-player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 7px; background: var(--bg-code); }
+    .lang-video-playlist { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .lang-video-item { width: 100%; text-align: right; }
+    .lang-video-item[aria-pressed="true"] { border-color: var(--py); color: var(--text); background: rgba(59,130,246,.18); }
+    @media (max-width: 720px) {
+      .lang-video-panel { grid-template-columns: minmax(0, 1fr); }
+      .lang-video-panel h3 { grid-column: auto; }
+    }
     #playgroundOutput { min-height: 180px; }
     .progress-bar { width: 100%; height: 4px; background: #2a2e36; }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--py), var(--yellow));  }
@@ -429,6 +443,7 @@
       aside { width: 100%; height: auto; position: relative; border: none; border-bottom: 1px solid var(--border); }
       main { padding: 18px 14px; width: 100%; }
       .dict-practice-layout { grid-template-areas: "video" "console"; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 0; }
+      .lesson-console-resizer { display: none; }
       .lesson-video { flex: none; aspect-ratio: 16 / 9; }
       .lesson-console textarea { min-height: 220px; }
     }
@@ -1251,26 +1266,44 @@ print(f"x = {x}")</textarea>
 
     const langVideos = {
       python: [
-        { label: "Python Tutorial 1", url: "https://youtu.be/XKHEtdqhLK8?si=vGTpWOoymk4bH0xd" },
-        { label: "Python Tutorial 2", url: "https://youtu.be/ix9cRaBkVe0?si=3vwabOOODrlRmrEh" },
-        { label: "C++ Tutorial", url: "https://youtu.be/oIfT_3dURRg?si=6RCCoLcKbmBweGaU" },
-        { label: "Rust Tutorial", url: "https://youtu.be/FPb9QN7CJZU?si=bsRmwPTlfdlsPmLV" },
-        { label: "JavaScript Tutorial", url: "https://youtu.be/py4xUWniAs0?si=02qx97mzl8iG3bYU" }
+        { id: "rust-basics", label: "اساسيات بايثون", youtubeId: "FPb9QN7CJZU" },
+        { id: "python-en-1", label: "بايتون EN", youtubeId: "XKHEtdqhLK8" },
+        { id: "python-en-2", label: "بايتون EN", youtubeId: "ix9cRaBkVe0" },
+        { id: "javascript-more-python", label: "تعلم المزيد عن بايثون", youtubeId: "py4xUWniAs0" },
+        { id: "cpp", label: "C++ Tutorial", youtubeId: "oIfT_3dURRg" }
       ]
     };
 
+    let selectedLangVideo = "rust-basics";
     function renderLangVideos() {
       const box = document.getElementById("langVideosBox");
       if (!box) return;
       const list = codeLang === "python" ? langVideos.python : [];
-      box.style.display = list.length ? "flex" : "none";
+      box.style.display = list.length ? "grid" : "none";
+      box.classList.toggle("lang-video-panel", list.length > 0);
       if (!list.length) {
         box.innerHTML = "";
         return;
       }
-      const title = uiLang === "en" ? "Videos:" : "فيديوهات اللغة:";
-      const links = list.map(v => `<a href="${v.url}" target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">▶ ${v.label}</a>`).join("");
-      box.innerHTML = `<span style="font-size:12.5px;color:var(--yellow);font-weight:700;">${title}</span>${links}`;
+      if (!list.some(video => video.id === selectedLangVideo)) selectedLangVideo = list[0].id;
+      const selected = list.find(video => video.id === selectedLangVideo);
+      const title = uiLang === "en" ? "Video lessons" : "قائمة الفيديوهات";
+      const playlist = list.map(video => `<button class="btn lang-video-item" type="button" data-video-id="${video.id}" aria-pressed="${video.id === selected.id}" onclick="selectLangVideo('${video.id}')">▶ ${escapeHtml(video.label)}</button>`).join("");
+      box.innerHTML = `<h3>${title}</h3><iframe class="lang-video-player" id="langVideoPlayer" src="https://www.youtube-nocookie.com/embed/${selected.youtubeId}" title="${escapeHtml(selected.label)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe><nav class="lang-video-playlist" aria-label="${title}">${playlist}</nav>`;
+    }
+
+    function selectLangVideo(videoId) {
+      const video = langVideos.python.find(item => item.id === videoId);
+      if (!video) return;
+      selectedLangVideo = videoId;
+      const player = document.getElementById("langVideoPlayer");
+      if (player) {
+        player.src = `https://www.youtube-nocookie.com/embed/${video.youtubeId}`;
+        player.title = video.label;
+      }
+      document.querySelectorAll(".lang-video-item").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.videoId === videoId));
+      });
     }
 
     function switchCodeLang(lang) {
@@ -1961,6 +1994,7 @@ print(f"x = {x}")</textarea>
                   </div>
                   <iframe class="lesson-video" id="lesson-video-${lesson.id}" src="https://www.youtube-nocookie.com/embed/${lesson.videos[videoIndex]}" title="${videoTitle}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
                 </div>
+                <button class="lesson-console-resizer" type="button" role="separator" aria-label="${english ? "Resize code console and video" : "تغيير عرض لوحة الكونسول والفيديو"}" aria-orientation="vertical" tabindex="0" onpointerdown="startLessonConsoleResize(event)" onkeydown="resizeLessonConsoleWithKeyboard(event)"><span></span></button>
                 <div class="lesson-console">
                   <div class="lesson-console-toolbar">
                     <strong>${english ? "Code Console" : "لوحة كتابة الكود"}</strong>
@@ -1977,6 +2011,8 @@ print(f"x = {x}")</textarea>
           </td>
         `;
         commandRow.after(practiceRow);
+        const savedConsoleWidth = Number(readPageState().lessonConsoleWidth);
+        if (savedConsoleWidth > 0) practiceRow.querySelector(".dict-practice-layout")?.style.setProperty("--console-width", `${savedConsoleWidth}px`);
       });
       savedValues.forEach((value, id) => {
         const element = document.getElementById(id);
@@ -1987,13 +2023,63 @@ print(f"x = {x}")</textarea>
       });
     }
 
+    function setLessonConsoleWidth(layout, width) {
+      const handle = layout.querySelector(".lesson-console-resizer");
+      const bounds = layout.getBoundingClientRect();
+      const minConsole = 180;
+      const minVideo = 240;
+      const maxConsole = Math.max(minConsole, bounds.width - minVideo - 22);
+      const nextWidth = Math.min(maxConsole, Math.max(minConsole, width));
+      layout.style.setProperty("--console-width", `${nextWidth}px`);
+      if (handle) {
+        handle.setAttribute("aria-valuemin", String(minConsole));
+        handle.setAttribute("aria-valuemax", String(Math.round(maxConsole)));
+        handle.setAttribute("aria-valuenow", String(Math.round(nextWidth)));
+      }
+      return nextWidth;
+    }
+
+    function startLessonConsoleResize(event) {
+      if (event.button !== 0 || window.matchMedia("(max-width: 960px)").matches) return;
+      event.preventDefault();
+      const handle = event.currentTarget;
+      const layout = handle.parentElement;
+      const bounds = layout.getBoundingClientRect();
+      layout.classList.add("is-resizing");
+      const move = moveEvent => setLessonConsoleWidth(layout, moveEvent.clientX - bounds.left);
+      const finish = () => {
+        layout.classList.remove("is-resizing");
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", finish);
+        document.removeEventListener("pointercancel", finish);
+        const width = layout.querySelector(".lesson-console").getBoundingClientRect().width;
+        if (Number.isFinite(width)) savePageState({ lessonConsoleWidth: width });
+      };
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", finish, { once: true });
+      document.addEventListener("pointercancel", finish, { once: true });
+    }
+
+    function resizeLessonConsoleWithKeyboard(event) {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const layout = event.currentTarget.parentElement;
+      const current = layout.querySelector(".lesson-console").getBoundingClientRect().width;
+      const bounds = layout.getBoundingClientRect();
+      const target = event.key === "Home" ? 180
+        : event.key === "End" ? bounds.width - 262
+        : current + (event.key === "ArrowRight" ? 20 : -20);
+      const width = setLessonConsoleWidth(layout, target);
+      savePageState({ lessonConsoleWidth: width });
+    }
+
     function runVideoLesson(lessonId) {
       const code = document.getElementById(`lesson-code-${lessonId}`).value;
       const inputValue = /\binput\s*\(/.test(code)
         ? window.prompt(uiLang === "en" ? "Enter input value:" : "أدخل قيمة input:") ?? ""
         : "";
       const output = document.getElementById(`lesson-output-${lessonId}`);
-      runPlayground(code, output, inputValue);
+      runPlayground(code, output, inputValue, "python");
       savePageState();
     }
 
@@ -2204,11 +2290,29 @@ console.log(add(${nums[0]}, ${nums[1]}));`;
 ${outEl.textContent}`;
     }
 
-    function runPlayground(code = document.getElementById("playgroundEditor").value, outputEl = document.getElementById("playgroundOutput"), inputValue = "") {
-      const lines = code.split(/\r?\n/), vars = {}, functions = {}, out = [];
+    function runPlayground(code = document.getElementById("playgroundEditor").value, outputEl = document.getElementById("playgroundOutput"), inputValue = "", language = codeLang) {
+      if (language === "js") {
+        const logs = [];
+        const fakeConsole = {
+          log: (...values) => logs.push(values.join(" ")),
+          info: (...values) => logs.push(values.join(" ")),
+          warn: (...values) => logs.push(values.join(" ")),
+          error: (...values) => logs.push(values.join(" "))
+        };
+        try {
+          new Function("console", code)(fakeConsole);
+          outputEl.textContent = logs.length ? logs.join("\n") : "تم التنفيذ بدون مخرجات.";
+        } catch (error) {
+          outputEl.textContent = `خطأ JavaScript: ${error.message}`;
+        }
+        return;
+      }
+
+      const lines = code.split(/\r?\n/), vars = {}, functions = {}, out = [], unsupported = [];
       for (let i = 0; i < lines.length; i++) {
         const raw = lines[i].trim();
         if (!raw || raw.startsWith("#") || raw.startsWith("//")) continue;
+        if (/^(?:int\s+)?main\s*\(.*\)\s*\{?$/.test(raw) || /^fn\s+main\s*\(.*\)\s*\{?$/.test(raw) || raw === "}" || raw === "};" || raw === "using namespace std;") continue;
         const definition = raw.match(/^def\s+([a-zA-Z_]\w*)\s*\(\s*([a-zA-Z_]\w*)\s*\)\s*:$/);
         if (definition) {
           const returnLine = lines[i + 1]?.trim().match(/^return\s+(.+)$/);
@@ -2223,11 +2327,13 @@ ${outEl.textContent}`;
           for (let k = s; k < e; k++) { vars[v] = k; for (const b of body) { const pm = b.match(/^print\s*\((.*)\)$/); if (pm) out.push(evalVal(pm[1], vars, inputValue, functions)); } }
           continue;
         }
+        const cppAsg = raw.match(/^(?:(?:const|unsigned|signed|long)\s+)*(?:int|float|double|char|bool|(?:std::)?string|auto)\s+([a-zA-Z_]\w*)\s*=\s*(.+?);?$/);
+        if (cppAsg) { vars[cppAsg[1]] = evalVal(cppAsg[2].replace(/;$/, ""), vars, inputValue, functions); continue; }
         const asg = raw.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
         if (asg && !raw.startsWith("print")) { vars[asg[1]] = evalVal(asg[2], vars, inputValue, functions); continue; }
         const pr = raw.match(/^print\s*\((.*)\)$/);
         if (pr) { out.push(evalVal(pr[1], vars, inputValue, functions)); continue; }
-        const co = raw.match(/^cout\s*<<\s*(.+);$/);
+        const co = raw.match(/^(?:std::)?cout\s*<<\s*(.+);$/);
         if (co) {
           let buf = "";
           co[1].split("<<").forEach(p => { const t = p.trim(); buf += t === "endl" ? "\n" : evalVal(t, vars, inputValue, functions); });
@@ -2256,8 +2362,12 @@ ${outEl.textContent}`;
         }
         const rlet = raw.match(/^(?:let(?:\s+mut)?|const|let)\s+([a-zA-Z_]\w*)(?:\s*:\s*[^=]+)?\s*=\s*([^;]+);?$/);
         if (rlet) { vars[rlet[1]] = evalVal(rlet[2], vars, inputValue, functions); continue; }
+        if (!/^(?:else\s*\{?|#include\b)/.test(raw)) unsupported.push(raw);
       }
-      outputEl.textContent = out.length ? out.join("\n") : "تم التنفيذ.";
+      outputEl.textContent = out.length ? out.join("\n") : unsupported.length
+        ? "لم يستطع المحاكي المحلي تنفيذ هذا التركيب البرمجي."
+        : "تم التنفيذ بدون مخرجات.";
+      if (out.length && unsupported.length) outputEl.textContent += "\n\n⚠️ بعض الأسطر غير مدعومة في المحاكي المحلي، وقد تكون النتيجة غير مكتملة.";
     }
 
     function evalVal(expr, vars, inputValue = "", functions = {}) {
@@ -2833,7 +2943,7 @@ ${outEl.textContent}`;
       // Reuse lightweight runner for Python/C++/Rust preview
       const prev = document.getElementById("playgroundEditor").value;
       document.getElementById("playgroundEditor").value = ed.value;
-      runPlayground();
+      runPlayground(ed.value, document.getElementById("playgroundOutput"), "", lang);
       outEl.textContent = document.getElementById("playgroundOutput").textContent;
       document.getElementById("playgroundEditor").value = prev;
     }
