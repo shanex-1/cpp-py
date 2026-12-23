@@ -422,6 +422,7 @@
     .video-console-column, .video-player-column { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
     .video-console-column { grid-area: console; }
     .video-player-column { grid-area: video; }
+    .try-here-title { margin: 0 0 2px; color: var(--yellow); font-size: 17px; line-height: 1.4; }
     .video-workbench-resizer { grid-area: resize; align-self: stretch; display: flex; justify-content: center; align-items: center; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
     .video-workbench-resizer span { width: 3px; height: 42px; border-radius: 3px; background: #596579; transition: background .15s ease; }
     .video-workbench-resizer:hover span, .video-workbench-resizer:focus-visible span { background: var(--py); }
@@ -613,7 +614,7 @@
       <button class="tab-btn" onclick="showTab('deepTab', this)">Architecture Notes</button>
       <button class="tab-btn" onclick="showTab('mistakesTab', this)">Diagnostics & Fixes</button>
       <button class="tab-btn" onclick="showTab('cheatTab', this)">Matrix</button>
-      <button class="tab-btn" onclick="showTab('videoConsoleTab', this)">الفيديوهات والكونسول</button>
+      <button class="tab-btn" onclick="showTab('videoConsoleTab', this)">فيديوهات شرح</button>
       <button class="tab-btn" onclick="showTab('studioTab', this)">IDE Studio</button>
     </div>
 
@@ -961,6 +962,7 @@ print(f"x = {x}")</textarea>
     <div class="panel" id="videoConsoleTab">
       <div class="video-workbench-grid">
         <section class="video-console-column" aria-label="لوحة كتابة وتشغيل الكود">
+          <h2 id="tryHereTitle" class="try-here-title">جرب هنا</h2>
           <div class="video-console-card">
             <header class="video-console-heading">
               <h3>لوحة كتابة الأوامر</h3>
@@ -1866,7 +1868,7 @@ print(x)</textarea>
           "Architecture Notes",
           "Diagnostics & Fixes",
           "Matrix",
-          "الفيديوهات والكونسول",
+          "فيديوهات شرح",
           "IDE Studio"
         ],
         playgroundTitle: "Workspace Runner",
@@ -1902,7 +1904,7 @@ print(x)</textarea>
           "🧠 Deep Dive per Language",
           "⚠️ Common Mistakes",
           "📋 Cheat Sheet",
-          "🎬 Videos & Console",
+          "🎬 Video Lessons",
           "IDE Studio"
         ],
         playgroundTitle: "🧪 Interactive Playground & Runner",
@@ -1935,6 +1937,7 @@ print(x)</textarea>
       document.getElementById("heroDesc").textContent = t.heroDesc;
       document.getElementById("searchInput").placeholder = t.searchPlaceholder;
       document.getElementById("playgroundTitle").textContent = t.playgroundTitle;
+      document.getElementById("tryHereTitle").textContent = uiLang === "en" ? "Try here" : "جرب هنا";
       document.getElementById("aiPrompt").placeholder = t.aiPlaceholder;
       document.getElementById("cmdInput").placeholder = t.cmdPlaceholder;
       document.querySelector("footer").textContent = t.footer;
