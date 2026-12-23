@@ -1,0 +1,39 @@
+services:
+  runner-image:
+    image: cpp-py-runner:local
+    build:
+      context: .
+      dockerfile: Dockerfile.runner
+    entrypoint: ["/bin/true"]
+    restart: "no"
+
+  app:
+    image: cpp-py-app:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      runner-image:
+        condition: service_completed_successfully
+    environment:
+      PORT: "3000"
+      RUNNER_API_KEY: ${RUNNER_API_KEY:?Set RUNNER_API_KEY in .env}
+      RUNNER_ALLOWED_ORIGIN: ${RUNNER_ALLOWED_ORIGIN:-}
+      RUNNER_IMAGE: cpp-py-runner:local
+      MAX_CONCURRENT_RUNS: "2"
+      MAX_RUNS_PER_MINUTE: "20"
+    group_add:
+      - "${DOCKER_GID:?Set DOCKER_GID in .env to the Docker socket group ID}"
+    ports:
+      - "127.0.0.1:${PORT:-8787}:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid,nodev
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>Workbench — Multi-language Code Runner & Learning Suite</title>
   <style>
     :root {
@@ -606,7 +607,7 @@
   <main>
     <div class="hero" id="heroBox">
       <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v20)</h2>
-      <p id="heroDesc">محرر برمجي ودروس، مع تشغيل فعلي للغات التي توفرها خدمة Piston المعزولة.</p>
+      <p id="heroDesc">محرر برمجي ودروس مع تشغيل Python وC++ وRust وJavaScript على خادم Docker معزول.</p>
     </div>
 
     <div class="tabs">
@@ -632,12 +633,16 @@
               <option value="rust">Rust</option>
               <option value="js">JavaScript</option>
             </select>
+            <label for="runnerApiKey" style="color:var(--muted);font-size:12px;">مفتاح المشغّل:</label>
+            <input id="runnerApiKey" type="password" autocomplete="off" spellcheck="false" aria-label="مفتاح مشغّل الكود" placeholder="مفتاح الخادم" style="width:180px;max-width:100%;margin:0;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:var(--bg-code);color:var(--text);font:12px Consolas,monospace;" />
+            <label for="runnerServerUrl" style="color:var(--muted);font-size:12px;">عنوان الخادم:</label>
+            <input id="runnerServerUrl" type="url" autocomplete="url" spellcheck="false" aria-label="عنوان خادم التنفيذ" placeholder="نفس الموقع افتراضياً" style="width:210px;max-width:100%;margin:0;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:var(--bg-code);color:var(--text);font:12px Consolas,monospace;" />
             <button class="btn run-btn" onclick="runPlayground()">▶ تشغيل الكود</button>
             <button class="btn" onclick="clearPlayground()">مسح</button>
           </div>
         </div>
         <div id="runnerNotice" style="padding:7px 12px;background:#141821;color:var(--muted);font-size:12px;border-top:1px solid var(--border);" role="status">
-          يُنفّذ الكود في بيئة Piston معزولة؛ سيُرسل الكود والمدخلات إلى الخدمة. لا تُدخل أسراراً، فهذا ليس منفّذاً لأوامر نظام التشغيل.
+          يُشغّل الكود داخل حاوية Docker معزولة على خادمك. أدخل مفتاح الخادم، ولا تُدخل أسراراً في الكود.
         </div>
         <div class="ai-strip">
           <span style="color:#e9d5ff;font-size:12.5px;font-weight:700;">🤖 AI:</span>
@@ -990,7 +995,7 @@ print(f"x = {x}")</textarea>
                 <button class="btn" id="downloadVideoCodeBtn" type="button" onclick="downloadVideoCode()">⬇ تنزيل البرنامج</button>
               </div>
             </header>
-            <div style="color:var(--muted);font-size:12px;margin-bottom:8px;">يُرسل الكود والمدخلات إلى خدمة Piston المعزولة؛ لا تُدخل أسراراً.</div>
+            <div style="color:var(--muted);font-size:12px;margin-bottom:8px;">يُشغّل الكود داخل حاوية معزولة على خادمك؛ لا تُدخل أسراراً.</div>
             <div class="video-console-tabs" role="tablist" aria-label="لوحة الكونسول">
               <span class="btn active" role="tab" aria-selected="true">Console 🐍</span>
             </div>
@@ -1027,7 +1032,7 @@ print(x)</textarea>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
             <h3 style="margin-bottom:4px;">IDE Studio (Standalone Coding Studio)</h3>
-            <p style="color:var(--muted);font-size:13px;">مساحة مستقلة مع مكتبات وقوالب متعددة الملفات؛ يُرسل الكود إلى خدمة Piston المعزولة عند التشغيل، فلا تُدخل أسراراً.</p>
+            <p style="color:var(--muted);font-size:13px;">مساحة مستقلة مع مكتبات وقوالب متعددة الملفات؛ يُشغّل الكود داخل حاوية معزولة على خادمك، فلا تُدخل أسراراً.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <select id="studioLang" class="voice-select" style="width:auto;margin:0;padding:7px 10px;" onchange="onStudioLangChange()">
@@ -1430,62 +1435,58 @@ print(x)</textarea>
       savePageState({ selectedLangVideo: videoId });
     }
 
-    const PISTON_API = "https://emkc.org/api/v2/piston";
-    let pistonCatalogState = "loading", pistonCatalogError = "";
-    let pistonRuntimes = [
-      { language: "python", version: "*", aliases: ["py"] },
-      { language: "c++", version: "*", aliases: ["cpp", "g++"] },
-      { language: "rust", version: "*", aliases: ["rs"] },
-      { language: "javascript", version: "*", aliases: ["js", "node", "nodejs"] }
+    let runnerServiceState = "loading", runnerServiceError = "";
+    const supportedLanguages = [
+      { value: "python", label: "Python", aliases: ["py", "python3"] },
+      { value: "cpp", label: "C++", aliases: ["c++", "g++"] },
+      { value: "rust", label: "Rust", aliases: ["rs"] },
+      { value: "js", label: "JavaScript", aliases: ["javascript", "node", "nodejs"] }
     ];
     const activeRunRequests = new WeakMap();
 
     function updateRunnerNotice() {
       const notice = document.getElementById("runnerNotice");
       if (!notice) return;
-      if (pistonCatalogState === "ready") {
+      if (runnerServiceState === "ready") {
         notice.textContent = uiLang === "en"
-          ? `Ready: ${pistonRuntimes.length} runtimes are available through the isolated Piston service. Source code and input are sent to that service; do not enter secrets.`
-          : `جاهز: تتوفر ${pistonRuntimes.length} لغة عبر خدمة Piston المعزولة. يُرسل الكود والمدخلات إلى الخدمة؛ لا تُدخل أسراراً.`;
-      } else if (pistonCatalogState === "error") {
+          ? "Your Docker runner is ready. Python, C++, Rust, and JavaScript execute in isolated containers."
+          : "خادم Docker جاهز. تعمل Python وC++ وRust وJavaScript داخل حاويات معزولة.";
+      } else if (runnerServiceState === "error") {
         notice.textContent = uiLang === "en"
-          ? `Could not load the full runtime list (${pistonCatalogError}). The four built-in language choices remain available if the service can be reached.`
-          : `تعذر تحميل قائمة اللغات كاملة (${pistonCatalogError}). تبقى اللغات الأربع الأساسية متاحة إذا أمكن الوصول إلى الخدمة.`;
+          ? `Docker runner unavailable: ${runnerServiceError}. Set Runner server URL to the HTTPS address of your Docker runner.`
+          : `خادم Docker غير متاح: ${runnerServiceError}. أدخل عنوان HTTPS لخادم التنفيذ في خانة عنوان الخادم.`;
       } else {
         notice.textContent = uiLang === "en"
-          ? "Loading available language runtimes. Code and input are sent to the isolated Piston service; do not enter secrets."
-          : "جارٍ تحميل لغات التنفيذ. يُرسل الكود والمدخلات إلى خدمة Piston المعزولة؛ لا تُدخل أسراراً.";
+          ? "Checking the isolated Docker runner..."
+          : "جارٍ التحقق من خادم Docker المعزول...";
       }
     }
 
-    function findPistonRuntime(language) {
+    function runnerBaseUrl() {
+      const configured = document.getElementById("runnerServerUrl")?.value.trim();
+      if (!configured) return "";
+      const url = new URL(configured);
+      if (!["http:", "https:"].includes(url.protocol)) throw new Error("Runner URL must use HTTP or HTTPS.");
+      return url.origin;
+    }
+
+    function findSupportedLanguage(language) {
       const requested = String(language || "").trim().toLowerCase();
-      const aliases = { cpp: ["cpp", "c++", "g++"], js: ["js", "javascript", "node", "nodejs"], py: ["py", "python", "python3"], rs: ["rs", "rust"] };
-      return pistonRuntimes.find(runtime =>
-        runtime.language.toLowerCase() === requested ||
-        (runtime.aliases || []).some(alias => alias.toLowerCase() === requested) ||
-        (aliases[requested] || []).some(alias =>
-          runtime.language.toLowerCase() === alias ||
-          (runtime.aliases || []).some(runtimeAlias => runtimeAlias.toLowerCase() === alias)
-        )
-      );
+      return supportedLanguages.find(item => item.value === requested || item.aliases.includes(requested));
     }
 
     function runtimeOptionValue(language) {
-      const runtimeLanguage = findPistonRuntime(language)?.language || language;
-      if (runtimeLanguage === "c++") return "cpp";
-      if (runtimeLanguage === "javascript") return "js";
-      return runtimeLanguage;
+      return findSupportedLanguage(language)?.value || "python";
     }
 
     function populateRuntimeSelect(select, preferredLanguage, includeHtml = false) {
       if (!select) return;
       const previousValue = preferredLanguage || select.value;
       select.replaceChildren();
-      pistonRuntimes.forEach(runtime => {
+      supportedLanguages.forEach(language => {
         const option = document.createElement("option");
-        option.value = runtimeOptionValue(runtime.language);
-        option.textContent = `${runtime.language}${runtime.version && runtime.version !== "*" ? ` (${runtime.version})` : ""}`;
+        option.value = language.value;
+        option.textContent = language.label;
         select.appendChild(option);
       });
       if (includeHtml) {
@@ -1504,35 +1505,33 @@ print(x)</textarea>
       populateRuntimeSelect(document.getElementById("studioLang"), document.getElementById("studioLang")?.value, true);
     }
 
-    async function loadPistonRuntimes() {
-      pistonCatalogState = "loading";
+    async function checkRunnerHealth() {
+      runnerServiceState = "loading";
       updateRunnerNotice();
       try {
-        const response = await fetch(`${PISTON_API}/runtimes`, { signal: AbortSignal.timeout(10000) });
+        const response = await fetch(`${runnerBaseUrl()}/api/health`, { signal: AbortSignal.timeout(5000) });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const runtimes = await response.json();
-        if (!Array.isArray(runtimes) || !runtimes.length) throw new Error("Invalid runtime catalog");
-        const discovered = runtimes
-          .filter(runtime => runtime && typeof runtime.language === "string" && typeof runtime.version === "string")
-          .map(runtime => ({ ...runtime, language: runtime.language.trim() }))
-          .filter(runtime => runtime.language);
-        if (!discovered.length) throw new Error("No usable runtimes were returned");
-        pistonRuntimes = discovered.filter((runtime, index, list) =>
-          list.findIndex(candidate => candidate.language.toLowerCase() === runtime.language.toLowerCase()) === index
-        );
-        pistonCatalogState = "ready";
-        pistonCatalogError = "";
-        populateRuntimeSelectors();
-        updateRunnerNotice();
+        const health = await response.json();
+        if (health.status !== "ok") throw new Error("Invalid health response");
+        runnerServiceState = "ready";
       } catch (error) {
-        pistonCatalogState = "error";
-        pistonCatalogError = error.message;
-        populateRuntimeSelectors();
-        updateRunnerNotice();
+        runnerServiceState = "error";
+        runnerServiceError = error.message;
       }
+      updateRunnerNotice();
     }
 
-    function prepareSourceForPiston(language, source) {
+    async function readServiceError(response) {
+      const body = await response.text().catch(() => "");
+      let detail = body.trim();
+      try {
+        const parsed = JSON.parse(detail);
+        detail = parsed.error || parsed.message || detail;
+      } catch {}
+      return new Error(`HTTP ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ""}`);
+    }
+
+    function prepareSourceForRunner(language, source) {
       if (["c++", "cpp"].includes(language) && !/\bmain\s*\(/.test(source)) {
         const headers = [], body = [];
         source.split(/\r?\n/).forEach(line => {
@@ -1552,14 +1551,9 @@ print(x)</textarea>
       return source;
     }
 
-    function pistonFilename(language) {
-      const extensions = {
-        python: "py", python2: "py", c: "c", "c++": "cpp", cpp: "cpp", rust: "rs",
-        javascript: "js", typescript: "ts", java: "java", go: "go", csharp: "cs",
-        "c#": "cs", php: "php", ruby: "rb", bash: "sh", kotlin: "kt", swift: "swift"
-      };
-      const extension = extensions[language.toLowerCase()];
-      return language.toLowerCase() === "java" ? "Main.java" : extension ? `main.${extension}` : "main";
+    function runnerFilename(language, fileName = "main") {
+      const extension = { python: "py", cpp: "cpp", rust: "rs", js: "js" }[language];
+      return `${fileName}.${extension}`;
     }
 
     const videoConsoleDefaults = {
@@ -2087,7 +2081,7 @@ ${safeCode}
         voiceInfo: (ar, en) => `أصوات الجهاز: عربي (${ar}) • إنجليزي (${en})`,
         searchPlaceholder: "ابحث عن أمر أو كلمة...",
         heroTitle: "دليل بايثون و C++ الشامل (نسخة v20)",
-        heroDesc: "محرر برمجي ودروس، مع تشغيل فعلي للغات التي توفرها خدمة Piston المعزولة.",
+        heroDesc: "محرر برمجي ودروس مع تشغيل Python وC++ وRust وJavaScript على خادم Docker معزول.",
         tabs: [
           "Docs & Runner",
           "API & Syntax Index",
@@ -2123,7 +2117,7 @@ ${safeCode}
         voiceInfo: (ar, en) => `Device Voices: Arabic (${ar}) • English (${en})`,
         searchPlaceholder: "Search a command or keyword...",
         heroTitle: "Complete Python & C++ Guide (v20)",
-        heroDesc: "Coding editor and lessons with real execution for languages available through the isolated Piston service.",
+        heroDesc: "Coding lessons and a runner for Python, C++, Rust, and JavaScript on an isolated Docker server.",
         tabs: [
           "📖 Lessons & Editor",
           "📚 Full Command Dictionary",
@@ -2657,52 +2651,69 @@ console.log(add(${nums[0]}, ${nums[1]}));`;
 ${outEl.textContent}`;
     }
 
-    async function runPlayground(code = document.getElementById("playgroundEditor").value, outputEl = document.getElementById("playgroundOutput"), inputValue = null, language = null) {
+    async function runPlayground(code = document.getElementById("playgroundEditor").value, outputEl = document.getElementById("playgroundOutput"), inputValue = null, language = null, projectFiles = null) {
       const selectedLanguage = language || document.getElementById("runnerLanguage")?.value || codeLang;
-      const runtime = findPistonRuntime(selectedLanguage);
+      const runtime = findSupportedLanguage(selectedLanguage);
       if (!runtime) {
         outputEl.textContent = uiLang === "en" ? `Unsupported runtime: ${selectedLanguage}` : `لغة التنفيذ غير مدعومة: ${selectedLanguage}`;
+        return outputEl.textContent;
+      }
+
+      const apiKey = document.getElementById("runnerApiKey")?.value.trim();
+      if (!apiKey) {
+        outputEl.textContent = uiLang === "en"
+          ? "Enter the runner key supplied by the server administrator."
+          : "أدخل مفتاح التنفيذ الذي زوّدك به مسؤول الخادم.";
         return outputEl.textContent;
       }
 
       activeRunRequests.get(outputEl)?.abort();
       const controller = new AbortController();
       activeRunRequests.set(outputEl, controller);
-      outputEl.textContent = uiLang === "en" ? `Running ${runtime.language}...` : `جارٍ تشغيل ${runtime.language}...`;
-      const timeout = setTimeout(() => controller.abort(), 20000);
+      outputEl.textContent = uiLang === "en"
+        ? `Running ${runtime.label} in an isolated container...`
+        : `جارٍ تشغيل ${runtime.label} داخل حاوية معزولة...`;
+      const timeout = setTimeout(() => controller.abort(), 60000);
       try {
-        const response = await fetch(`${PISTON_API}/execute`, {
+        const response = await fetch(`${runnerBaseUrl()}/api/execute`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${apiKey}`
+          },
           signal: controller.signal,
           body: JSON.stringify({
-            language: runtime.language,
-            version: runtime.version,
-            files: [{ name: pistonFilename(runtime.language), content: prepareSourceForPiston(runtime.language, code) }],
+            language: runtime.value,
+            files: projectFiles?.length
+              ? projectFiles.map((file, index) => ({
+                name: runnerFilename(runtime.value, file.name),
+                content: index === 0 ? prepareSourceForRunner(runtime.value, file.content) : file.content
+              }))
+              : [{ name: runnerFilename(runtime.value), content: prepareSourceForRunner(runtime.value, code) }],
             stdin: inputValue ?? document.getElementById("runnerStdin")?.value ?? ""
           })
         });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) throw await readServiceError(response);
         const result = await response.json();
-        if (result.message || result.error) throw new Error(result.message || result.error);
-        const compileOutput = result.compile?.output || [result.compile?.stdout, result.compile?.stderr].filter(Boolean).join("\n");
-        const runOutput = result.run?.output || [result.run?.stdout, result.run?.stderr].filter(Boolean).join("\n");
-        const output = [compileOutput, runOutput].filter(Boolean).join("\n");
-        const exitCode = result.run?.code ?? result.compile?.code;
-        const exitStatus = result.run?.signal
-          ? `Signal: ${result.run.signal}`
+        const output = [result.stdout, result.stderr].filter(Boolean).join("\n");
+        const exitCode = result.exitCode;
+        const exitStatus = result.timedOut
+          ? (uiLang === "en" ? "Execution timed out." : "انتهت مهلة التنفيذ.")
           : exitCode === undefined ? "" : `Exit code: ${exitCode}`;
         const rendered = output || (exitCode === 0
           ? (uiLang === "en" ? "Execution completed with no output." : "اكتمل التنفيذ دون مخرجات.")
           : (uiLang === "en" ? "The program produced no output." : "لم ينتج البرنامج أي مخرجات."));
         if (activeRunRequests.get(outputEl) === controller) {
-          outputEl.textContent = [rendered, exitStatus].filter(Boolean).join("\n");
+          const outputWarning = result.outputTruncated
+            ? (uiLang === "en" ? "\n[Output truncated at the safety limit.]" : "\n[اقتُطع الإخراج عند الحد الآمن.]")
+            : "";
+          outputEl.textContent = `${[rendered, exitStatus].filter(Boolean).join("\n")}${outputWarning}`;
         }
       } catch (error) {
         if (activeRunRequests.get(outputEl) === controller) {
           outputEl.textContent = error.name === "AbortError"
             ? (uiLang === "en" ? "Execution timed out or was cancelled." : "انتهت مهلة التنفيذ أو أُلغي.")
-            : `${uiLang === "en" ? "Execution service error" : "خطأ في خدمة التنفيذ"}: ${error.message}`;
+            : `${uiLang === "en" ? "Docker runner error" : "خطأ في خادم التنفيذ"}: ${error.message}`;
         }
       } finally {
         clearTimeout(timeout);
@@ -3249,7 +3260,8 @@ ${outEl.textContent}`;
         return;
       }
 
-      runPlayground(ed.value, outEl, document.getElementById("studioStdin")?.value || "", lang);
+      const files = Object.entries(studioBuffers[lang] || {}).map(([name, content]) => ({ name, content }));
+      runPlayground(ed.value, outEl, document.getElementById("studioStdin")?.value || "", lang, files);
     }
 
     function clearStudio() {
@@ -3315,7 +3327,12 @@ ${outEl.textContent}`;
         }
         updateLiveAiDiagnostics();
       } catch (err) { console.error(err); }
-      try { loadPistonRuntimes(); } catch (err) { console.error(err); }
+      try { populateRuntimeSelectors(); checkRunnerHealth(); } catch (err) { console.error(err); }
+      const serverUrlInput = document.getElementById("runnerServerUrl");
+      if (serverUrlInput) {
+        serverUrlInput.addEventListener("change", checkRunnerHealth);
+        serverUrlInput.addEventListener("blur", checkRunnerHealth);
+      }
       /* deferred TTS init */
       try { syncStudioEditor(); } catch (err) {}
     }
