@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Workbench rv1 — Python, C++, Rust & JS Engineering Suite</title>
+  <title>Workbench — Multi-language Code Runner & Learning Suite</title>
   <style>
     :root {
       --bg-dark: #14171c;
@@ -606,7 +606,7 @@
   <main>
     <div class="hero" id="heroBox">
       <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v20)</h2>
-      <p id="heroDesc">قاموس شامل ومحرر برمجي ودروس فيديو مدمجة بجانب كونسول لتجربة الكود مباشرة.</p>
+      <p id="heroDesc">محرر برمجي ودروس، مع تشغيل فعلي للغات التي توفرها خدمة Piston المعزولة.</p>
     </div>
 
     <div class="tabs">
@@ -625,9 +625,19 @@
         <div class="playground-header">
           <span class="playground-title" id="playgroundTitle">Workspace Runner</span>
           <div class="controls">
+            <label for="runnerLanguage" style="color:var(--muted);font-size:12px;">لغة التنفيذ:</label>
+            <select id="runnerLanguage" aria-label="لغة التنفيذ" style="width:auto;min-width:120px;margin:0;padding:7px 10px;">
+              <option value="python">Python</option>
+              <option value="cpp">C++</option>
+              <option value="rust">Rust</option>
+              <option value="js">JavaScript</option>
+            </select>
             <button class="btn run-btn" onclick="runPlayground()">▶ تشغيل الكود</button>
             <button class="btn" onclick="clearPlayground()">مسح</button>
           </div>
+        </div>
+        <div id="runnerNotice" style="padding:7px 12px;background:#141821;color:var(--muted);font-size:12px;border-top:1px solid var(--border);" role="status">
+          يُنفّذ الكود في بيئة Piston معزولة؛ سيُرسل الكود والمدخلات إلى الخدمة. لا تُدخل أسراراً، فهذا ليس منفّذاً لأوامر نظام التشغيل.
         </div>
         <div class="ai-strip">
           <span style="color:#e9d5ff;font-size:12.5px;font-weight:700;">🤖 AI:</span>
@@ -637,6 +647,8 @@
         <textarea id="playgroundEditor" class="playground-editor" spellcheck="false">print ("go")
 x = 10
 print(f"x = {x}")</textarea>
+        <label for="runnerStdin" style="display:block;padding:8px 12px 4px;color:var(--muted);font-size:12px;">Standard input (stdin)</label>
+        <textarea id="runnerStdin" class="playground-editor" aria-label="Standard input" placeholder="مدخلات البرنامج (stdin)" style="min-height:54px;height:54px;border-top:1px solid var(--border);"></textarea>
         
         <div id="liveAiBar" style="background:#171b24;border-top:1px solid var(--border);padding:10px 14px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -968,7 +980,7 @@ print(f"x = {x}")</textarea>
             <header class="video-console-heading">
               <h3>لوحة كتابة الأوامر</h3>
               <div style="display:flex;gap:6px;align-items:center;">
-                <select id="videoConsoleLang" aria-label="لغة الكود" onchange="switchCodeLang(this.value)">
+                <select id="videoConsoleLang" aria-label="لغة التنفيذ">
                   <option value="python">Python</option>
                   <option value="cpp">C++</option>
                   <option value="rust">Rust</option>
@@ -978,12 +990,15 @@ print(f"x = {x}")</textarea>
                 <button class="btn" id="downloadVideoCodeBtn" type="button" onclick="downloadVideoCode()">⬇ تنزيل البرنامج</button>
               </div>
             </header>
+            <div style="color:var(--muted);font-size:12px;margin-bottom:8px;">يُرسل الكود والمدخلات إلى خدمة Piston المعزولة؛ لا تُدخل أسراراً.</div>
             <div class="video-console-tabs" role="tablist" aria-label="لوحة الكونسول">
               <span class="btn active" role="tab" aria-selected="true">Console 🐍</span>
             </div>
             <textarea id="videoConsoleEditor" class="video-console-editor" spellcheck="false" aria-label="اكتب الكود هنا">print("مرحبا يا عالم")
 x = 10 + 20
 print(x)</textarea>
+            <label for="videoConsoleInput" style="color:var(--muted);font-size:12px;margin-top:8px;">Standard input (stdin)</label>
+            <textarea id="videoConsoleInput" class="video-console-editor" aria-label="Standard input" placeholder="مدخلات البرنامج" style="min-height:54px;height:54px;flex:none;"></textarea>
           </div>
           <div class="video-output-card">
             <header class="video-output-heading-row">
@@ -999,7 +1014,7 @@ print(x)</textarea>
         <section class="video-player-column" aria-label="دروس الفيديو">
           <div class="video-player-card">
             <header class="video-player-heading"><h3>دروس الفيديو</h3><select id="videoPlaylist" aria-label="اختيار فيديو" onchange="selectLangVideo(this.value)"></select></header>
-            <iframe class="video-player-frame" id="videoLessonPlayer" title="فيديو الدرس" src="https://www.youtube-nocookie.com/embed/FPb9QN7CJZU" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            <iframe class="video-player-frame" id="videoLessonPlayer" title="فيديو الدرس" src="https://www.youtube-nocookie.com/embed/FPb9QN7CJZU" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
           </div>
         </section>
       </div>
@@ -1012,7 +1027,7 @@ print(x)</textarea>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
             <h3 style="margin-bottom:4px;">IDE Studio (Standalone Coding Studio)</h3>
-            <p style="color:var(--muted);font-size:13px;">مساحة كتابة وتجربة منفصلة بالكامل عن الدروس، مع مكتبات جاهزة وقوالب متعددة الملفات وتشغيل فوري.</p>
+            <p style="color:var(--muted);font-size:13px;">مساحة مستقلة مع مكتبات وقوالب متعددة الملفات؛ يُرسل الكود إلى خدمة Piston المعزولة عند التشغيل، فلا تُدخل أسراراً.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <select id="studioLang" class="voice-select" style="width:auto;margin:0;padding:7px 10px;" onchange="onStudioLangChange()">
@@ -1042,6 +1057,8 @@ print(x)</textarea>
           <button class="btn" id="studioFile3Btn" onclick="switchStudioFile('tests')">ملف اختبارات</button>
         </div>
 
+        <label for="studioStdin" style="display:block;color:var(--muted);font-size:12px;margin:8px 0 4px;">Standard input (stdin)</label>
+        <textarea id="studioStdin" class="playground-editor" placeholder="مدخلات البرنامج" style="min-height:54px;height:54px;border:1px solid var(--border);border-radius:8px;"></textarea>
         <textarea id="studioEditor" class="playground-editor" style="min-height:240px;border:1px solid var(--border);border-radius:8px;" spellcheck="false"></textarea>
 
         <div id="studioPreviewWrap" style="display:none;margin-top:12px;">
@@ -1413,6 +1430,138 @@ print(x)</textarea>
       savePageState({ selectedLangVideo: videoId });
     }
 
+    const PISTON_API = "https://emkc.org/api/v2/piston";
+    let pistonCatalogState = "loading", pistonCatalogError = "";
+    let pistonRuntimes = [
+      { language: "python", version: "*", aliases: ["py"] },
+      { language: "c++", version: "*", aliases: ["cpp", "g++"] },
+      { language: "rust", version: "*", aliases: ["rs"] },
+      { language: "javascript", version: "*", aliases: ["js", "node", "nodejs"] }
+    ];
+    const activeRunRequests = new WeakMap();
+
+    function updateRunnerNotice() {
+      const notice = document.getElementById("runnerNotice");
+      if (!notice) return;
+      if (pistonCatalogState === "ready") {
+        notice.textContent = uiLang === "en"
+          ? `Ready: ${pistonRuntimes.length} runtimes are available through the isolated Piston service. Source code and input are sent to that service; do not enter secrets.`
+          : `جاهز: تتوفر ${pistonRuntimes.length} لغة عبر خدمة Piston المعزولة. يُرسل الكود والمدخلات إلى الخدمة؛ لا تُدخل أسراراً.`;
+      } else if (pistonCatalogState === "error") {
+        notice.textContent = uiLang === "en"
+          ? `Could not load the full runtime list (${pistonCatalogError}). The four built-in language choices remain available if the service can be reached.`
+          : `تعذر تحميل قائمة اللغات كاملة (${pistonCatalogError}). تبقى اللغات الأربع الأساسية متاحة إذا أمكن الوصول إلى الخدمة.`;
+      } else {
+        notice.textContent = uiLang === "en"
+          ? "Loading available language runtimes. Code and input are sent to the isolated Piston service; do not enter secrets."
+          : "جارٍ تحميل لغات التنفيذ. يُرسل الكود والمدخلات إلى خدمة Piston المعزولة؛ لا تُدخل أسراراً.";
+      }
+    }
+
+    function findPistonRuntime(language) {
+      const requested = String(language || "").trim().toLowerCase();
+      const aliases = { cpp: ["cpp", "c++", "g++"], js: ["js", "javascript", "node", "nodejs"], py: ["py", "python", "python3"], rs: ["rs", "rust"] };
+      return pistonRuntimes.find(runtime =>
+        runtime.language.toLowerCase() === requested ||
+        (runtime.aliases || []).some(alias => alias.toLowerCase() === requested) ||
+        (aliases[requested] || []).some(alias =>
+          runtime.language.toLowerCase() === alias ||
+          (runtime.aliases || []).some(runtimeAlias => runtimeAlias.toLowerCase() === alias)
+        )
+      );
+    }
+
+    function runtimeOptionValue(language) {
+      const runtimeLanguage = findPistonRuntime(language)?.language || language;
+      if (runtimeLanguage === "c++") return "cpp";
+      if (runtimeLanguage === "javascript") return "js";
+      return runtimeLanguage;
+    }
+
+    function populateRuntimeSelect(select, preferredLanguage, includeHtml = false) {
+      if (!select) return;
+      const previousValue = preferredLanguage || select.value;
+      select.replaceChildren();
+      pistonRuntimes.forEach(runtime => {
+        const option = document.createElement("option");
+        option.value = runtimeOptionValue(runtime.language);
+        option.textContent = `${runtime.language}${runtime.version && runtime.version !== "*" ? ` (${runtime.version})` : ""}`;
+        select.appendChild(option);
+      });
+      if (includeHtml) {
+        const htmlOption = document.createElement("option");
+        htmlOption.value = "html";
+        htmlOption.textContent = "HTML / CSS / JS";
+        select.appendChild(htmlOption);
+      }
+      const resolved = previousValue === "html" && includeHtml ? "html" : runtimeOptionValue(previousValue);
+      if ([...select.options].some(option => option.value === resolved)) select.value = resolved;
+    }
+
+    function populateRuntimeSelectors() {
+      populateRuntimeSelect(document.getElementById("runnerLanguage"), document.getElementById("runnerLanguage")?.value);
+      populateRuntimeSelect(document.getElementById("videoConsoleLang"), runtimeOptionValue(codeLang));
+      populateRuntimeSelect(document.getElementById("studioLang"), document.getElementById("studioLang")?.value, true);
+    }
+
+    async function loadPistonRuntimes() {
+      pistonCatalogState = "loading";
+      updateRunnerNotice();
+      try {
+        const response = await fetch(`${PISTON_API}/runtimes`, { signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const runtimes = await response.json();
+        if (!Array.isArray(runtimes) || !runtimes.length) throw new Error("Invalid runtime catalog");
+        const discovered = runtimes
+          .filter(runtime => runtime && typeof runtime.language === "string" && typeof runtime.version === "string")
+          .map(runtime => ({ ...runtime, language: runtime.language.trim() }))
+          .filter(runtime => runtime.language);
+        if (!discovered.length) throw new Error("No usable runtimes were returned");
+        pistonRuntimes = discovered.filter((runtime, index, list) =>
+          list.findIndex(candidate => candidate.language.toLowerCase() === runtime.language.toLowerCase()) === index
+        );
+        pistonCatalogState = "ready";
+        pistonCatalogError = "";
+        populateRuntimeSelectors();
+        updateRunnerNotice();
+      } catch (error) {
+        pistonCatalogState = "error";
+        pistonCatalogError = error.message;
+        populateRuntimeSelectors();
+        updateRunnerNotice();
+      }
+    }
+
+    function prepareSourceForPiston(language, source) {
+      if (["c++", "cpp"].includes(language) && !/\bmain\s*\(/.test(source)) {
+        const headers = [], body = [];
+        source.split(/\r?\n/).forEach(line => {
+          if (/^\s*#/.test(line) || /^\s*using\s+namespace\s+\w+\s*;/.test(line)) headers.push(line);
+          else body.push(line);
+        });
+        const bodyText = body.join("\n");
+        if (/\b(?:cout|cin|cerr|endl)\b/.test(bodyText) && !/#\s*include\s*<iostream>/.test(headers.join("\n"))) {
+          headers.unshift("#include <iostream>");
+        }
+        if (/\b(?:cout|cin|cerr|endl)\b/.test(bodyText) && !/\busing\s+namespace\s+std\s*;/.test(headers.join("\n")) && !/\bstd::/.test(bodyText)) {
+          headers.push("using namespace std;");
+        }
+        return `${headers.join("\n")}${headers.length ? "\n\n" : ""}int main() {\n${bodyText}\n    return 0;\n}\n`;
+      }
+      if (language === "rust" && !/\bfn\s+main\s*\(/.test(source)) return `fn main() {\n${source}\n}\n`;
+      return source;
+    }
+
+    function pistonFilename(language) {
+      const extensions = {
+        python: "py", python2: "py", c: "c", "c++": "cpp", cpp: "cpp", rust: "rs",
+        javascript: "js", typescript: "ts", java: "java", go: "go", csharp: "cs",
+        "c#": "cs", php: "php", ruby: "rb", bash: "sh", kotlin: "kt", swift: "swift"
+      };
+      const extension = extensions[language.toLowerCase()];
+      return language.toLowerCase() === "java" ? "Main.java" : extension ? `main.${extension}` : "main";
+    }
+
     const videoConsoleDefaults = {
       python: 'print("مرحبا يا عالم")\nx = 10 + 20\nprint(x)',
       cpp: '#include <iostream>\nusing namespace std;\nint x = 10 + 20;\ncout << x << endl;',
@@ -1423,57 +1572,18 @@ print(x)</textarea>
     function updateVideoConsoleLanguage() {
       const editor = document.getElementById("videoConsoleEditor");
       if (editor) editor.value = videoConsoleDefaults[codeLang] || videoConsoleDefaults.python;
+      const languageSelect = document.getElementById("videoConsoleLang");
+      if (languageSelect) languageSelect.value = runtimeOptionValue(codeLang);
       const output = document.getElementById("videoConsoleOutput");
       if (output) output.textContent = uiLang === "en" ? "Run your code to see the result here." : "شغّل الكود لعرض النتيجة هنا.";
     }
 
     function runVideoConsole(code = document.getElementById("videoConsoleEditor").value) {
       const output = document.getElementById("videoConsoleOutput");
-      const looksLikeJavaScript = /\bconst\s+runPool\s*=|\bnew\s+AbortController\b|\bPromise\.all\b/.test(code);
-      if (codeLang !== "js" && looksLikeJavaScript) {
-        output.textContent = uiLang === "en"
-          ? "This looks like JavaScript. Select JavaScript from the language menu, then run it again."
-          : "يبدو أن هذا كود JavaScript. اختر JavaScript من قائمة اللغة ثم شغّله مرة أخرى.";
-        savePageState({ videoConsoleCode: document.getElementById("videoConsoleEditor").value });
-        return;
-      }
-      if (codeLang === "js") {
-        runVideoJavaScript(code, output);
-        savePageState({ videoConsoleCode: document.getElementById("videoConsoleEditor").value });
-        return;
-      }
-      const inputValue = /\binput\s*\(/.test(code)
-        ? window.prompt(uiLang === "en" ? "Enter input value:" : "أدخل قيمة input:") ?? ""
-        : "";
-      runPlayground(code, output, inputValue, codeLang);
+      const language = document.getElementById("videoConsoleLang")?.value || codeLang;
+      const inputValue = document.getElementById("videoConsoleInput")?.value || "";
+      runPlayground(code, output, inputValue, language);
       savePageState({ videoConsoleCode: document.getElementById("videoConsoleEditor").value });
-    }
-
-    async function runVideoJavaScript(code, output) {
-      const logs = [];
-      const formatValue = value => typeof value === "string" ? value : JSON.stringify(value) ?? String(value);
-      const fakeConsole = {
-        log: (...values) => logs.push(values.map(formatValue).join(" ")),
-        info: (...values) => logs.push(values.map(formatValue).join(" ")),
-        warn: (...values) => logs.push(values.map(formatValue).join(" ")),
-        error: (...values) => logs.push(values.map(formatValue).join(" "))
-      };
-      const definesRunPool = /\b(?:const|let|var)\s+runPool\s*=/.test(code);
-      const invokesRunPool = /\brunPool\s*\(/.test(code.replace(/\b(?:const|let|var)\s+runPool\s*=/, ""));
-      output.textContent = uiLang === "en" ? "Running JavaScript..." : "جارٍ تشغيل JavaScript...";
-      try {
-        const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-        const result = await new AsyncFunction("console", code)(fakeConsole);
-        if (logs.length) output.textContent = logs.join("\n");
-        else if (definesRunPool && !invokesRunPool) {
-          output.textContent = uiLang === "en"
-            ? "runPool was defined, but not called. Add tasks and call it to see a result."
-            : "تم تعريف runPool فقط ولم يتم استدعاؤها. أضف مهامًا واستدعِ الدالة لعرض النتيجة.";
-        } else if (result !== undefined) output.textContent = formatValue(result);
-        else output.textContent = uiLang === "en" ? "Code ran with no output." : "تم التنفيذ بدون مخرجات.";
-      } catch (error) {
-        output.textContent = `${uiLang === "en" ? "JavaScript error" : "خطأ JavaScript"}: ${error.message}`;
-      }
     }
 
     function downloadVideoCode() {
@@ -1549,8 +1659,11 @@ ${safeCode}
 
     function switchCodeLang(lang) {
       codeLang = lang;
+      const runtimeValue = runtimeOptionValue(lang);
       const videoLangSelect = document.getElementById("videoConsoleLang");
-      if (videoLangSelect) videoLangSelect.value = lang;
+      if (videoLangSelect) videoLangSelect.value = runtimeValue;
+      const runnerLangSelect = document.getElementById("runnerLanguage");
+      if (runnerLangSelect) runnerLangSelect.value = runtimeValue;
       document.getElementById("btnPy").classList.toggle("active", lang === "python");
       document.getElementById("btnCpp").classList.toggle("active", lang === "cpp");
       document.getElementById("btnRs").classList.toggle("active", lang === "rust");
@@ -1974,7 +2087,7 @@ ${safeCode}
         voiceInfo: (ar, en) => `أصوات الجهاز: عربي (${ar}) • إنجليزي (${en})`,
         searchPlaceholder: "ابحث عن أمر أو كلمة...",
         heroTitle: "دليل بايثون و C++ الشامل (نسخة v20)",
-        heroDesc: "قاموس شامل ومحرر برمجي ودروس فيديو مدمجة بجانب كونسول لتجربة الكود مباشرة.",
+        heroDesc: "محرر برمجي ودروس، مع تشغيل فعلي للغات التي توفرها خدمة Piston المعزولة.",
         tabs: [
           "Docs & Runner",
           "API & Syntax Index",
@@ -2010,7 +2123,7 @@ ${safeCode}
         voiceInfo: (ar, en) => `Device Voices: Arabic (${ar}) • English (${en})`,
         searchPlaceholder: "Search a command or keyword...",
         heroTitle: "Complete Python & C++ Guide (v20)",
-        heroDesc: "Full command dictionary, coding editor, and embedded video lessons beside a console for trying code.",
+        heroDesc: "Coding editor and lessons with real execution for languages available through the isolated Piston service.",
         tabs: [
           "📖 Lessons & Editor",
           "📚 Full Command Dictionary",
@@ -2045,6 +2158,7 @@ ${safeCode}
       const t = i18n[uiLang];
       document.documentElement.lang = uiLang;
       document.documentElement.dir = uiLang === "ar" ? "rtl" : "ltr";
+      updateRunnerNotice();
       document.getElementById("brandTitle").textContent = t.brandTitle;
       document.getElementById("heroTitle").textContent = t.heroTitle;
       document.getElementById("heroDesc").textContent = t.heroDesc;
@@ -2245,7 +2359,7 @@ ${safeCode}
                       <button class="btn" type="button" data-video-next ${videoIndex === lesson.videos.length - 1 ? "disabled" : ""} onclick="changeLessonVideo('${lesson.id}', 1)">${english ? "Next ▶" : "التالي ▶"}</button>
                     </div>
                   </div>
-                  <iframe class="lesson-video" id="lesson-video-${lesson.id}" src="https://www.youtube-nocookie.com/embed/${lesson.videos[videoIndex]}" title="${videoTitle}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                  <iframe class="lesson-video" id="lesson-video-${lesson.id}" src="https://www.youtube-nocookie.com/embed/${lesson.videos[videoIndex]}" title="${videoTitle}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                 </div>
                 <button class="lesson-console-resizer" type="button" role="separator" aria-label="${english ? "Resize code console and video" : "تغيير عرض لوحة الكونسول والفيديو"}" aria-orientation="vertical" tabindex="0" onpointerdown="startLessonConsoleResize(event)" onkeydown="resizeLessonConsoleWithKeyboard(event)"><span></span></button>
                 <div class="lesson-console">
@@ -2401,7 +2515,7 @@ ${safeCode}
       document.getElementById("playgroundOutput").textContent = "";
     }
 
-    function generateAI() {
+    async function generateAI() {
       const rawPrompt = document.getElementById("aiPrompt").value.trim();
       const p = rawPrompt.toLowerCase();
       const nums = p.match(/\d+/g);
@@ -2535,7 +2649,7 @@ console.log(add(${nums[0]}, ${nums[1]}));`;
       }
 
       document.getElementById("playgroundEditor").value = code;
-      runPlayground();
+      await runPlayground();
       const explainBox = uiLang === "en" ? `AI Explanation: ${explainEn}` : `شرح AI: ${explainAr}`;
       const outEl = document.getElementById("playgroundOutput");
       outEl.textContent = `${explainBox}
@@ -2543,100 +2657,58 @@ console.log(add(${nums[0]}, ${nums[1]}));`;
 ${outEl.textContent}`;
     }
 
-    function runPlayground(code = document.getElementById("playgroundEditor").value, outputEl = document.getElementById("playgroundOutput"), inputValue = "", language = codeLang) {
-      if (language === "js") {
-        const logs = [];
-        const fakeConsole = {
-          log: (...values) => logs.push(values.join(" ")),
-          info: (...values) => logs.push(values.join(" ")),
-          warn: (...values) => logs.push(values.join(" ")),
-          error: (...values) => logs.push(values.join(" "))
-        };
-        try {
-          new Function("console", code)(fakeConsole);
-          outputEl.textContent = logs.length ? logs.join("\n") : "تم التنفيذ بدون مخرجات.";
-        } catch (error) {
-          outputEl.textContent = `خطأ JavaScript: ${error.message}`;
-        }
-        return;
+    async function runPlayground(code = document.getElementById("playgroundEditor").value, outputEl = document.getElementById("playgroundOutput"), inputValue = null, language = null) {
+      const selectedLanguage = language || document.getElementById("runnerLanguage")?.value || codeLang;
+      const runtime = findPistonRuntime(selectedLanguage);
+      if (!runtime) {
+        outputEl.textContent = uiLang === "en" ? `Unsupported runtime: ${selectedLanguage}` : `لغة التنفيذ غير مدعومة: ${selectedLanguage}`;
+        return outputEl.textContent;
       }
 
-      const lines = code.split(/\r?\n/), vars = {}, functions = {}, out = [], unsupported = [];
-      for (let i = 0; i < lines.length; i++) {
-        const raw = lines[i].trim();
-        if (!raw || raw.startsWith("#") || raw.startsWith("//")) continue;
-        if (/^(?:int\s+)?main\s*\(.*\)\s*\{?$/.test(raw) || /^fn\s+main\s*\(.*\)\s*\{?$/.test(raw) || raw === "}" || raw === "};" || raw === "using namespace std;") continue;
-        const definition = raw.match(/^def\s+([a-zA-Z_]\w*)\s*\(\s*([a-zA-Z_]\w*)\s*\)\s*:$/);
-        if (definition) {
-          const returnLine = lines[i + 1]?.trim().match(/^return\s+(.+)$/);
-          if (returnLine) functions[definition[1]] = { parameter: definition[2], expression: returnLine[1] };
-          if (returnLine) i++;
-          continue;
+      activeRunRequests.get(outputEl)?.abort();
+      const controller = new AbortController();
+      activeRunRequests.set(outputEl, controller);
+      outputEl.textContent = uiLang === "en" ? `Running ${runtime.language}...` : `جارٍ تشغيل ${runtime.language}...`;
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      try {
+        const response = await fetch(`${PISTON_API}/execute`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            language: runtime.language,
+            version: runtime.version,
+            files: [{ name: pistonFilename(runtime.language), content: prepareSourceForPiston(runtime.language, code) }],
+            stdin: inputValue ?? document.getElementById("runnerStdin")?.value ?? ""
+          })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+        if (result.message || result.error) throw new Error(result.message || result.error);
+        const compileOutput = result.compile?.output || [result.compile?.stdout, result.compile?.stderr].filter(Boolean).join("\n");
+        const runOutput = result.run?.output || [result.run?.stdout, result.run?.stderr].filter(Boolean).join("\n");
+        const output = [compileOutput, runOutput].filter(Boolean).join("\n");
+        const exitCode = result.run?.code ?? result.compile?.code;
+        const exitStatus = result.run?.signal
+          ? `Signal: ${result.run.signal}`
+          : exitCode === undefined ? "" : `Exit code: ${exitCode}`;
+        const rendered = output || (exitCode === 0
+          ? (uiLang === "en" ? "Execution completed with no output." : "اكتمل التنفيذ دون مخرجات.")
+          : (uiLang === "en" ? "The program produced no output." : "لم ينتج البرنامج أي مخرجات."));
+        if (activeRunRequests.get(outputEl) === controller) {
+          outputEl.textContent = [rendered, exitStatus].filter(Boolean).join("\n");
         }
-        const forPy = raw.match(/^for\s+([a-zA-Z_]\w*)\s+in\s+range\(\s*(\d+)\s*,\s*(\d+)\s*\)\s*:$/);
-        if (forPy) {
-          const v = forPy[1], s = +forPy[2], e = +forPy[3], body = [];
-          while (i + 1 < lines.length && /^\s+/.test(lines[i + 1])) { i++; body.push(lines[i].trim()); }
-          for (let k = s; k < e; k++) { vars[v] = k; for (const b of body) { const pm = b.match(/^print\s*\((.*)\)$/); if (pm) out.push(evalVal(pm[1], vars, inputValue, functions)); } }
-          continue;
+      } catch (error) {
+        if (activeRunRequests.get(outputEl) === controller) {
+          outputEl.textContent = error.name === "AbortError"
+            ? (uiLang === "en" ? "Execution timed out or was cancelled." : "انتهت مهلة التنفيذ أو أُلغي.")
+            : `${uiLang === "en" ? "Execution service error" : "خطأ في خدمة التنفيذ"}: ${error.message}`;
         }
-        const cppAsg = raw.match(/^(?:(?:const|unsigned|signed|long)\s+)*(?:int|float|double|char|bool|(?:std::)?string|auto)\s+([a-zA-Z_]\w*)\s*=\s*(.+?);?$/);
-        if (cppAsg) { vars[cppAsg[1]] = evalVal(cppAsg[2].replace(/;$/, ""), vars, inputValue, functions); continue; }
-        const asg = raw.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
-        if (asg && !raw.startsWith("print")) { vars[asg[1]] = evalVal(asg[2], vars, inputValue, functions); continue; }
-        const pr = raw.match(/^print\s*\((.*)\)$/);
-        if (pr) { out.push(evalVal(pr[1], vars, inputValue, functions)); continue; }
-        const co = raw.match(/^(?:std::)?cout\s*<<\s*(.+);$/);
-        if (co) {
-          let buf = "";
-          co[1].split("<<").forEach(p => { const t = p.trim(); buf += t === "endl" ? "\n" : evalVal(t, vars, inputValue, functions); });
-          out.push(buf.replace(/\n$/, ""));
-          continue;
-        }
-        const cl = raw.match(/^console\.log\s*\((.*)\);?$/);
-        if (cl) {
-          const inner = cl[1].trim();
-          if (inner.startsWith("`") && inner.endsWith("`")) {
-            out.push(inner.slice(1, -1).replace(/\$\{([^}]+)\}/g, (_, k) => k.trim() in vars ? vars[k.trim()] : k));
-          } else {
-            out.push(evalVal(inner, vars, inputValue, functions));
-          }
-          continue;
-        }
-        const rpl = raw.match(/^println!\s*\((.*)\);?$/);
-        if (rpl) {
-          const parts = rpl[1].split(",");
-          let fmt = (parts[0] || "").trim();
-          if (fmt.startsWith('"') && fmt.endsWith('"')) fmt = fmt.slice(1, -1);
-          const args = parts.slice(1).map(a => evalVal(a, vars, inputValue, functions));
-          let idx = 0;
-          out.push(fmt.replace(/\{\}/g, () => args[idx++] ?? ""));
-          continue;
-        }
-        const rlet = raw.match(/^(?:let(?:\s+mut)?|const|let)\s+([a-zA-Z_]\w*)(?:\s*:\s*[^=]+)?\s*=\s*([^;]+);?$/);
-        if (rlet) { vars[rlet[1]] = evalVal(rlet[2], vars, inputValue, functions); continue; }
-        if (!/^(?:else\s*\{?|#include\b)/.test(raw)) unsupported.push(raw);
+      } finally {
+        clearTimeout(timeout);
+        if (activeRunRequests.get(outputEl) === controller) activeRunRequests.delete(outputEl);
       }
-      outputEl.textContent = out.length ? out.join("\n") : unsupported.length
-        ? "لم يستطع المحاكي المحلي تنفيذ هذا التركيب البرمجي."
-        : "تم التنفيذ بدون مخرجات.";
-      if (out.length && unsupported.length) outputEl.textContent += "\n\n⚠️ بعض الأسطر غير مدعومة في المحاكي المحلي، وقد تكون النتيجة غير مكتملة.";
-    }
-
-    function evalVal(expr, vars, inputValue = "", functions = {}) {
-      let t = expr.trim();
-      if ((t.startsWith('f"') && t.endsWith('"')) || (t.startsWith("f'") && t.endsWith("'"))) {
-        return t.slice(2, -1).replace(/\{([^}]+)\}/g, (_, k) => k.trim() in vars ? vars[k.trim()] : k);
-      }
-      if (/^input\s*\((?:["'][\s\S]*["'])?\)$/.test(t)) return inputValue;
-      if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) return t.slice(1, -1);
-      if (t in vars) return vars[t];
-      const call = t.match(/^([a-zA-Z_]\w*)\((.*)\)$/);
-      if (call && functions[call[1]]) {
-        const fn = functions[call[1]], localVars = { ...vars, [fn.parameter]: evalVal(call[2], vars, inputValue, functions) };
-        return evalVal(fn.expression, localVars, inputValue, functions);
-      }
-      try { return new Function(...Object.keys(vars), "return (" + t + ");")(...Object.values(vars)); } catch { return t; }
+      return outputEl.textContent;
     }
 
     function execCmd() {
@@ -3101,7 +3173,6 @@ ${outEl.textContent}`;
     function onStudioLangChange() {
       studioActiveFile = "main";
       syncStudioEditor();
-      runStudioCode();
     }
 
     function switchStudioFile(fileKey) {
@@ -3178,27 +3249,7 @@ ${outEl.textContent}`;
         return;
       }
 
-      if (lang === "js") {
-        const logs = [];
-        const fakeConsole = {
-          log: (...a) => logs.push(a.join(" ")),
-          assert: (cond, msg) => { if (!cond) logs.push("Assertion failed: " + msg); }
-        };
-        try {
-          new Function("console", ed.value)(fakeConsole);
-          outEl.textContent = logs.length ? logs.join("\n") : "تم التنفيذ بدون مخرجات.";
-        } catch (e) {
-          outEl.textContent = "خطأ JS: " + e.message;
-        }
-        return;
-      }
-
-      // Reuse lightweight runner for Python/C++/Rust preview
-      const prev = document.getElementById("playgroundEditor").value;
-      document.getElementById("playgroundEditor").value = ed.value;
-      runPlayground(ed.value, document.getElementById("playgroundOutput"), "", lang);
-      outEl.textContent = document.getElementById("playgroundOutput").textContent;
-      document.getElementById("playgroundEditor").value = prev;
+      runPlayground(ed.value, outEl, document.getElementById("studioStdin")?.value || "", lang);
     }
 
     function clearStudio() {
@@ -3263,8 +3314,8 @@ ${outEl.textContent}`;
           });
         }
         updateLiveAiDiagnostics();
-        runPlayground();
       } catch (err) { console.error(err); }
+      try { loadPistonRuntimes(); } catch (err) { console.error(err); }
       /* deferred TTS init */
       try { syncStudioEditor(); } catch (err) {}
     }
