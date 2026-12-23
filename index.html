@@ -975,6 +975,7 @@ print(f"x = {x}")</textarea>
                   <option value="js">JavaScript</option>
                 </select>
                 <button class="btn run-btn" type="button" onclick="runVideoConsole()">▶ تشغيل الكود</button>
+                <button class="btn" id="downloadVideoCodeBtn" type="button" onclick="downloadVideoCode()">⬇ تنزيل البرنامج</button>
               </div>
             </header>
             <div class="video-console-tabs" role="tablist" aria-label="لوحة الكونسول">
@@ -1428,11 +1429,122 @@ print(x)</textarea>
 
     function runVideoConsole(code = document.getElementById("videoConsoleEditor").value) {
       const output = document.getElementById("videoConsoleOutput");
+      const looksLikeJavaScript = /\bconst\s+runPool\s*=|\bnew\s+AbortController\b|\bPromise\.all\b/.test(code);
+      if (codeLang !== "js" && looksLikeJavaScript) {
+        output.textContent = uiLang === "en"
+          ? "This looks like JavaScript. Select JavaScript from the language menu, then run it again."
+          : "يبدو أن هذا كود JavaScript. اختر JavaScript من قائمة اللغة ثم شغّله مرة أخرى.";
+        savePageState({ videoConsoleCode: document.getElementById("videoConsoleEditor").value });
+        return;
+      }
+      if (codeLang === "js") {
+        runVideoJavaScript(code, output);
+        savePageState({ videoConsoleCode: document.getElementById("videoConsoleEditor").value });
+        return;
+      }
       const inputValue = /\binput\s*\(/.test(code)
         ? window.prompt(uiLang === "en" ? "Enter input value:" : "أدخل قيمة input:") ?? ""
         : "";
       runPlayground(code, output, inputValue, codeLang);
       savePageState({ videoConsoleCode: document.getElementById("videoConsoleEditor").value });
+    }
+
+    async function runVideoJavaScript(code, output) {
+      const logs = [];
+      const formatValue = value => typeof value === "string" ? value : JSON.stringify(value) ?? String(value);
+      const fakeConsole = {
+        log: (...values) => logs.push(values.map(formatValue).join(" ")),
+        info: (...values) => logs.push(values.map(formatValue).join(" ")),
+        warn: (...values) => logs.push(values.map(formatValue).join(" ")),
+        error: (...values) => logs.push(values.map(formatValue).join(" "))
+      };
+      const definesRunPool = /\b(?:const|let|var)\s+runPool\s*=/.test(code);
+      const invokesRunPool = /\brunPool\s*\(/.test(code.replace(/\b(?:const|let|var)\s+runPool\s*=/, ""));
+      output.textContent = uiLang === "en" ? "Running JavaScript..." : "جارٍ تشغيل JavaScript...";
+      try {
+        const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+        const result = await new AsyncFunction("console", code)(fakeConsole);
+        if (logs.length) output.textContent = logs.join("\n");
+        else if (definesRunPool && !invokesRunPool) {
+          output.textContent = uiLang === "en"
+            ? "runPool was defined, but not called. Add tasks and call it to see a result."
+            : "تم تعريف runPool فقط ولم يتم استدعاؤها. أضف مهامًا واستدعِ الدالة لعرض النتيجة.";
+        } else if (result !== undefined) output.textContent = formatValue(result);
+        else output.textContent = uiLang === "en" ? "Code ran with no output." : "تم التنفيذ بدون مخرجات.";
+      } catch (error) {
+        output.textContent = `${uiLang === "en" ? "JavaScript error" : "خطأ JavaScript"}: ${error.message}`;
+      }
+    }
+
+    function downloadVideoCode() {
+      const code = document.getElementById("videoConsoleEditor").value;
+      const output = document.getElementById("videoConsoleOutput");
+      const extensions = { python: "py", cpp: "cpp", rust: "rs", js: "html" };
+      const fileName = `game.${extensions[codeLang] || "txt"}`;
+      let content = code;
+      let mimeType = "text/plain;charset=utf-8";
+      let runInstructions;
+
+      if (codeLang === "js") {
+        const safeCode = code.replace(/<\/script/gi, "<\\/script");
+        content = `<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لعبتي</title>
+  <style>html,body{margin:0;min-height:100%;background:#111827;color:#f9fafb}body{display:grid;place-items:center}canvas{max-width:100%;height:auto}</style>
+</head>
+<body>
+  <canvas id="game" width="800" height="600"></canvas>
+  <script>
+${safeCode}
+  <\/script>
+</body>
+</html>`;
+        mimeType = "text/html;charset=utf-8";
+        runInstructions = uiLang === "en"
+          ? "Open game.html in a browser. It includes a canvas with id=\"game\"."
+          : "افتح game.html في المتصفح. يحتوي الملف على Canvas بالمعرّف game.";
+      } else if (codeLang === "cpp") {
+        if (!/\bmain\s*\(/.test(code)) {
+          const headers = [];
+          const body = [];
+          code.split("\n").forEach(line => {
+            if (/^\s*#/.test(line) || /^\s*using\s+namespace\s+\w+\s*;/.test(line)) headers.push(line);
+            else body.push(line);
+          });
+          const bodyText = body.join("\n");
+          if (/\b(?:cout|cin|cerr|endl)\b/.test(bodyText) && !/#\s*include\s*<iostream>/.test(headers.join("\n"))) {
+            headers.unshift("#include <iostream>");
+          }
+          if (/\b(?:cout|cin|cerr|endl)\b/.test(bodyText) && !/\busing\s+namespace\s+std\s*;/.test(headers.join("\n")) && !/\bstd::/.test(bodyText)) {
+            headers.push("using namespace std;");
+          }
+          content = `${headers.join("\n")}${headers.length ? "\n\n" : ""}int main() {\n${bodyText}\n    return 0;\n}\n`;
+        }
+        runInstructions = uiLang === "en"
+          ? "Compile with g++ game.cpp -o game, then run ./game (Windows: game.exe)."
+          : "ترجم بـ g++ game.cpp -o game ثم شغّل ./game (على Windows: game.exe).";
+      } else if (codeLang === "rust") {
+        if (!/\bfn\s+main\s*\(/.test(code)) content = `fn main() {\n${code}\n}\n`;
+        runInstructions = uiLang === "en"
+          ? "Compile with rustc game.rs -o game, then run ./game (Windows: game.exe)."
+          : "ترجم بـ rustc game.rs -o game ثم شغّل ./game (على Windows: game.exe).";
+      } else {
+        runInstructions = uiLang === "en"
+          ? "Run with python game.py (or python3 game.py). Required packages must be installed first."
+          : "شغّله بـ python game.py (أو python3 game.py). ثبّت المكتبات المطلوبة أولًا.";
+      }
+
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      output.textContent = `${uiLang === "en" ? "Downloaded" : "تم تنزيل"} ${fileName}.\n${runInstructions}`;
     }
 
     function switchCodeLang(lang) {
@@ -1947,6 +2059,7 @@ print(x)</textarea>
       t.tabs.forEach((label, idx) => { if (tabBtns[idx]) tabBtns[idx].textContent = label; });
       document.querySelector(".video-console-heading h3").textContent = uiLang === "en" ? "Code Console" : "لوحة كتابة الأوامر";
       document.querySelector(".video-console-heading .run-btn").textContent = uiLang === "en" ? "▶ Run Code" : "▶ تشغيل الكود";
+      document.getElementById("downloadVideoCodeBtn").textContent = uiLang === "en" ? "⬇ Download program" : "⬇ تنزيل البرنامج";
       document.querySelector(".video-output-heading-row h3").textContent = uiLang === "en" ? "Work / Output" : "لوحة عرض العمل / المخرجات";
       document.querySelector(".video-player-heading h3").textContent = uiLang === "en" ? "Video lessons" : "دروس الفيديو";
       renderLangVideos();
