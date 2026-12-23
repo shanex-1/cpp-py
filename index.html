@@ -418,27 +418,48 @@
       .lang-video-panel { grid-template-columns: minmax(0, 1fr); }
       .lang-video-panel h3 { grid-column: auto; }
     }
-    .video-workbench-grid { display: grid; grid-template-columns: minmax(320px, .9fr) minmax(0, 1.7fr); gap: 12px; align-items: stretch; direction: ltr; }
-    .video-console-column, .video-player-column { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .video-workbench-grid { display: grid; grid-template-areas: "console resize video"; grid-template-columns: minmax(340px, var(--workbench-console-width, .535fr)) 10px minmax(360px, 1fr); gap: 0; align-items: stretch; direction: ltr; }
+    .video-console-column, .video-player-column { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .video-console-column { grid-area: console; }
+    .video-player-column { grid-area: video; }
+    .video-workbench-resizer { grid-area: resize; align-self: stretch; display: flex; justify-content: center; align-items: center; padding: 0; border: 0; background: transparent; cursor: col-resize; touch-action: none; }
+    .video-workbench-resizer span { width: 3px; height: 42px; border-radius: 3px; background: #596579; transition: background .15s ease; }
+    .video-workbench-resizer:hover span, .video-workbench-resizer:focus-visible span { background: var(--py); }
+    .video-workbench-grid.is-resizing, .video-workbench-grid.is-resizing * { cursor: col-resize !important; user-select: none !important; }
     .video-console-column .box, .video-player-column .box { margin: 0; }
     .video-console-card, .video-output-card, .video-player-card { background: #171b22; border: 1px solid #353a43; border-radius: 10px; padding: 12px; min-width: 0; }
     .video-console-heading, .video-output-heading-row, .video-player-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px solid #353a43; }
     .video-console-heading h3, .video-output-heading-row h3, .video-player-heading h3 { margin: 0; color: var(--text); font-size: 15px; }
+    .video-player-heading select { max-width: min(62%, 320px); min-width: 180px; margin: 0; padding: 7px 10px; border: 1px solid #414854; border-radius: 6px; background: #0e1117; color: var(--text); }
+    .video-console-heading select { width: auto; min-width: 90px; margin: 0; padding: 5px 7px; border: 1px solid #414854; border-radius: 6px; background: #0e1117; color: var(--text); }
     .video-console-tabs, .video-output-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
     .video-console-tabs .btn, .video-output-tabs .btn { padding: 5px 9px; }
     .video-console-tabs .active, .video-output-tabs .active { border-color: var(--py); background: rgba(59,130,246,.17); color: var(--text); }
-    .video-console-editor { display: block; width: 100%; min-height: 250px; resize: vertical; border: 1px solid #353a43; border-radius: 7px; background: #0e1117; color: var(--text); padding: 11px; font: 14px/1.55 Consolas, monospace; direction: ltr; text-align: left; white-space: pre; }
+    .video-console-editor { display: block; flex: 1; width: 100%; min-height: 250px; resize: vertical; border: 1px solid #353a43; border-radius: 7px; background: #0e1117; color: var(--text); padding: 11px; font: 14px/1.55 Consolas, monospace; direction: ltr; text-align: left; white-space: pre; }
     .video-console-terminal { display: none; width: 100%; min-height: 250px; border: 1px solid #353a43; border-radius: 7px; background: #0e1117; color: var(--green); padding: 11px; font: 14px/1.55 Consolas, monospace; direction: ltr; text-align: left; }
     .video-console-terminal input { width: calc(100% - 38px); border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; }
-    .video-output-content { min-height: 170px; overflow: auto; border: 1px solid #353a43; border-radius: 7px; background: #0e1117; color: var(--green); padding: 11px; white-space: pre-wrap; font: 14px/1.55 Consolas, monospace; direction: ltr; text-align: left; }
-    .video-player-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #0e1117; }
-    .video-playlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; margin-top: 10px; }
-    .video-playlist .btn { min-width: 0; text-align: right; }
-    .video-playlist .btn[aria-pressed="true"] { border-color: var(--py); color: var(--text); background: rgba(59,130,246,.17); }
+    .video-output-content { flex: 1; min-height: 170px; overflow: auto; border: 1px solid #353a43; border-radius: 7px; background: #0e1117; color: var(--green); padding: 11px; white-space: pre-wrap; font: 14px/1.55 Consolas, monospace; direction: ltr; text-align: left; }
+    .video-player-frame { display: block; width: 100%; aspect-ratio: 3 / 2; border: 0; border-radius: 8px; background: #0e1117; }
+    .video-console-card, .video-output-card { flex: 1; display: flex; flex-direction: column; }
+    .video-player-card { height: 100%; display: flex; flex-direction: column; }
+    body.video-workbench-focus aside, body.video-workbench-focus .hero, body.video-workbench-focus .tabs, body.video-workbench-focus footer { display: none; }
+    body.video-workbench-focus main { width: 100%; max-width: none; min-height: 100vh; padding: 0; margin: 0; }
+    body.video-workbench-focus #videoConsoleTab { height: 100vh; min-height: 440px; }
+    body.video-workbench-focus .video-workbench-grid { height: 100%; grid-template-columns: minmax(340px, var(--workbench-console-width, .535fr)) 10px minmax(360px, 1fr); gap: 0; }
+    body.video-workbench-focus .video-player-frame { flex: 1; min-height: 0; height: 100%; aspect-ratio: auto; }
+    .video-workbench-back { padding: 5px 8px; }
     @media (max-width: 900px) {
-      .video-workbench-grid { grid-template-columns: minmax(0, 1fr); }
-      .video-player-column { grid-row: 1; }
-      .video-console-column { grid-row: 2; }
+      .video-workbench-grid { grid-template-areas: "video" "console"; grid-template-columns: minmax(0, 1fr); }
+      .video-workbench-resizer { display: none; }
+      .video-player-frame { aspect-ratio: 16 / 9; }
+      .video-console-card, .video-output-card { flex: initial; }
+      .video-console-editor { flex: initial; min-height: 220px; }
+      .video-output-content { flex: initial; min-height: 120px; }
+      body.video-workbench-focus main { padding: 8px; }
+      body.video-workbench-focus #videoConsoleTab { height: auto; min-height: 0; }
+      body.video-workbench-focus .video-workbench-grid { height: auto; grid-template-areas: "video" "console"; grid-template-columns: minmax(0, 1fr); }
+      body.video-workbench-focus .video-player-frame { flex: initial; height: auto; min-height: 0; aspect-ratio: 16 / 9; }
+      body.video-workbench-focus .video-player-card { height: auto; }
     }
     #playgroundOutput { min-height: 180px; }
     .progress-bar { width: 100%; height: 4px; background: #2a2e36; }
@@ -562,7 +583,7 @@
 
   </style>
 </head>
-<body>
+<body class="video-workbench-focus">
   <aside>
     <div class="brand">
       <div class="brand-badge" id="brandBadge">PY</div>
@@ -600,17 +621,17 @@
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('lessonsTab', this)">Docs & Runner</button>
+      <button class="tab-btn" onclick="showTab('lessonsTab', this)">Docs & Runner</button>
       <button class="tab-btn" onclick="showTab('dictTab', this)">API & Syntax Index</button>
       <button class="tab-btn" onclick="showTab('deepTab', this)">Architecture Notes</button>
       <button class="tab-btn" onclick="showTab('mistakesTab', this)">Diagnostics & Fixes</button>
       <button class="tab-btn" onclick="showTab('cheatTab', this)">Matrix</button>
-      <button class="tab-btn" onclick="showTab('videoConsoleTab', this)">الفيديوهات والكونسول</button>
+      <button class="tab-btn active" onclick="showTab('videoConsoleTab', this)">الفيديوهات والكونسول</button>
       <button class="tab-btn" onclick="showTab('studioTab', this)">IDE Studio</button>
     </div>
 
     <!-- TAB 1: Lessons + Playground -->
-    <div class="panel active" id="lessonsTab">
+    <div class="panel" id="lessonsTab">
       <div class="playground" id="playgroundBox">
         <div class="playground-header">
           <span class="playground-title" id="playgroundTitle">Workspace Runner</span>
@@ -950,13 +971,22 @@ print(f"x = {x}")</textarea>
     </div>
 
     <!-- TAB 6: Video lessons and coding console -->
-    <div class="panel" id="videoConsoleTab">
+    <div class="panel active" id="videoConsoleTab">
       <div class="video-workbench-grid">
         <section class="video-console-column" aria-label="لوحة كتابة وتشغيل الكود">
           <div class="video-console-card">
             <header class="video-console-heading">
               <h3>لوحة كتابة الأوامر</h3>
-              <button class="btn run-btn" type="button" onclick="runVideoConsole()">▶ تشغيل الكود</button>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select id="videoConsoleLang" aria-label="لغة الكود" onchange="switchCodeLang(this.value)">
+                  <option value="python">Python</option>
+                  <option value="cpp">C++</option>
+                  <option value="rust">Rust</option>
+                  <option value="js">JavaScript</option>
+                </select>
+                <button class="btn video-workbench-back" type="button" aria-label="العودة إلى الدليل" title="العودة إلى الدليل" onclick="exitVideoWorkbench()">↩</button>
+                <button class="btn run-btn" type="button" onclick="runVideoConsole()">▶ تشغيل الكود</button>
+              </div>
             </header>
             <div class="video-console-tabs" role="tablist" aria-label="وضع الكتابة">
               <button class="btn active" type="button" data-console-view="console" onclick="setVideoConsoleView('console')">Console 🐍</button>
@@ -978,11 +1008,11 @@ print(x)</textarea>
             <div class="video-output-content" id="videoConsoleOutput" aria-live="polite">شغّل الكود لعرض النتيجة هنا.</div>
           </div>
         </section>
+        <button class="video-workbench-resizer" type="button" role="separator" aria-label="تغيير عرض الكونسول والفيديو" aria-orientation="vertical" tabindex="0" onpointerdown="startWorkbenchResize(event)" onkeydown="resizeWorkbenchWithKeyboard(event)"><span></span></button>
         <section class="video-player-column" aria-label="دروس الفيديو">
           <div class="video-player-card">
-            <header class="video-player-heading"><h3>دروس الفيديو</h3></header>
+            <header class="video-player-heading"><h3>دروس الفيديو</h3><select id="videoPlaylist" aria-label="اختيار فيديو" onchange="selectLangVideo(this.value)"></select></header>
             <iframe class="video-player-frame" id="videoLessonPlayer" title="فيديو الدرس" src="https://www.youtube-nocookie.com/embed/FPb9QN7CJZU" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-            <nav class="video-playlist" id="videoPlaylist" aria-label="قائمة دروس الفيديو"></nav>
           </div>
         </section>
       </div>
@@ -1045,10 +1075,17 @@ print(x)</textarea>
   <script>
     let codeLang = "python", uiLang = "ar", soundEnabled = true, audioCtx = null;
     const timers = new Map();
-    const pageStateKey = "cpp-py-page-state-v1";
+    const pageStateKey = "cpp-py-page-state-v2";
 
     function readPageState() {
-      try { return JSON.parse(localStorage.getItem(pageStateKey) || "{}"); } catch (e) { return {}; }
+      try {
+        const current = localStorage.getItem(pageStateKey);
+        if (current) return JSON.parse(current);
+        const legacy = JSON.parse(localStorage.getItem("cpp-py-page-state-v1") || "{}");
+        return Object.keys(legacy).length
+          ? { ...legacy, activeTab: "videoConsoleTab", hash: "", scrollY: 0 }
+          : {};
+      } catch (e) { return {}; }
     }
 
     function savePageState(extra = {}) {
@@ -1081,7 +1118,8 @@ print(x)</textarea>
       if (state.uiLang) uiLang = state.uiLang;
       updateVideoConsoleLanguage();
       if (state.videoConsoleCode !== undefined) document.getElementById("videoConsoleEditor").value = state.videoConsoleCode;
-      const tabId = state.activeTab || "lessonsTab";
+      if (Number(state.videoConsoleWidth) > 0) document.querySelector(".video-workbench-grid")?.style.setProperty("--workbench-console-width", `${Number(state.videoConsoleWidth)}px`);
+      const tabId = state.activeTab || "videoConsoleTab";
       const tabIndex = { lessonsTab: 0, dictTab: 1, deepTab: 2, mistakesTab: 3, cheatTab: 4, videoConsoleTab: 5, studioTab: 6 }[tabId] ?? 0;
       const tabButton = document.querySelectorAll(".tab-btn")[tabIndex];
       if (tabId && tabButton) showTab(tabId, tabButton, true);
@@ -1274,8 +1312,61 @@ print(x)</textarea>
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       btn.classList.add("active");
+      document.body.classList.toggle("video-workbench-focus", id === "videoConsoleTab");
       if (id === "dictTab") renderDictionaryNav();
       if (!skipSave) savePageState();
+    }
+
+    function exitVideoWorkbench() {
+      const lessonsButton = document.querySelectorAll(".tab-btn")[0];
+      if (lessonsButton) showTab("lessonsTab", lessonsButton);
+    }
+
+    function setWorkbenchConsoleWidth(grid, width) {
+      const bounds = grid.getBoundingClientRect();
+      const minConsole = 340;
+      const minVideo = 360;
+      const maxConsole = Math.max(minConsole, bounds.width - minVideo - 22);
+      const nextWidth = Math.min(maxConsole, Math.max(minConsole, width));
+      grid.style.setProperty("--workbench-console-width", `${nextWidth}px`);
+      const handle = grid.querySelector(".video-workbench-resizer");
+      if (handle) {
+        handle.setAttribute("aria-valuemin", String(minConsole));
+        handle.setAttribute("aria-valuemax", String(Math.round(maxConsole)));
+        handle.setAttribute("aria-valuenow", String(Math.round(nextWidth)));
+      }
+      return nextWidth;
+    }
+
+    function startWorkbenchResize(event) {
+      if (event.button !== 0 || window.matchMedia("(max-width: 900px)").matches) return;
+      event.preventDefault();
+      const grid = event.currentTarget.parentElement;
+      const bounds = grid.getBoundingClientRect();
+      grid.classList.add("is-resizing");
+      const move = moveEvent => setWorkbenchConsoleWidth(grid, moveEvent.clientX - bounds.left);
+      const finish = () => {
+        grid.classList.remove("is-resizing");
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", finish);
+        document.removeEventListener("pointercancel", finish);
+        savePageState({ videoConsoleWidth: grid.querySelector(".video-console-column").getBoundingClientRect().width });
+      };
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", finish, { once: true });
+      document.addEventListener("pointercancel", finish, { once: true });
+    }
+
+    function resizeWorkbenchWithKeyboard(event) {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const grid = event.currentTarget.parentElement;
+      const current = grid.querySelector(".video-console-column").getBoundingClientRect().width;
+      const target = event.key === "Home" ? 340
+        : event.key === "End" ? grid.getBoundingClientRect().width - 382
+        : current + (event.key === "ArrowRight" ? 20 : -20);
+      const width = setWorkbenchConsoleWidth(grid, target);
+      savePageState({ videoConsoleWidth: width });
     }
 
     function renderDictionaryNav() {
@@ -1321,7 +1412,8 @@ print(x)</textarea>
       const selected = list.find(video => video.id === selectedLangVideo);
       player.src = `https://www.youtube-nocookie.com/embed/${selected.youtubeId}`;
       player.title = selected.label;
-      playlistEl.innerHTML = list.map(video => `<button class="btn" type="button" data-video-id="${video.id}" aria-pressed="${video.id === selected.id}" onclick="selectLangVideo('${video.id}')">▶ ${escapeHtml(video.label)}</button>`).join("");
+      playlistEl.innerHTML = list.map(video => `<option value="${video.id}">${escapeHtml(video.label)}</option>`).join("");
+      playlistEl.value = selected.id;
     }
 
     function selectLangVideo(videoId) {
@@ -1333,9 +1425,8 @@ print(x)</textarea>
         player.src = `https://www.youtube-nocookie.com/embed/${video.youtubeId}`;
         player.title = video.label;
       }
-      document.querySelectorAll("#videoPlaylist [data-video-id]").forEach(button => {
-        button.setAttribute("aria-pressed", String(button.dataset.videoId === videoId));
-      });
+      const playlist = document.getElementById("videoPlaylist");
+      if (playlist) playlist.value = videoId;
       savePageState({ selectedLangVideo: videoId });
     }
 
@@ -1407,6 +1498,8 @@ print(x)</textarea>
 
     function switchCodeLang(lang) {
       codeLang = lang;
+      const videoLangSelect = document.getElementById("videoConsoleLang");
+      if (videoLangSelect) videoLangSelect.value = lang;
       document.getElementById("btnPy").classList.toggle("active", lang === "python");
       document.getElementById("btnCpp").classList.toggle("active", lang === "cpp");
       document.getElementById("btnRs").classList.toggle("active", lang === "rust");
