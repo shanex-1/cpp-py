@@ -1035,7 +1035,6 @@ print(x)</textarea>
               <option value="js">JavaScript</option>
               <option value="cpp">C++</option>
               <option value="rust">Rust</option>
-              <option value="html">HTML / CSS / JS</option>
             </select>
             <select id="studioLib" class="voice-select" style="width:auto;margin:0;padding:7px 10px;" onchange="insertStudioLibrary()">
               <option value="">📚 اختر مكتبة جاهزة...</option>
@@ -1432,11 +1431,17 @@ print(x)</textarea>
 
     const PISTON_API = "https://emkc.org/api/v2/piston";
     let pistonCatalogState = "loading", pistonCatalogError = "";
+    const supportedLanguages = [
+      { value: "python", label: "Python", matches: ["python", "python3", "py"] },
+      { value: "cpp", label: "C++", matches: ["c++", "cpp", "g++"] },
+      { value: "rust", label: "Rust", matches: ["rust", "rs"] },
+      { value: "js", label: "JavaScript", matches: ["javascript", "js", "node", "nodejs"] }
+    ];
     let pistonRuntimes = [
-      { language: "python", version: "*", aliases: ["py"] },
-      { language: "c++", version: "*", aliases: ["cpp", "g++"] },
-      { language: "rust", version: "*", aliases: ["rs"] },
-      { language: "javascript", version: "*", aliases: ["js", "node", "nodejs"] }
+      { language: "python", version: "*", aliases: ["py"], choice: "python" },
+      { language: "c++", version: "*", aliases: ["cpp", "g++"], choice: "cpp" },
+      { language: "rust", version: "*", aliases: ["rs"], choice: "rust" },
+      { language: "javascript", version: "*", aliases: ["js", "node", "nodejs"], choice: "js" }
     ];
     const activeRunRequests = new WeakMap();
 
@@ -1444,13 +1449,17 @@ print(x)</textarea>
       const notice = document.getElementById("runnerNotice");
       if (!notice) return;
       if (pistonCatalogState === "ready") {
+        const available = supportedLanguages
+          .filter(choice => pistonRuntimes.some(runtime => runtime.choice === choice.value))
+          .map(choice => choice.label)
+          .join(", ") || (uiLang === "en" ? "none" : "لا توجد");
         notice.textContent = uiLang === "en"
-          ? `Ready: ${pistonRuntimes.length} runtimes are available through the isolated Piston service. Source code and input are sent to that service; do not enter secrets.`
-          : `جاهز: تتوفر ${pistonRuntimes.length} لغة عبر خدمة Piston المعزولة. يُرسل الكود والمدخلات إلى الخدمة؛ لا تُدخل أسراراً.`;
+          ? `Available languages: ${available}. Source code and input are sent to the isolated Piston service; do not enter secrets.`
+          : `اللغات المتاحة من اختيارك: ${available}. يُرسل الكود والمدخلات إلى خدمة Piston المعزولة؛ لا تُدخل أسراراً.`;
       } else if (pistonCatalogState === "error") {
         notice.textContent = uiLang === "en"
-          ? `Could not load the full runtime list (${pistonCatalogError}). The four built-in language choices remain available if the service can be reached.`
-          : `تعذر تحميل قائمة اللغات كاملة (${pistonCatalogError}). تبقى اللغات الأربع الأساسية متاحة إذا أمكن الوصول إلى الخدمة.`;
+          ? `Could not load language runtimes (${pistonCatalogError}). Only Python, C++, Rust, and JavaScript are offered.`
+          : `تعذر تحميل إصدارات لغات التنفيذ (${pistonCatalogError}). الخيارات تقتصر على Python وC++ وRust وJavaScript.`;
       } else {
         notice.textContent = uiLang === "en"
           ? "Loading available language runtimes. Code and input are sent to the isolated Piston service; do not enter secrets."
@@ -1460,48 +1469,34 @@ print(x)</textarea>
 
     function findPistonRuntime(language) {
       const requested = String(language || "").trim().toLowerCase();
-      const aliases = { cpp: ["cpp", "c++", "g++"], js: ["js", "javascript", "node", "nodejs"], py: ["py", "python", "python3"], rs: ["rs", "rust"] };
-      return pistonRuntimes.find(runtime =>
-        runtime.language.toLowerCase() === requested ||
-        (runtime.aliases || []).some(alias => alias.toLowerCase() === requested) ||
-        (aliases[requested] || []).some(alias =>
-          runtime.language.toLowerCase() === alias ||
-          (runtime.aliases || []).some(runtimeAlias => runtimeAlias.toLowerCase() === alias)
-        )
-      );
+      const choice = supportedLanguages.find(item => item.value === requested || item.matches.includes(requested));
+      if (!choice) return undefined;
+      return pistonRuntimes.find(runtime => runtime.choice === choice.value);
     }
 
     function runtimeOptionValue(language) {
-      const runtimeLanguage = findPistonRuntime(language)?.language || language;
-      if (runtimeLanguage === "c++") return "cpp";
-      if (runtimeLanguage === "javascript") return "js";
-      return runtimeLanguage;
+      const value = String(language || "").trim().toLowerCase();
+      return supportedLanguages.find(item => item.value === value || item.matches.includes(value))?.value || "python";
     }
 
-    function populateRuntimeSelect(select, preferredLanguage, includeHtml = false) {
+    function populateRuntimeSelect(select, preferredLanguage) {
       if (!select) return;
       const previousValue = preferredLanguage || select.value;
       select.replaceChildren();
-      pistonRuntimes.forEach(runtime => {
+      supportedLanguages.forEach(language => {
         const option = document.createElement("option");
-        option.value = runtimeOptionValue(runtime.language);
-        option.textContent = `${runtime.language}${runtime.version && runtime.version !== "*" ? ` (${runtime.version})` : ""}`;
+        option.value = language.value;
+        option.textContent = language.label;
         select.appendChild(option);
       });
-      if (includeHtml) {
-        const htmlOption = document.createElement("option");
-        htmlOption.value = "html";
-        htmlOption.textContent = "HTML / CSS / JS";
-        select.appendChild(htmlOption);
-      }
-      const resolved = previousValue === "html" && includeHtml ? "html" : runtimeOptionValue(previousValue);
+      const resolved = runtimeOptionValue(previousValue);
       if ([...select.options].some(option => option.value === resolved)) select.value = resolved;
     }
 
     function populateRuntimeSelectors() {
       populateRuntimeSelect(document.getElementById("runnerLanguage"), document.getElementById("runnerLanguage")?.value);
       populateRuntimeSelect(document.getElementById("videoConsoleLang"), runtimeOptionValue(codeLang));
-      populateRuntimeSelect(document.getElementById("studioLang"), document.getElementById("studioLang")?.value, true);
+      populateRuntimeSelect(document.getElementById("studioLang"), document.getElementById("studioLang")?.value);
     }
 
     async function loadPistonRuntimes() {
@@ -1516,10 +1511,14 @@ print(x)</textarea>
           .filter(runtime => runtime && typeof runtime.language === "string" && typeof runtime.version === "string")
           .map(runtime => ({ ...runtime, language: runtime.language.trim() }))
           .filter(runtime => runtime.language);
-        if (!discovered.length) throw new Error("No usable runtimes were returned");
-        pistonRuntimes = discovered.filter((runtime, index, list) =>
-          list.findIndex(candidate => candidate.language.toLowerCase() === runtime.language.toLowerCase()) === index
-        );
+        pistonRuntimes = supportedLanguages.flatMap(choice => {
+          const runtime = discovered.find(candidate => {
+            const names = [candidate.language, ...(candidate.aliases || [])].map(name => name.toLowerCase());
+            return choice.matches.some(name => names.includes(name));
+          });
+          return runtime ? [{ ...runtime, choice: choice.value }] : [];
+        });
+        if (!pistonRuntimes.length) throw new Error("None of the four selected languages are available");
         pistonCatalogState = "ready";
         pistonCatalogError = "";
         populateRuntimeSelectors();
