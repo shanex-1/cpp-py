@@ -1462,6 +1462,7 @@ print(x)</textarea>
     }
 
     const PISTON_API = "https://emkc.org/api/v2/piston";
+    const WANDBOX_API = "https://wandbox.org/api";
     let pistonCatalogState = "loading", pistonCatalogError = "";
     const supportedLanguages = [
       { value: "python", label: "Python", matches: ["python", "python3", "py"] },
@@ -1470,24 +1471,26 @@ print(x)</textarea>
       { value: "js", label: "JavaScript", matches: ["javascript", "js", "node", "nodejs"] }
     ];
     let pistonRuntimes = [
-      { language: "python", version: "*", aliases: ["py"], choice: "python" },
-      { language: "c++", version: "*", aliases: ["cpp", "g++"], choice: "cpp" },
-      { language: "rust", version: "*", aliases: ["rs"], choice: "rust" },
-      { language: "javascript", version: "*", aliases: ["js", "node", "nodejs"], choice: "js" }
+      { language: "python", version: "*", aliases: ["py"], choice: "python", provider: "piston" },
+      { language: "c++", version: "*", aliases: ["cpp", "g++"], choice: "cpp", provider: "piston" },
+      { language: "rust", version: "*", aliases: ["rs"], choice: "rust", provider: "piston" },
+      { language: "javascript", version: "*", aliases: ["js", "node", "nodejs"], choice: "js", provider: "piston" }
     ];
     const activeRunRequests = new WeakMap();
+    let wandboxRuntimesPromise = null;
 
     function updateRunnerNotice() {
       const notice = document.getElementById("runnerNotice");
       if (!notice) return;
       if (pistonCatalogState === "ready") {
+        const provider = pistonRuntimes.some(runtime => runtime.provider === "wandbox") ? "Wandbox" : "Piston";
         const available = supportedLanguages
           .filter(choice => pistonRuntimes.some(runtime => runtime.choice === choice.value))
           .map(choice => choice.label)
           .join(", ") || (uiLang === "en" ? "none" : "لا توجد");
         notice.textContent = uiLang === "en"
-          ? `Available languages: ${available}. Source and input are sent to isolated Piston (20-second compile/run limits); installed packages and service quotas may limit larger projects. Do not enter secrets.`
-          : `اللغات المتاحة من اختيارك: ${available}. يُرسل الكود والمدخلات إلى Piston المعزول (مهلة 20 ثانية للترجمة والتنفيذ)؛ وقد تحدّ الحزم المتاحة وقيود الخدمة من المشاريع الكبيرة. لا تُدخل أسراراً.`;
+          ? `Available languages: ${available}. Code is sent to the isolated ${provider} runner; package availability and service limits may affect large projects. Do not enter secrets.`
+          : `اللغات المتاحة من اختيارك: ${available}. يُرسل الكود إلى مشغّل ${provider} المعزول؛ وقد تحدّ الحزم المتاحة وقيود الخدمة من المشاريع الكبيرة. لا تُدخل أسراراً.`;
       } else if (pistonCatalogState === "error") {
         notice.textContent = uiLang === "en"
           ? `Could not load language runtimes (${pistonCatalogError}). Only Python, C++, Rust, and JavaScript are offered; large jobs depend on the service's execution and package limits.`
@@ -1504,6 +1507,68 @@ print(x)</textarea>
       const choice = supportedLanguages.find(item => item.value === requested || item.matches.includes(requested));
       if (!choice) return undefined;
       return pistonRuntimes.find(runtime => runtime.choice === choice.value);
+    }
+
+    function languageChoiceForName(language) {
+      const name = String(language || "").trim().toLowerCase();
+      if (name.includes("python")) return supportedLanguages.find(choice => choice.value === "python");
+      if (/\bc\+\+|\bcpp|gnu c\+\+/.test(name)) return supportedLanguages.find(choice => choice.value === "cpp");
+      if (name.includes("rust")) return supportedLanguages.find(choice => choice.value === "rust");
+      if (name.includes("javascript") || name.includes("node")) return supportedLanguages.find(choice => choice.value === "js");
+      return supportedLanguages.find(choice => choice.matches.includes(name) || choice.value === name);
+    }
+
+    async function readServiceError(response) {
+      const body = await response.text().catch(() => "");
+      let detail = body.trim();
+      try {
+        const parsed = JSON.parse(detail);
+        detail = parsed.message || parsed.error || parsed.description || detail;
+      } catch {}
+      return new Error(`HTTP ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ""}`);
+    }
+
+    async function getWandboxRuntimes(signal) {
+      if (!wandboxRuntimesPromise) {
+        wandboxRuntimesPromise = (async () => {
+          const response = await fetch(`${WANDBOX_API}/list.json`, { signal });
+          if (!response.ok) throw await readServiceError(response);
+          const runtimes = await response.json();
+          if (!Array.isArray(runtimes)) throw new Error("Invalid Wandbox runtime list");
+          return supportedLanguages.flatMap(choice => {
+            const candidates = runtimes.filter(runtime =>
+              runtime && typeof runtime.compiler === "string" &&
+              languageChoiceForName(runtime.language)?.value === choice.value
+            );
+            if (!candidates.length) return [];
+            const selected = candidates.find(runtime => runtime.name && /\b(?:latest|head|trunk)\b/i.test(runtime.name))
+              || candidates[0];
+            return [{
+              language: choice.value === "cpp" ? "c++" : choice.value === "js" ? "javascript" : choice.value,
+              version: selected.compiler,
+              compiler: selected.compiler,
+              choice: choice.value,
+              provider: "wandbox",
+              aliases: []
+            }];
+          });
+        })().catch(error => {
+          wandboxRuntimesPromise = null;
+          throw error;
+        });
+      }
+      return wandboxRuntimesPromise;
+    }
+
+    async function useWandboxRuntimes(signal) {
+      const runtimes = await getWandboxRuntimes(signal);
+      if (!runtimes.length) throw new Error("Wandbox has no matching Python, C++, Rust, or JavaScript runtime");
+      pistonRuntimes = runtimes;
+      pistonCatalogState = "ready";
+      pistonCatalogError = "";
+      populateRuntimeSelectors();
+      updateRunnerNotice();
+      return runtimes;
     }
 
     function runtimeOptionValue(language) {
@@ -1536,7 +1601,7 @@ print(x)</textarea>
       updateRunnerNotice();
       try {
         const response = await fetch(`${PISTON_API}/runtimes`, { signal: AbortSignal.timeout(10000) });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) throw await readServiceError(response);
         const runtimes = await response.json();
         if (!Array.isArray(runtimes) || !runtimes.length) throw new Error("Invalid runtime catalog");
         const discovered = runtimes
@@ -1548,7 +1613,7 @@ print(x)</textarea>
             const names = [candidate.language, ...(candidate.aliases || [])].map(name => name.toLowerCase());
             return choice.matches.some(name => names.includes(name));
           });
-          return runtime ? [{ ...runtime, choice: choice.value }] : [];
+          return runtime ? [{ ...runtime, choice: choice.value, provider: "piston" }] : [];
         });
         if (!pistonRuntimes.length) throw new Error("None of the four selected languages are available");
         pistonCatalogState = "ready";
@@ -1556,10 +1621,14 @@ print(x)</textarea>
         populateRuntimeSelectors();
         updateRunnerNotice();
       } catch (error) {
-        pistonCatalogState = "error";
-        pistonCatalogError = error.message;
-        populateRuntimeSelectors();
-        updateRunnerNotice();
+        try {
+          await useWandboxRuntimes(AbortSignal.timeout(10000));
+        } catch (fallbackError) {
+          pistonCatalogState = "error";
+          pistonCatalogError = `${error.message}; Wandbox fallback: ${fallbackError.message}`;
+          populateRuntimeSelectors();
+          updateRunnerNotice();
+        }
       }
     }
 
@@ -1600,6 +1669,62 @@ print(x)</textarea>
       };
       const extension = extensions[language.toLowerCase()];
       return language.toLowerCase() === "java" ? "Main.java" : extension ? `main.${extension}` : "main";
+    }
+
+    function combineProjectSources(language, files) {
+      if (files.length < 2) return prepareSourceForPiston(language, files[0]?.content || "");
+      const sourceFiles = files.filter(file => file.content.trim());
+      const mainFile = sourceFiles.find(file => /(^|\/)main\./i.test(file.name)) || sourceFiles[0];
+      const additionalFiles = sourceFiles.filter(file => file !== mainFile);
+      if (language === "c++" || language === "cpp") {
+        const allLines = sourceFiles.flatMap(file => file.content.split(/\r?\n/));
+        const directives = allLines.filter(line => /^\s*#\s*include\b/.test(line));
+        const namespaces = allLines.filter(line => /^\s*using\s+namespace\s+\w+\s*;/.test(line));
+        const bodies = [...additionalFiles, mainFile].flatMap(file =>
+          file.content.split(/\r?\n/).filter(line => !/^\s*#\s*include\b/.test(line) && !/^\s*using\s+namespace\s+\w+\s*;/.test(line))
+        );
+        return prepareSourceForPiston(language, [...new Set(directives), ...new Set(namespaces), ...bodies].join("\n"));
+      }
+      if (language === "rust") {
+        const lines = sourceFiles.flatMap(file => file.content.split(/\r?\n/));
+        const imports = lines.filter(line => /^\s*use\s+[\w:]+(?:\s*::\s*\{[^}]*\})?\s*;/.test(line));
+        const bodies = [...additionalFiles, mainFile].flatMap(file =>
+          file.content.split(/\r?\n/).filter(line => !/^\s*use\s+[\w:]+(?:\s*::\s*\{[^}]*\})?\s*;/.test(line))
+        );
+        return prepareSourceForPiston(language, [...new Set(imports), ...bodies].join("\n"));
+      }
+      return [...additionalFiles, mainFile].map(file => file.content).join("\n\n");
+    }
+
+    async function executeViaWandbox(runtime, files, stdin, signal) {
+      const source = combineProjectSources(runtime.language, files);
+      const response = await fetch(`${WANDBOX_API}/compile.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal,
+        body: JSON.stringify({
+          compiler: runtime.compiler,
+          code: source,
+          stdin,
+          save: false
+        })
+      });
+      if (!response.ok) throw await readServiceError(response);
+      const result = await response.json();
+      const output = [
+        result.compiler_output,
+        result.compiler_error,
+        result.program_output,
+        result.program_error
+      ].filter(Boolean).join("\n");
+      const status = Number(result.status);
+      return {
+        run: {
+          output,
+          code: Number.isFinite(status) ? status : 0,
+          signal: result.signal || undefined
+        }
+      };
     }
 
     const syntaxKeywords = {
@@ -1721,8 +1846,9 @@ print(x)</textarea>
       const output = document.getElementById("videoConsoleOutput");
       const language = document.getElementById("videoConsoleLang")?.value || codeLang;
       const inputValue = document.getElementById("videoConsoleInput")?.value || "";
-      runPlayground(code, output, inputValue, language);
+      const execution = runPlayground(code, output, inputValue, language);
       savePageState({ videoConsoleCode: document.getElementById("videoConsoleEditor").value });
+      return execution;
     }
 
     function downloadVideoCode() {
@@ -2799,7 +2925,7 @@ ${outEl.textContent}`;
 
     async function runPlayground(code = document.getElementById("playgroundEditor").value, outputEl = document.getElementById("playgroundOutput"), inputValue = null, language = null, projectFiles = null) {
       const selectedLanguage = language || document.getElementById("runnerLanguage")?.value || codeLang;
-      const runtime = findPistonRuntime(selectedLanguage);
+      let runtime = findPistonRuntime(selectedLanguage);
       const playgroundEditor = document.getElementById("playgroundEditor");
       if (outputEl === document.getElementById("playgroundOutput") && playgroundEditor && playgroundEditor.value === code) {
         updateSyntaxHighlight(playgroundEditor);
@@ -2821,21 +2947,42 @@ ${outEl.textContent}`;
             content: index === 0 ? prepareSourceForPiston(runtime.language, file.content) : file.content
           }))
           : [{ name: pistonFilename(runtime.language), content: prepareSourceForPiston(runtime.language, code) }];
-        const response = await fetch(`${PISTON_API}/execute`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-          body: JSON.stringify({
-            language: runtime.language,
-            version: runtime.version,
-            files,
-            stdin: inputValue ?? document.getElementById("runnerStdin")?.value ?? "",
-            compile_timeout: 20000,
-            run_timeout: 20000
-          })
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const result = await response.json();
+        const stdin = inputValue ?? document.getElementById("runnerStdin")?.value ?? "";
+        let result;
+        if (runtime.provider === "wandbox") {
+          result = await executeViaWandbox(runtime, files, stdin, controller.signal);
+        } else {
+          const response = await fetch(`${PISTON_API}/execute`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              language: runtime.language,
+              version: runtime.version,
+              files,
+              stdin,
+              compile_timeout: 20000,
+              run_timeout: 20000
+            })
+          });
+          if (!response.ok && [401, 403].includes(response.status)) {
+            const pistonError = await readServiceError(response);
+            try {
+              await useWandboxRuntimes(AbortSignal.timeout(10000));
+              runtime = findPistonRuntime(selectedLanguage);
+              if (!runtime) throw new Error("The selected language is unavailable on Wandbox");
+              outputEl.textContent = uiLang === "en"
+                ? `Piston rejected the request (${pistonError.message}); retrying on Wandbox...`
+                : `رفض Piston الطلب (${pistonError.message})؛ جارٍ إعادة المحاولة عبر Wandbox...`;
+              result = await executeViaWandbox(runtime, files, stdin, controller.signal);
+            } catch (fallbackError) {
+              throw new Error(`${pistonError.message}; Wandbox fallback failed: ${fallbackError.message}`);
+            }
+          } else {
+            if (!response.ok) throw await readServiceError(response);
+            result = await response.json();
+          }
+        }
         if (result.message || result.error) throw new Error(result.message || result.error);
         const compileOutput = result.compile?.output || [result.compile?.stdout, result.compile?.stderr].filter(Boolean).join("\n");
         const runOutput = result.run?.output || [result.run?.stdout, result.run?.stderr].filter(Boolean).join("\n");
@@ -3478,7 +3625,7 @@ ${outEl.textContent}`;
         return;
       }
 
-      runPlayground(ed.value, outEl, document.getElementById("studioStdin")?.value || "", lang, studioProjectFiles(lang));
+      return runPlayground(ed.value, outEl, document.getElementById("studioStdin")?.value || "", lang, studioProjectFiles(lang));
     }
 
     function clearStudio() {
