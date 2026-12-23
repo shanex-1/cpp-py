@@ -418,6 +418,28 @@
       .lang-video-panel { grid-template-columns: minmax(0, 1fr); }
       .lang-video-panel h3 { grid-column: auto; }
     }
+    .video-workbench-grid { display: grid; grid-template-columns: minmax(320px, .9fr) minmax(0, 1.7fr); gap: 12px; align-items: stretch; direction: ltr; }
+    .video-console-column, .video-player-column { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .video-console-column .box, .video-player-column .box { margin: 0; }
+    .video-console-card, .video-output-card, .video-player-card { background: #171b22; border: 1px solid #353a43; border-radius: 10px; padding: 12px; min-width: 0; }
+    .video-console-heading, .video-output-heading-row, .video-player-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px solid #353a43; }
+    .video-console-heading h3, .video-output-heading-row h3, .video-player-heading h3 { margin: 0; color: var(--text); font-size: 15px; }
+    .video-console-tabs, .video-output-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .video-console-tabs .btn, .video-output-tabs .btn { padding: 5px 9px; }
+    .video-console-tabs .active, .video-output-tabs .active { border-color: var(--py); background: rgba(59,130,246,.17); color: var(--text); }
+    .video-console-editor { display: block; width: 100%; min-height: 250px; resize: vertical; border: 1px solid #353a43; border-radius: 7px; background: #0e1117; color: var(--text); padding: 11px; font: 14px/1.55 Consolas, monospace; direction: ltr; text-align: left; white-space: pre; }
+    .video-console-terminal { display: none; width: 100%; min-height: 250px; border: 1px solid #353a43; border-radius: 7px; background: #0e1117; color: var(--green); padding: 11px; font: 14px/1.55 Consolas, monospace; direction: ltr; text-align: left; }
+    .video-console-terminal input { width: calc(100% - 38px); border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; }
+    .video-output-content { min-height: 170px; overflow: auto; border: 1px solid #353a43; border-radius: 7px; background: #0e1117; color: var(--green); padding: 11px; white-space: pre-wrap; font: 14px/1.55 Consolas, monospace; direction: ltr; text-align: left; }
+    .video-player-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #0e1117; }
+    .video-playlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; margin-top: 10px; }
+    .video-playlist .btn { min-width: 0; text-align: right; }
+    .video-playlist .btn[aria-pressed="true"] { border-color: var(--py); color: var(--text); background: rgba(59,130,246,.17); }
+    @media (max-width: 900px) {
+      .video-workbench-grid { grid-template-columns: minmax(0, 1fr); }
+      .video-player-column { grid-row: 1; }
+      .video-console-column { grid-row: 2; }
+    }
     #playgroundOutput { min-height: 180px; }
     .progress-bar { width: 100%; height: 4px; background: #2a2e36; }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--py), var(--yellow));  }
@@ -574,8 +596,7 @@
   <main>
     <div class="hero" id="heroBox">
       <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v20)</h2>
-      <p id="heroDesc">قاموس كامل لكل الأوامر + الجمل الشرطية + التكرار + استخدام المكتبات في كلا اللغتين، مع محرر و AI و CMD وصوت واختبار.</p>
-      <div id="langVideosBox" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;"></div>
+      <p id="heroDesc">قاموس شامل ومحرر برمجي ودروس فيديو مدمجة بجانب كونسول لتجربة الكود مباشرة.</p>
     </div>
 
     <div class="tabs">
@@ -584,7 +605,7 @@
       <button class="tab-btn" onclick="showTab('deepTab', this)">Architecture Notes</button>
       <button class="tab-btn" onclick="showTab('mistakesTab', this)">Diagnostics & Fixes</button>
       <button class="tab-btn" onclick="showTab('cheatTab', this)">Matrix</button>
-      <button class="tab-btn" onclick="showTab('quizTab', this)">Verification</button>
+      <button class="tab-btn" onclick="showTab('videoConsoleTab', this)">الفيديوهات والكونسول</button>
       <button class="tab-btn" onclick="showTab('studioTab', this)">IDE Studio</button>
     </div>
 
@@ -928,27 +949,42 @@ print(f"x = {x}")</textarea>
       </div>
     </div>
 
-    <!-- TAB 6: Mini Quiz -->
-    <div class="panel" id="quizTab">
-      <div class="box">
-        <h3>Verification للتثبيت</h3>
-        <div class="quiz-q">
-          <p>1. ما ناتج <code>int("4") + 6</code> في بايثون؟</p>
-          <div class="quiz-opts">
-            <button class="btn" onclick="checkQ(1, false)">"46"</button>
-            <button class="btn" onclick="checkQ(1, true)">10</button>
-            <button class="btn" onclick="checkQ(1, false)">خطأ</button>
+    <!-- TAB 6: Video lessons and coding console -->
+    <div class="panel" id="videoConsoleTab">
+      <div class="video-workbench-grid">
+        <section class="video-console-column" aria-label="لوحة كتابة وتشغيل الكود">
+          <div class="video-console-card">
+            <header class="video-console-heading">
+              <h3>لوحة كتابة الأوامر</h3>
+              <button class="btn run-btn" type="button" onclick="runVideoConsole()">▶ تشغيل الكود</button>
+            </header>
+            <div class="video-console-tabs" role="tablist" aria-label="وضع الكتابة">
+              <button class="btn active" type="button" data-console-view="console" onclick="setVideoConsoleView('console')">Console 🐍</button>
+              <button class="btn" type="button" data-console-view="terminal" onclick="setVideoConsoleView('terminal')">Terminal</button>
+            </div>
+            <textarea id="videoConsoleEditor" class="video-console-editor" spellcheck="false" aria-label="اكتب الكود هنا">print("مرحبا يا عالم")
+x = 10 + 20
+print(x)</textarea>
+            <div id="videoConsoleTerminal" class="video-console-terminal"><span>&gt;&gt;&gt; </span><input id="videoConsoleCommand" type="text" aria-label="أمر الطرفية" placeholder="اكتب أمراً ثم اضغط Enter" onkeydown="if(event.key==='Enter') runVideoTerminalCommand()"></div>
           </div>
-        </div>
-        <div class="quiz-q">
-          <p>2. ما الأمر المستخدم لتضمين مكتبة في C++؟</p>
-          <div class="quiz-opts">
-            <button class="btn" onclick="checkQ(2, false)">import</button>
-            <button class="btn" onclick="checkQ(2, true)">#include</button>
-            <button class="btn" onclick="checkQ(2, false)">using</button>
+          <div class="video-output-card">
+            <header class="video-output-heading-row">
+              <h3>لوحة عرض العمل / المخرجات</h3>
+              <div class="video-output-tabs" role="tablist" aria-label="عرض نتيجة التشغيل">
+                <button class="btn active" type="button" data-output-view="output" onclick="setVideoOutputView('output')">Output</button>
+                <button class="btn" type="button" data-output-view="terminal" onclick="setVideoOutputView('terminal')">Terminal</button>
+              </div>
+            </header>
+            <div class="video-output-content" id="videoConsoleOutput" aria-live="polite">شغّل الكود لعرض النتيجة هنا.</div>
           </div>
-        </div>
-        <div class="quiz-res" id="quizResult"></div>
+        </section>
+        <section class="video-player-column" aria-label="دروس الفيديو">
+          <div class="video-player-card">
+            <header class="video-player-heading"><h3>دروس الفيديو</h3></header>
+            <iframe class="video-player-frame" id="videoLessonPlayer" title="فيديو الدرس" src="https://www.youtube-nocookie.com/embed/FPb9QN7CJZU" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            <nav class="video-playlist" id="videoPlaylist" aria-label="قائمة دروس الفيديو"></nav>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -1007,8 +1043,7 @@ print(f"x = {x}")</textarea>
   </main>
 
   <script>
-    let codeLang = "python", uiLang = "ar", soundEnabled = true, audioCtx = null, quizScore = 0;
-    const answered = new Set();
+    let codeLang = "python", uiLang = "ar", soundEnabled = true, audioCtx = null;
     const timers = new Map();
     const pageStateKey = "cpp-py-page-state-v1";
 
@@ -1044,8 +1079,10 @@ print(f"x = {x}")</textarea>
       const state = readPageState();
       if (state.codeLang) codeLang = state.codeLang;
       if (state.uiLang) uiLang = state.uiLang;
+      updateVideoConsoleLanguage();
+      if (state.videoConsoleCode !== undefined) document.getElementById("videoConsoleEditor").value = state.videoConsoleCode;
       const tabId = state.activeTab || "lessonsTab";
-      const tabIndex = { lessonsTab: 0, dictTab: 1, deepTab: 2, mistakesTab: 3, cheatTab: 4, quizTab: 5, studioTab: 6 }[tabId] ?? 0;
+      const tabIndex = { lessonsTab: 0, dictTab: 1, deepTab: 2, mistakesTab: 3, cheatTab: 4, videoConsoleTab: 5, studioTab: 6 }[tabId] ?? 0;
       const tabButton = document.querySelectorAll(".tab-btn")[tabIndex];
       if (tabId && tabButton) showTab(tabId, tabButton, true);
       if (state.practice) {
@@ -1274,36 +1311,98 @@ print(f"x = {x}")</textarea>
       ]
     };
 
-    let selectedLangVideo = "rust-basics";
+    let selectedLangVideo = readPageState().selectedLangVideo || "rust-basics";
     function renderLangVideos() {
-      const box = document.getElementById("langVideosBox");
-      if (!box) return;
-      const list = codeLang === "python" ? langVideos.python : [];
-      box.style.display = list.length ? "grid" : "none";
-      box.classList.toggle("lang-video-panel", list.length > 0);
-      if (!list.length) {
-        box.innerHTML = "";
-        return;
-      }
+      const playlistEl = document.getElementById("videoPlaylist");
+      const player = document.getElementById("videoLessonPlayer");
+      if (!playlistEl || !player) return;
+      const list = langVideos.python;
       if (!list.some(video => video.id === selectedLangVideo)) selectedLangVideo = list[0].id;
       const selected = list.find(video => video.id === selectedLangVideo);
-      const title = uiLang === "en" ? "Video lessons" : "قائمة الفيديوهات";
-      const playlist = list.map(video => `<button class="btn lang-video-item" type="button" data-video-id="${video.id}" aria-pressed="${video.id === selected.id}" onclick="selectLangVideo('${video.id}')">▶ ${escapeHtml(video.label)}</button>`).join("");
-      box.innerHTML = `<h3>${title}</h3><iframe class="lang-video-player" id="langVideoPlayer" src="https://www.youtube-nocookie.com/embed/${selected.youtubeId}" title="${escapeHtml(selected.label)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe><nav class="lang-video-playlist" aria-label="${title}">${playlist}</nav>`;
+      player.src = `https://www.youtube-nocookie.com/embed/${selected.youtubeId}`;
+      player.title = selected.label;
+      playlistEl.innerHTML = list.map(video => `<button class="btn" type="button" data-video-id="${video.id}" aria-pressed="${video.id === selected.id}" onclick="selectLangVideo('${video.id}')">▶ ${escapeHtml(video.label)}</button>`).join("");
     }
 
     function selectLangVideo(videoId) {
       const video = langVideos.python.find(item => item.id === videoId);
       if (!video) return;
       selectedLangVideo = videoId;
-      const player = document.getElementById("langVideoPlayer");
+      const player = document.getElementById("videoLessonPlayer");
       if (player) {
         player.src = `https://www.youtube-nocookie.com/embed/${video.youtubeId}`;
         player.title = video.label;
       }
-      document.querySelectorAll(".lang-video-item").forEach(button => {
+      document.querySelectorAll("#videoPlaylist [data-video-id]").forEach(button => {
         button.setAttribute("aria-pressed", String(button.dataset.videoId === videoId));
       });
+      savePageState({ selectedLangVideo: videoId });
+    }
+
+    const videoConsoleDefaults = {
+      python: 'print("مرحبا يا عالم")\nx = 10 + 20\nprint(x)',
+      cpp: '#include <iostream>\nusing namespace std;\nint x = 10 + 20;\ncout << x << endl;',
+      rust: 'fn main() {\n    let x = 10 + 20;\n    println!("{}", x);\n}',
+      js: 'const x = 10 + 20;\nconsole.log(x);'
+    };
+
+    function updateVideoConsoleLanguage() {
+      const editor = document.getElementById("videoConsoleEditor");
+      if (editor) editor.value = videoConsoleDefaults[codeLang] || videoConsoleDefaults.python;
+      const output = document.getElementById("videoConsoleOutput");
+      if (output) output.textContent = uiLang === "en" ? "Run your code to see the result here." : "شغّل الكود لعرض النتيجة هنا.";
+      setVideoConsoleView("console");
+      setVideoOutputView("output");
+    }
+
+    let videoConsoleView = "console";
+    function setVideoConsoleView(view) {
+      videoConsoleView = view === "terminal" ? "terminal" : "console";
+      const editor = document.getElementById("videoConsoleEditor");
+      const terminal = document.getElementById("videoConsoleTerminal");
+      if (editor) editor.style.display = videoConsoleView === "console" ? "block" : "none";
+      if (terminal) terminal.style.display = videoConsoleView === "terminal" ? "block" : "none";
+      document.querySelectorAll("[data-console-view]").forEach(button => {
+        button.classList.toggle("active", button.dataset.consoleView === videoConsoleView);
+        button.setAttribute("aria-selected", String(button.dataset.consoleView === videoConsoleView));
+      });
+      if (videoConsoleView === "terminal") document.getElementById("videoConsoleCommand")?.focus();
+    }
+
+    let videoOutputMode = "output", videoTerminalLog = "";
+    function setVideoOutputView(view) {
+      videoOutputMode = view === "terminal" ? "terminal" : "output";
+      const output = document.getElementById("videoConsoleOutput");
+      if (output) {
+        output.textContent = videoOutputMode === "terminal"
+          ? videoTerminalLog || (uiLang === "en" ? "Terminal is ready." : "الطرفية جاهزة.")
+          : output.dataset.lastOutput || (uiLang === "en" ? "Run your code to see the result here." : "شغّل الكود لعرض النتيجة هنا.");
+      }
+      document.querySelectorAll("[data-output-view]").forEach(button => {
+        button.classList.toggle("active", button.dataset.outputView === videoOutputMode);
+        button.setAttribute("aria-selected", String(button.dataset.outputView === videoOutputMode));
+      });
+    }
+
+    function runVideoConsole(code = document.getElementById("videoConsoleEditor").value) {
+      const output = document.getElementById("videoConsoleOutput");
+      const inputValue = /\binput\s*\(/.test(code)
+        ? window.prompt(uiLang === "en" ? "Enter input value:" : "أدخل قيمة input:") ?? ""
+        : "";
+      runPlayground(code, output, inputValue, codeLang);
+      output.dataset.lastOutput = output.textContent;
+      const fileName = { python: "test.py", cpp: "main.cpp", rust: "main.rs", js: "app.js" }[codeLang];
+      videoTerminalLog = `[Running] ${codeLang} ${fileName}\n${output.textContent}\n\nDone! ✅\n>>>`;
+      setVideoOutputView("output");
+      savePageState({ videoConsoleCode: document.getElementById("videoConsoleEditor").value });
+    }
+
+    function runVideoTerminalCommand() {
+      const command = document.getElementById("videoConsoleCommand").value.trim();
+      if (!command) return;
+      runVideoConsole(command);
+      document.getElementById("videoConsoleCommand").value = "";
+      setVideoOutputView("terminal");
     }
 
     function switchCodeLang(lang) {
@@ -1326,6 +1425,7 @@ print(f"x = {x}")</textarea>
         js: 'const x = 10;\nconsole.log(`x = ${x}`);'
       };
       document.getElementById("playgroundEditor").value = defaults[lang] || defaults.python;
+      updateVideoConsoleLanguage();
       applyDictLangFocus();
       renderLangVideos();
       renderLessons(document.getElementById("searchInput").value);
@@ -1730,14 +1830,15 @@ print(f"x = {x}")</textarea>
         voiceInfo: (ar, en) => `أصوات الجهاز: عربي (${ar}) • إنجليزي (${en})`,
         searchPlaceholder: "ابحث عن أمر أو كلمة...",
         heroTitle: "دليل بايثون و C++ الشامل (نسخة v20)",
-        heroDesc: "قاموس كامل لكل الأوامر + الجمل الشرطية + التكرار + استخدام المكتبات في كلا اللغتين، مع محرر و AI و CMD وصوت واختبار.",
+        heroDesc: "قاموس شامل ومحرر برمجي ودروس فيديو مدمجة بجانب كونسول لتجربة الكود مباشرة.",
         tabs: [
           "Docs & Runner",
           "API & Syntax Index",
           "Architecture Notes",
           "Diagnostics & Fixes",
           "Matrix",
-          "Verification"
+          "الفيديوهات والكونسول",
+          "IDE Studio"
         ],
         playgroundTitle: "Workspace Runner",
         runBtn: "▶ تشغيل الكود",
@@ -1765,14 +1866,15 @@ print(f"x = {x}")</textarea>
         voiceInfo: (ar, en) => `Device Voices: Arabic (${ar}) • English (${en})`,
         searchPlaceholder: "Search a command or keyword...",
         heroTitle: "Complete Python & C++ Guide (v20)",
-        heroDesc: "Full command dictionary + conditionals + loops + libraries in both languages, with editor, AI, CMD, TTS, and quiz.",
+        heroDesc: "Full command dictionary, coding editor, and embedded video lessons beside a console for trying code.",
         tabs: [
           "📖 Lessons & Editor",
           "📚 Full Command Dictionary",
           "🧠 Deep Dive per Language",
           "⚠️ Common Mistakes",
           "📋 Cheat Sheet",
-          "✅ Quick Quiz"
+          "🎬 Videos & Console",
+          "IDE Studio"
         ],
         playgroundTitle: "🧪 Interactive Playground & Runner",
         runBtn: "▶ Run Code",
@@ -1810,6 +1912,12 @@ print(f"x = {x}")</textarea>
 
       const tabBtns = document.querySelectorAll(".tab-btn");
       t.tabs.forEach((label, idx) => { if (tabBtns[idx]) tabBtns[idx].textContent = label; });
+      document.querySelector(".video-console-heading h3").textContent = uiLang === "en" ? "Code Console" : "لوحة كتابة الأوامر";
+      document.querySelector(".video-console-heading .run-btn").textContent = uiLang === "en" ? "▶ Run Code" : "▶ تشغيل الكود";
+      document.querySelector(".video-output-heading-row h3").textContent = uiLang === "en" ? "Work / Output" : "لوحة عرض العمل / المخرجات";
+      document.querySelector(".video-player-heading h3").textContent = uiLang === "en" ? "Video lessons" : "دروس الفيديو";
+      document.getElementById("videoConsoleCommand").placeholder = uiLang === "en" ? "Enter a command, then press Enter" : "اكتب أمراً ثم اضغط Enter";
+      renderLangVideos();
 
       const runBtns = document.querySelectorAll("#playgroundBox .run-btn");
       if (runBtns[0]) runBtns[0].textContent = t.runBtn;
@@ -2977,13 +3085,6 @@ ${outEl.textContent}`;
       populateVoices(false);
     }
 
-    function checkQ(qNum, ok) {
-      if (answered.has(qNum)) return;
-      answered.add(qNum);
-      if (ok) quizScore++;
-      document.getElementById("quizResult").textContent = `نتيجتك حتى الآن: ${quizScore} / 2`;
-    }
-
     let searchTimer = null;
     document.getElementById("searchInput").addEventListener("input", e => {
       clearTimeout(searchTimer);
@@ -3037,6 +3138,7 @@ ${outEl.textContent}`;
     window.addEventListener("hashchange", () => savePageState());
     document.addEventListener("input", event => {
       if (event.target.matches(".lesson-console textarea")) savePageState();
+      if (event.target.id === "videoConsoleEditor") savePageState({ videoConsoleCode: event.target.value });
     });
   </script>
 </body>
