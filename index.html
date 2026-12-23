@@ -438,13 +438,14 @@
     .video-console-tabs .active, .video-output-tabs .active { border-color: var(--py); background: rgba(59,130,246,.17); color: var(--text); }
     .video-console-editor { display: block; flex: 1; width: 100%; min-height: 250px; resize: vertical; border: 1px solid #353a43; border-radius: 7px; background: #0e1117; color: var(--text); padding: 11px; font: 14px/1.55 Consolas, monospace; direction: ltr; text-align: left; white-space: pre; }
     .video-output-content { flex: 1; min-height: 170px; overflow: auto; border: 1px solid #353a43; border-radius: 7px; background: #0e1117; color: var(--green); padding: 11px; white-space: pre-wrap; font: 14px/1.55 Consolas, monospace; direction: ltr; text-align: left; }
-    .video-player-frame { display: block; width: 100%; aspect-ratio: 3 / 2; border: 0; border-radius: 8px; background: #0e1117; }
+    .video-player-frame { display: block; flex: 1 1 0%; width: 100%; min-height: 0; height: auto; aspect-ratio: auto; border: 0; border-radius: 8px; background: #0e1117; }
     .video-console-card, .video-output-card { flex: 1; display: flex; flex-direction: column; }
-    .video-player-card { display: flex; flex-direction: column; }
+    .video-player-card { display: flex; flex: 1; flex-direction: column; }
     @media (max-width: 900px) {
-      .video-workbench-grid { grid-template-areas: "video" "console"; grid-template-columns: minmax(0, 1fr); }
+      .video-workbench-grid { grid-template-areas: "video" "console"; grid-template-columns: minmax(0, 1fr); min-height: 0; }
       .video-workbench-resizer { display: none; }
-      .video-player-frame { aspect-ratio: 16 / 9; }
+      .video-player-card { flex: initial; }
+      .video-player-frame { flex: initial; height: auto; min-height: 0; aspect-ratio: 16 / 9; }
       .video-console-card, .video-output-card { flex: initial; }
       .video-console-editor { flex: initial; min-height: 220px; }
       .video-output-content { flex: initial; min-height: 120px; }
