@@ -303,34 +303,6 @@
       direction: ltr;
       text-align: left;
     }
-    .syntax-editor-wrap { position: relative; min-width: 0; width: 100%; background: var(--bg-code); }
-    .syntax-editor-wrap > textarea { position: relative; z-index: 1; background: transparent !important; color: transparent !important; -webkit-text-fill-color: transparent; caret-color: var(--text); }
-    .syntax-highlight {
-      position: absolute;
-      z-index: 0;
-      inset: 0;
-      margin: 0;
-      overflow: hidden;
-      pointer-events: none;
-      color: #e6e9ef;
-      white-space: pre;
-      overflow-wrap: normal;
-      direction: ltr;
-      tab-size: 4;
-      text-align: left;
-    }
-    .syntax-highlight .syntax-keyword { color: #c792ea; }
-    .syntax-highlight .syntax-string { color: #c3e88d; }
-    .syntax-highlight .syntax-comment { color: #7f8999; font-style: italic; }
-    .syntax-highlight .syntax-number { color: #f78c6c; }
-    .syntax-highlight .syntax-builtin { color: #82aaff; }
-    .syntax-highlight .syntax-type { color: #ffcb6b; }
-    .syntax-highlight .syntax-operator { color: #89ddff; }
-    .syntax-editor-wrap > textarea::selection { color: transparent; background: rgba(130, 170, 255, .3); }
-    .syntax-editor-wrap:has(> .video-console-editor) { display: flex; flex: 1 1 auto; min-height: 250px; }
-    .syntax-editor-wrap > .video-console-editor { flex: 1 1 auto; width: 100%; }
-    .syntax-editor-wrap > textarea::placeholder { color: var(--muted); -webkit-text-fill-color: var(--muted); }
-    .syntax-editor-wrap > .lesson-console-editor { min-height: 250px; max-height: 410px; padding: 10px; font: 14px/1.5 Consolas, monospace; }
 
     .cmd-bar {
       display: flex;
@@ -1063,9 +1035,15 @@ print(x)</textarea>
               <option value="js">JavaScript</option>
               <option value="cpp">C++</option>
               <option value="rust">Rust</option>
+              <option value="html">HTML / CSS / JS</option>
             </select>
-            <select id="studioLib" class="voice-select" style="width:auto;min-width:220px;margin:0;padding:7px 10px;" onchange="insertStudioLibrary()">
-              <option value="">📚 اختر مكتبة مناسبة للغة...</option>
+            <select id="studioLib" class="voice-select" style="width:auto;margin:0;padding:7px 10px;" onchange="insertStudioLibrary()">
+              <option value="">📚 اختر مكتبة جاهزة...</option>
+              <option value="math">math / cmath / Math (رياضيات)</option>
+              <option value="random">random / rand (أرقام عشوائية)</option>
+              <option value="json">json / JSON (بيانات JSON)</option>
+              <option value="ds">vector / Array / Vec (مصفوفات وهياكل)</option>
+              <option value="algo">خوارزمية فرز وبحث</option>
             </select>
             <button class="btn run-btn" onclick="runStudioCode()">▶ تشغيل</button>
             <button class="btn" onclick="downloadStudioFile()">💾 تحميل الملف</button>
@@ -1081,13 +1059,6 @@ print(x)</textarea>
 
         <label for="studioStdin" style="display:block;color:var(--muted);font-size:12px;margin:8px 0 4px;">Standard input (stdin)</label>
         <textarea id="studioStdin" class="playground-editor" placeholder="مدخلات البرنامج" style="min-height:54px;height:54px;border:1px solid var(--border);border-radius:8px;"></textarea>
-        <div id="studioLibraryInfo" style="margin:8px 0;padding:9px 11px;background:var(--bg-panel);border-right:3px solid var(--cyan);color:var(--muted);font-size:12px;" aria-live="polite">
-          اختر اللغة ثم المكتبة لإضافة استيراد ومثال مناسبين إلى المحرر.
-        </div>
-        <details style="margin:8px 0 12px;color:var(--text);">
-          <summary style="cursor:pointer;color:var(--cyan);">استعراض مكتبات اللغة وملاحظات الاستخدام</summary>
-          <div id="studioLibraryCatalogView" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px;"></div>
-        </details>
         <textarea id="studioEditor" class="playground-editor" style="min-height:240px;border:1px solid var(--border);border-radius:8px;" spellcheck="false"></textarea>
 
         <div id="studioPreviewWrap" style="display:none;margin-top:12px;">
@@ -1151,8 +1122,6 @@ print(x)</textarea>
       const state = readPageState();
       if (state.codeLang) codeLang = state.codeLang;
       if (state.uiLang) uiLang = state.uiLang;
-      const runnerLanguage = document.getElementById("runnerLanguage");
-      if (runnerLanguage) runnerLanguage.value = runtimeOptionValue(codeLang);
       updateVideoConsoleLanguage();
       if (state.videoConsoleCode !== undefined) document.getElementById("videoConsoleEditor").value = state.videoConsoleCode;
       if (Number(state.videoConsoleWidth) > 0) document.querySelector(".video-workbench-grid")?.style.setProperty("--workbench-console-width", `${Number(state.videoConsoleWidth)}px`);
@@ -1462,138 +1431,77 @@ print(x)</textarea>
     }
 
     const PISTON_API = "https://emkc.org/api/v2/piston";
-    const WANDBOX_API = "https://wandbox.org/api";
     let pistonCatalogState = "loading", pistonCatalogError = "";
-    const supportedLanguages = [
-      { value: "python", label: "Python", matches: ["python", "python3", "py"] },
-      { value: "cpp", label: "C++", matches: ["c++", "cpp", "g++"] },
-      { value: "rust", label: "Rust", matches: ["rust", "rs"] },
-      { value: "js", label: "JavaScript", matches: ["javascript", "js", "node", "nodejs"] }
-    ];
     let pistonRuntimes = [
-      { language: "python", version: "*", aliases: ["py"], choice: "python", provider: "piston" },
-      { language: "c++", version: "*", aliases: ["cpp", "g++"], choice: "cpp", provider: "piston" },
-      { language: "rust", version: "*", aliases: ["rs"], choice: "rust", provider: "piston" },
-      { language: "javascript", version: "*", aliases: ["js", "node", "nodejs"], choice: "js", provider: "piston" }
+      { language: "python", version: "*", aliases: ["py"] },
+      { language: "c++", version: "*", aliases: ["cpp", "g++"] },
+      { language: "rust", version: "*", aliases: ["rs"] },
+      { language: "javascript", version: "*", aliases: ["js", "node", "nodejs"] }
     ];
     const activeRunRequests = new WeakMap();
-    let wandboxRuntimesPromise = null;
 
     function updateRunnerNotice() {
       const notice = document.getElementById("runnerNotice");
       if (!notice) return;
       if (pistonCatalogState === "ready") {
-        const provider = pistonRuntimes.some(runtime => runtime.provider === "wandbox") ? "Wandbox" : "Piston";
-        const available = supportedLanguages
-          .filter(choice => pistonRuntimes.some(runtime => runtime.choice === choice.value))
-          .map(choice => choice.label)
-          .join(", ") || (uiLang === "en" ? "none" : "لا توجد");
         notice.textContent = uiLang === "en"
-          ? `Available languages: ${available}. Code is sent to the isolated ${provider} runner; package availability and service limits may affect large projects. Do not enter secrets.`
-          : `اللغات المتاحة من اختيارك: ${available}. يُرسل الكود إلى مشغّل ${provider} المعزول؛ وقد تحدّ الحزم المتاحة وقيود الخدمة من المشاريع الكبيرة. لا تُدخل أسراراً.`;
+          ? `Ready: ${pistonRuntimes.length} runtimes are available through the isolated Piston service. Source code and input are sent to that service; do not enter secrets.`
+          : `جاهز: تتوفر ${pistonRuntimes.length} لغة عبر خدمة Piston المعزولة. يُرسل الكود والمدخلات إلى الخدمة؛ لا تُدخل أسراراً.`;
       } else if (pistonCatalogState === "error") {
         notice.textContent = uiLang === "en"
-          ? `Could not load language runtimes (${pistonCatalogError}). Only Python, C++, Rust, and JavaScript are offered; large jobs depend on the service's execution and package limits.`
-          : `تعذر تحميل مشغّلات اللغات (${pistonCatalogError}). الخيارات تقتصر على Python وC++ وRust وJavaScript؛ والمشاريع الكبيرة تعتمد على حدود وقت وحزم الخدمة.`;
+          ? `Could not load the full runtime list (${pistonCatalogError}). The four built-in language choices remain available if the service can be reached.`
+          : `تعذر تحميل قائمة اللغات كاملة (${pistonCatalogError}). تبقى اللغات الأربع الأساسية متاحة إذا أمكن الوصول إلى الخدمة.`;
       } else {
         notice.textContent = uiLang === "en"
-          ? "Loading the four supported language runtimes. Code and input are sent to isolated Piston; do not enter secrets."
-          : "جارٍ تحميل لغات التنفيذ الأربع. يُرسل الكود والمدخلات إلى خدمة Piston المعزولة؛ لا تُدخل أسراراً.";
+          ? "Loading available language runtimes. Code and input are sent to the isolated Piston service; do not enter secrets."
+          : "جارٍ تحميل لغات التنفيذ. يُرسل الكود والمدخلات إلى خدمة Piston المعزولة؛ لا تُدخل أسراراً.";
       }
     }
 
     function findPistonRuntime(language) {
       const requested = String(language || "").trim().toLowerCase();
-      const choice = supportedLanguages.find(item => item.value === requested || item.matches.includes(requested));
-      if (!choice) return undefined;
-      return pistonRuntimes.find(runtime => runtime.choice === choice.value);
-    }
-
-    function languageChoiceForName(language) {
-      const name = String(language || "").trim().toLowerCase();
-      if (name.includes("python")) return supportedLanguages.find(choice => choice.value === "python");
-      if (/\bc\+\+|\bcpp|gnu c\+\+/.test(name)) return supportedLanguages.find(choice => choice.value === "cpp");
-      if (name.includes("rust")) return supportedLanguages.find(choice => choice.value === "rust");
-      if (name.includes("javascript") || name.includes("node")) return supportedLanguages.find(choice => choice.value === "js");
-      return supportedLanguages.find(choice => choice.matches.includes(name) || choice.value === name);
-    }
-
-    async function readServiceError(response) {
-      const body = await response.text().catch(() => "");
-      let detail = body.trim();
-      try {
-        const parsed = JSON.parse(detail);
-        detail = parsed.message || parsed.error || parsed.description || detail;
-      } catch {}
-      return new Error(`HTTP ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ""}`);
-    }
-
-    async function getWandboxRuntimes(signal) {
-      if (!wandboxRuntimesPromise) {
-        wandboxRuntimesPromise = (async () => {
-          const response = await fetch(`${WANDBOX_API}/list.json`, { signal });
-          if (!response.ok) throw await readServiceError(response);
-          const runtimes = await response.json();
-          if (!Array.isArray(runtimes)) throw new Error("Invalid Wandbox runtime list");
-          return supportedLanguages.flatMap(choice => {
-            const candidates = runtimes.filter(runtime =>
-              runtime && typeof runtime.compiler === "string" &&
-              languageChoiceForName(runtime.language)?.value === choice.value
-            );
-            if (!candidates.length) return [];
-            const selected = candidates.find(runtime => runtime.name && /\b(?:latest|head|trunk)\b/i.test(runtime.name))
-              || candidates[0];
-            return [{
-              language: choice.value === "cpp" ? "c++" : choice.value === "js" ? "javascript" : choice.value,
-              version: selected.compiler,
-              compiler: selected.compiler,
-              choice: choice.value,
-              provider: "wandbox",
-              aliases: []
-            }];
-          });
-        })().catch(error => {
-          wandboxRuntimesPromise = null;
-          throw error;
-        });
-      }
-      return wandboxRuntimesPromise;
-    }
-
-    async function useWandboxRuntimes(signal) {
-      const runtimes = await getWandboxRuntimes(signal);
-      if (!runtimes.length) throw new Error("Wandbox has no matching Python, C++, Rust, or JavaScript runtime");
-      pistonRuntimes = runtimes;
-      pistonCatalogState = "ready";
-      pistonCatalogError = "";
-      populateRuntimeSelectors();
-      updateRunnerNotice();
-      return runtimes;
+      const aliases = { cpp: ["cpp", "c++", "g++"], js: ["js", "javascript", "node", "nodejs"], py: ["py", "python", "python3"], rs: ["rs", "rust"] };
+      return pistonRuntimes.find(runtime =>
+        runtime.language.toLowerCase() === requested ||
+        (runtime.aliases || []).some(alias => alias.toLowerCase() === requested) ||
+        (aliases[requested] || []).some(alias =>
+          runtime.language.toLowerCase() === alias ||
+          (runtime.aliases || []).some(runtimeAlias => runtimeAlias.toLowerCase() === alias)
+        )
+      );
     }
 
     function runtimeOptionValue(language) {
-      const value = String(language || "").trim().toLowerCase();
-      return supportedLanguages.find(item => item.value === value || item.matches.includes(value))?.value || "python";
+      const runtimeLanguage = findPistonRuntime(language)?.language || language;
+      if (runtimeLanguage === "c++") return "cpp";
+      if (runtimeLanguage === "javascript") return "js";
+      return runtimeLanguage;
     }
 
-    function populateRuntimeSelect(select, preferredLanguage) {
+    function populateRuntimeSelect(select, preferredLanguage, includeHtml = false) {
       if (!select) return;
       const previousValue = preferredLanguage || select.value;
       select.replaceChildren();
-      supportedLanguages.forEach(language => {
+      pistonRuntimes.forEach(runtime => {
         const option = document.createElement("option");
-        option.value = language.value;
-        option.textContent = language.label;
+        option.value = runtimeOptionValue(runtime.language);
+        option.textContent = `${runtime.language}${runtime.version && runtime.version !== "*" ? ` (${runtime.version})` : ""}`;
         select.appendChild(option);
       });
-      const resolved = runtimeOptionValue(previousValue);
+      if (includeHtml) {
+        const htmlOption = document.createElement("option");
+        htmlOption.value = "html";
+        htmlOption.textContent = "HTML / CSS / JS";
+        select.appendChild(htmlOption);
+      }
+      const resolved = previousValue === "html" && includeHtml ? "html" : runtimeOptionValue(previousValue);
       if ([...select.options].some(option => option.value === resolved)) select.value = resolved;
     }
 
     function populateRuntimeSelectors() {
       populateRuntimeSelect(document.getElementById("runnerLanguage"), document.getElementById("runnerLanguage")?.value);
       populateRuntimeSelect(document.getElementById("videoConsoleLang"), runtimeOptionValue(codeLang));
-      populateRuntimeSelect(document.getElementById("studioLang"), document.getElementById("studioLang")?.value);
+      populateRuntimeSelect(document.getElementById("studioLang"), document.getElementById("studioLang")?.value, true);
     }
 
     async function loadPistonRuntimes() {
@@ -1601,34 +1509,26 @@ print(x)</textarea>
       updateRunnerNotice();
       try {
         const response = await fetch(`${PISTON_API}/runtimes`, { signal: AbortSignal.timeout(10000) });
-        if (!response.ok) throw await readServiceError(response);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const runtimes = await response.json();
         if (!Array.isArray(runtimes) || !runtimes.length) throw new Error("Invalid runtime catalog");
         const discovered = runtimes
           .filter(runtime => runtime && typeof runtime.language === "string" && typeof runtime.version === "string")
           .map(runtime => ({ ...runtime, language: runtime.language.trim() }))
           .filter(runtime => runtime.language);
-        pistonRuntimes = supportedLanguages.flatMap(choice => {
-          const runtime = discovered.find(candidate => {
-            const names = [candidate.language, ...(candidate.aliases || [])].map(name => name.toLowerCase());
-            return choice.matches.some(name => names.includes(name));
-          });
-          return runtime ? [{ ...runtime, choice: choice.value, provider: "piston" }] : [];
-        });
-        if (!pistonRuntimes.length) throw new Error("None of the four selected languages are available");
+        if (!discovered.length) throw new Error("No usable runtimes were returned");
+        pistonRuntimes = discovered.filter((runtime, index, list) =>
+          list.findIndex(candidate => candidate.language.toLowerCase() === runtime.language.toLowerCase()) === index
+        );
         pistonCatalogState = "ready";
         pistonCatalogError = "";
         populateRuntimeSelectors();
         updateRunnerNotice();
       } catch (error) {
-        try {
-          await useWandboxRuntimes(AbortSignal.timeout(10000));
-        } catch (fallbackError) {
-          pistonCatalogState = "error";
-          pistonCatalogError = `${error.message}; Wandbox fallback: ${fallbackError.message}`;
-          populateRuntimeSelectors();
-          updateRunnerNotice();
-        }
+        pistonCatalogState = "error";
+        pistonCatalogError = error.message;
+        populateRuntimeSelectors();
+        updateRunnerNotice();
       }
     }
 
@@ -1648,16 +1548,7 @@ print(x)</textarea>
         }
         return `${headers.join("\n")}${headers.length ? "\n\n" : ""}int main() {\n${bodyText}\n    return 0;\n}\n`;
       }
-      if (language === "rust") {
-        const imports = [], body = [];
-        source.split(/\r?\n/).forEach(line => {
-          if (/^\s*use\s+[\w:]+(?:\s*::\s*\{[^}]*\})?\s*;/.test(line)) imports.push(line);
-          else body.push(line);
-        });
-        let bodySource = body.join("\n");
-        if (!/\bfn\s+main\s*\(/.test(bodySource)) bodySource = `fn main() {\n${bodySource}\n}\n`;
-        return `${imports.join("\n")}${imports.length ? "\n" : ""}${bodySource}`;
-      }
+      if (language === "rust" && !/\bfn\s+main\s*\(/.test(source)) return `fn main() {\n${source}\n}\n`;
       return source;
     }
 
@@ -1669,161 +1560,6 @@ print(x)</textarea>
       };
       const extension = extensions[language.toLowerCase()];
       return language.toLowerCase() === "java" ? "Main.java" : extension ? `main.${extension}` : "main";
-    }
-
-    function combineProjectSources(language, files) {
-      if (files.length < 2) return prepareSourceForPiston(language, files[0]?.content || "");
-      const sourceFiles = files.filter(file => file.content.trim());
-      const mainFile = sourceFiles.find(file => /(^|\/)main\./i.test(file.name)) || sourceFiles[0];
-      const additionalFiles = sourceFiles.filter(file => file !== mainFile);
-      if (language === "c++" || language === "cpp") {
-        const allLines = sourceFiles.flatMap(file => file.content.split(/\r?\n/));
-        const directives = allLines.filter(line => /^\s*#\s*include\b/.test(line));
-        const namespaces = allLines.filter(line => /^\s*using\s+namespace\s+\w+\s*;/.test(line));
-        const bodies = [...additionalFiles, mainFile].flatMap(file =>
-          file.content.split(/\r?\n/).filter(line => !/^\s*#\s*include\b/.test(line) && !/^\s*using\s+namespace\s+\w+\s*;/.test(line))
-        );
-        return prepareSourceForPiston(language, [...new Set(directives), ...new Set(namespaces), ...bodies].join("\n"));
-      }
-      if (language === "rust") {
-        const lines = sourceFiles.flatMap(file => file.content.split(/\r?\n/));
-        const imports = lines.filter(line => /^\s*use\s+[\w:]+(?:\s*::\s*\{[^}]*\})?\s*;/.test(line));
-        const bodies = [...additionalFiles, mainFile].flatMap(file =>
-          file.content.split(/\r?\n/).filter(line => !/^\s*use\s+[\w:]+(?:\s*::\s*\{[^}]*\})?\s*;/.test(line))
-        );
-        return prepareSourceForPiston(language, [...new Set(imports), ...bodies].join("\n"));
-      }
-      return [...additionalFiles, mainFile].map(file => file.content).join("\n\n");
-    }
-
-    async function executeViaWandbox(runtime, files, stdin, signal) {
-      const source = combineProjectSources(runtime.language, files);
-      const response = await fetch(`${WANDBOX_API}/compile.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal,
-        body: JSON.stringify({
-          compiler: runtime.compiler,
-          code: source,
-          stdin,
-          save: false
-        })
-      });
-      if (!response.ok) throw await readServiceError(response);
-      const result = await response.json();
-      const output = [
-        result.compiler_output,
-        result.compiler_error,
-        result.program_output,
-        result.program_error
-      ].filter(Boolean).join("\n");
-      const status = Number(result.status);
-      return {
-        run: {
-          output,
-          code: Number.isFinite(status) ? status : 0,
-          signal: result.signal || undefined
-        }
-      };
-    }
-
-    const syntaxKeywords = {
-      python: new Set("and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield True False None".split(" ")),
-      cpp: new Set("alignas auto bool break case catch char class const constexpr continue default delete do double else enum explicit extern false float for friend if inline int long namespace new nullptr operator private protected public return short signed sizeof static std struct switch template this throw true try typedef typename union unsigned using virtual void volatile while".split(" ")),
-      rust: new Set("as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while".split(" ")),
-      js: new Set("as async await break case catch class const continue debugger default delete do else export extends false finally for from function get if import in instanceof let new null of return set static super switch this throw true try typeof undefined var void while with yield".split(" "))
-    };
-    const syntaxBuiltins = {
-      python: new Set("abs all any bool dict enumerate filter float int len list map max min print range reversed round set sorted str sum tuple type zip input open".split(" ")),
-      cpp: new Set("cin cout cerr clog endl printf scanf".split(" ")),
-      rust: new Set("print println eprint eprintln format format_args vec panic assert".split(" ")),
-      js: new Set("console log alert prompt fetch require module process".split(" "))
-    };
-
-    function syntaxLanguageForEditor(editor) {
-      if (editor.id.startsWith("lesson-code-")) return "python";
-      if (editor.id === "videoConsoleEditor") return runtimeOptionValue(document.getElementById("videoConsoleLang")?.value || codeLang);
-      if (editor.id === "studioEditor") return runtimeOptionValue(document.getElementById("studioLang")?.value || codeLang);
-      if (editor.id === "playgroundEditor") return runtimeOptionValue(document.getElementById("runnerLanguage")?.value || codeLang);
-      return runtimeOptionValue(codeLang);
-    }
-
-    function highlightSource(source, language) {
-      const keywords = syntaxKeywords[language] || new Set();
-      const builtins = syntaxBuiltins[language] || new Set();
-      const types = /^(?:array|bool|char|double|float|i(?:8|16|32|64|128|size)|int|integer|long|map|str|string|u(?:8|16|32|64|128|size)|vec|vector)$/i;
-      const pattern = /(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:0[xX][\da-fA-F]+|0[bB][01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b|[A-Za-z_$][\w$]*|===|!==|=>|==|!=|<=|>=|&&|\|\||\+\+|--|\+=|-=|\*=|\/=|[%+\-*\/=<>!&|^~?:])/g;
-      let html = "", cursor = 0, match;
-      while ((match = pattern.exec(source))) {
-        html += escapeHtml(source.slice(cursor, match.index));
-        const token = match[0];
-        let tokenClass = "";
-        if (/^(?:"|'|`)/.test(token)) tokenClass = "syntax-string";
-        else if (/^(?:\/\/|\/\*|#)/.test(token)) {
-          tokenClass = token.startsWith("#") && language === "cpp" && /^#\s*(?:include|define|if|ifdef|ifndef|endif|pragma)\b/.test(token)
-            ? "syntax-keyword"
-            : token.startsWith("#") && language === "rust" && /^#\s*!?\[/.test(token) ? "syntax-keyword" : "syntax-comment";
-        } else if (/^(?:0[xX][\da-fA-F]+|0[bB][01]+|\d)/.test(token)) tokenClass = "syntax-number";
-        else if (/^[A-Za-z_$]/.test(token)) {
-          if (keywords.has(token)) tokenClass = "syntax-keyword";
-          else if (builtins.has(token)) tokenClass = "syntax-builtin";
-          else if (types.test(token)) tokenClass = "syntax-type";
-        } else if (/^(?:===|!==|=>|==|!=|<=|>=|&&|\|\||\+\+|--|\+=|-=|\*=|\/=|[%+\-*\/=<>!&|^~?:])$/.test(token)) tokenClass = "syntax-operator";
-        const safeToken = escapeHtml(token);
-        html += tokenClass ? `<span class="${tokenClass}">${safeToken}</span>` : safeToken;
-        cursor = pattern.lastIndex;
-      }
-      html += escapeHtml(source.slice(cursor));
-      return html || " ";
-    }
-
-    function updateSyntaxHighlight(editor) {
-      const highlight = editor._syntaxHighlight;
-      if (!highlight) return;
-      const style = getComputedStyle(editor);
-      highlight.style.fontFamily = style.fontFamily;
-      highlight.style.fontSize = style.fontSize;
-      highlight.style.fontWeight = style.fontWeight;
-      highlight.style.fontStyle = style.fontStyle;
-      highlight.style.lineHeight = style.lineHeight;
-      highlight.style.letterSpacing = style.letterSpacing;
-      highlight.style.padding = style.padding;
-      highlight.style.borderWidth = style.borderWidth;
-      highlight.style.borderStyle = "solid";
-      highlight.style.borderColor = "transparent";
-      highlight.style.borderRadius = style.borderRadius;
-      highlight.style.background = style.backgroundColor;
-      highlight.style.tabSize = style.tabSize || "4";
-      highlight.innerHTML = highlightSource(editor.value, syntaxLanguageForEditor(editor));
-      highlight.scrollTop = editor.scrollTop;
-      highlight.scrollLeft = editor.scrollLeft;
-    }
-
-    function enhanceCodeEditor(editor) {
-      if (editor.dataset.syntaxBound) return;
-      const wrapper = document.createElement("div");
-      wrapper.className = "syntax-editor-wrap";
-      const highlight = document.createElement("pre");
-      highlight.className = "syntax-highlight";
-      highlight.setAttribute("aria-hidden", "true");
-      editor.parentNode.insertBefore(wrapper, editor);
-      wrapper.append(highlight, editor);
-      editor.dataset.syntaxBound = "true";
-      editor._syntaxHighlight = highlight;
-      editor.addEventListener("input", () => updateSyntaxHighlight(editor));
-      editor.addEventListener("scroll", () => {
-        highlight.scrollTop = editor.scrollTop;
-        highlight.scrollLeft = editor.scrollLeft;
-      }, { passive: true });
-      updateSyntaxHighlight(editor);
-    }
-
-    function enhanceCodeEditors(root = document) {
-      root.querySelectorAll?.("#playgroundEditor, #videoConsoleEditor, #studioEditor, .lesson-console-editor").forEach(enhanceCodeEditor);
-    }
-
-    function refreshCodeEditorHighlights() {
-      document.querySelectorAll(".syntax-editor-wrap > textarea").forEach(updateSyntaxHighlight);
     }
 
     const videoConsoleDefaults = {
@@ -1846,9 +1582,8 @@ print(x)</textarea>
       const output = document.getElementById("videoConsoleOutput");
       const language = document.getElementById("videoConsoleLang")?.value || codeLang;
       const inputValue = document.getElementById("videoConsoleInput")?.value || "";
-      const execution = runPlayground(code, output, inputValue, language);
+      runPlayground(code, output, inputValue, language);
       savePageState({ videoConsoleCode: document.getElementById("videoConsoleEditor").value });
-      return execution;
     }
 
     function downloadVideoCode() {
@@ -1947,7 +1682,6 @@ ${safeCode}
         js: 'const x = 10;\nconsole.log(`x = ${x}`);'
       };
       document.getElementById("playgroundEditor").value = defaults[lang] || defaults.python;
-      refreshCodeEditorHighlights();
       updateVideoConsoleLanguage();
       applyDictLangFocus();
       renderLangVideos();
@@ -2633,7 +2367,7 @@ ${safeCode}
                     <strong>${english ? "Code Console" : "لوحة كتابة الكود"}</strong>
                     <button class="btn run-btn" onclick="runVideoLesson('${lesson.id}')">${english ? "▶ Run Code" : "▶ تشغيل الكود"}</button>
                   </div>
-                  <textarea id="lesson-code-${lesson.id}" class="lesson-console-editor" aria-label="${english ? "Write code" : "اكتب الكود"}" spellcheck="false">${escapeHtml(lesson.code)}</textarea>
+                  <textarea id="lesson-code-${lesson.id}" aria-label="${english ? "Write code" : "اكتب الكود"}" spellcheck="false">${escapeHtml(lesson.code)}</textarea>
                   <section class="lesson-output-panel">
                     <h5 class="lesson-output-heading">${english ? "Output / Work Area" : "لوحة عرض العمل / المخرجات"}</h5>
                     <div id="lesson-output-${lesson.id}" class="lesson-console-output" aria-live="polite">${english ? "Output will appear here" : "النتيجة ستظهر هنا"}</div>
@@ -2923,13 +2657,9 @@ console.log(add(${nums[0]}, ${nums[1]}));`;
 ${outEl.textContent}`;
     }
 
-    async function runPlayground(code = document.getElementById("playgroundEditor").value, outputEl = document.getElementById("playgroundOutput"), inputValue = null, language = null, projectFiles = null) {
+    async function runPlayground(code = document.getElementById("playgroundEditor").value, outputEl = document.getElementById("playgroundOutput"), inputValue = null, language = null) {
       const selectedLanguage = language || document.getElementById("runnerLanguage")?.value || codeLang;
-      let runtime = findPistonRuntime(selectedLanguage);
-      const playgroundEditor = document.getElementById("playgroundEditor");
-      if (outputEl === document.getElementById("playgroundOutput") && playgroundEditor && playgroundEditor.value === code) {
-        updateSyntaxHighlight(playgroundEditor);
-      }
+      const runtime = findPistonRuntime(selectedLanguage);
       if (!runtime) {
         outputEl.textContent = uiLang === "en" ? `Unsupported runtime: ${selectedLanguage}` : `لغة التنفيذ غير مدعومة: ${selectedLanguage}`;
         return outputEl.textContent;
@@ -2939,50 +2669,21 @@ ${outEl.textContent}`;
       const controller = new AbortController();
       activeRunRequests.set(outputEl, controller);
       outputEl.textContent = uiLang === "en" ? `Running ${runtime.language}...` : `جارٍ تشغيل ${runtime.language}...`;
-      const timeout = setTimeout(() => controller.abort(), 45000);
+      const timeout = setTimeout(() => controller.abort(), 20000);
       try {
-        const files = projectFiles?.length
-          ? projectFiles.map((file, index) => ({
-            name: file.name,
-            content: index === 0 ? prepareSourceForPiston(runtime.language, file.content) : file.content
-          }))
-          : [{ name: pistonFilename(runtime.language), content: prepareSourceForPiston(runtime.language, code) }];
-        const stdin = inputValue ?? document.getElementById("runnerStdin")?.value ?? "";
-        let result;
-        if (runtime.provider === "wandbox") {
-          result = await executeViaWandbox(runtime, files, stdin, controller.signal);
-        } else {
-          const response = await fetch(`${PISTON_API}/execute`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: controller.signal,
-            body: JSON.stringify({
-              language: runtime.language,
-              version: runtime.version,
-              files,
-              stdin,
-              compile_timeout: 20000,
-              run_timeout: 20000
-            })
-          });
-          if (!response.ok && [401, 403].includes(response.status)) {
-            const pistonError = await readServiceError(response);
-            try {
-              await useWandboxRuntimes(AbortSignal.timeout(10000));
-              runtime = findPistonRuntime(selectedLanguage);
-              if (!runtime) throw new Error("The selected language is unavailable on Wandbox");
-              outputEl.textContent = uiLang === "en"
-                ? `Piston rejected the request (${pistonError.message}); retrying on Wandbox...`
-                : `رفض Piston الطلب (${pistonError.message})؛ جارٍ إعادة المحاولة عبر Wandbox...`;
-              result = await executeViaWandbox(runtime, files, stdin, controller.signal);
-            } catch (fallbackError) {
-              throw new Error(`${pistonError.message}; Wandbox fallback failed: ${fallbackError.message}`);
-            }
-          } else {
-            if (!response.ok) throw await readServiceError(response);
-            result = await response.json();
-          }
-        }
+        const response = await fetch(`${PISTON_API}/execute`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            language: runtime.language,
+            version: runtime.version,
+            files: [{ name: pistonFilename(runtime.language), content: prepareSourceForPiston(runtime.language, code) }],
+            stdin: inputValue ?? document.getElementById("runnerStdin")?.value ?? ""
+          })
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
         if (result.message || result.error) throw new Error(result.message || result.error);
         const compileOutput = result.compile?.output || [result.compile?.stdout, result.compile?.stderr].filter(Boolean).join("\n");
         const runOutput = result.run?.output || [result.run?.stdout, result.run?.stderr].filter(Boolean).join("\n");
@@ -3456,98 +3157,6 @@ ${outEl.textContent}`;
       }
     };
 
-    const studioLibraryCatalog = {
-      python: [
-        { id: "math", name: "math — رياضيات", setup: "import math", code: 'print("sqrt:", math.sqrt(81))', note: "مكتبة قياسية مدمجة في Python." },
-        { id: "random", name: "random — أرقام عشوائية", setup: "import random", code: 'print("dice:", random.randint(1, 6))', note: "مكتبة قياسية مدمجة في Python." },
-        { id: "json", name: "json — بيانات JSON", setup: "import json", code: 'print(json.dumps({"ok": True, "count": 3}))', note: "مكتبة قياسية مدمجة في Python." },
-        { id: "datetime", name: "datetime — التاريخ والوقت", setup: "from datetime import datetime", code: 'print(datetime.now().isoformat(timespec="seconds"))', note: "مكتبة قياسية مدمجة في Python." },
-        { id: "statistics", name: "statistics — الإحصاء", setup: "import statistics", code: "print(statistics.mean([2, 4, 6]))", note: "مكتبة قياسية مدمجة في Python." },
-        { id: "collections", name: "collections — هياكل بيانات", setup: "from collections import Counter", code: 'print(Counter(["a", "b", "a"]))', note: "مكتبة قياسية مدمجة في Python." },
-        { id: "pathlib", name: "pathlib — مسارات الملفات", setup: "from pathlib import Path", code: 'print(Path("notes.txt").suffix)', note: "مكتبة قياسية مدمجة في Python." },
-        { id: "re", name: "re — التعبيرات النمطية", setup: "import re", code: 'print(re.findall(r"\\d+", "order 42"))', note: "مكتبة قياسية مدمجة في Python." },
-        { id: "requests", name: "requests — طلبات HTTP (خارجية)", setup: "import requests", code: 'response = requests.get("https://example.com", timeout=10)\nprint(response.status_code)', note: "مكتبة خارجية؛ تحتاج تثبيت requests وإتاحة اتصال الشبكة في بيئة التشغيل: pip install requests." }
-      ],
-      cpp: [
-        { id: "cmath", name: "<cmath> — رياضيات", setup: "#include <iostream>\n#include <cmath>", code: 'std::cout << "sqrt: " << std::sqrt(81.0) << std::endl;', note: "مكتبة قياسية ضمن C++." },
-        { id: "random", name: "<random> — أرقام عشوائية", setup: "#include <iostream>\n#include <random>", code: "std::mt19937 rng(std::random_device{}());\nstd::uniform_int_distribution<int> dice(1, 6);\nstd::cout << dice(rng) << std::endl;", note: "مكتبة قياسية ضمن C++." },
-        { id: "vector", name: "<vector> — مصفوفة ديناميكية", setup: "#include <iostream>\n#include <vector>", code: "std::vector<int> values = {3, 1, 4};\nstd::cout << values.size() << std::endl;", note: "مكتبة قياسية ضمن C++." },
-        { id: "algorithm", name: "<algorithm> — خوارزميات", setup: "#include <iostream>\n#include <algorithm>\n#include <vector>", code: "std::vector<int> values = {3, 1, 4};\nstd::sort(values.begin(), values.end());\nstd::cout << values.front() << std::endl;", note: "تضمين <algorithm> و<vector> لاستخدام sort والمصفوفة." },
-        { id: "string", name: "<string> — النصوص", setup: "#include <iostream>\n#include <string>", code: 'std::string greeting = "Hello";\nstd::cout << greeting.size() << std::endl;', note: "مكتبة قياسية ضمن C++." },
-        { id: "map", name: "<map> — قاموس مرتب", setup: "#include <iostream>\n#include <map>\n#include <string>", code: 'std::map<std::string, int> scores = {{"Ali", 90}};\nstd::cout << scores["Ali"] << std::endl;', note: "تضمين <map> و<string>." },
-        { id: "set", name: "<set> — قيم فريدة مرتبة", setup: "#include <iostream>\n#include <set>", code: "std::set<int> uniqueValues = {3, 1, 3};\nstd::cout << uniqueValues.size() << std::endl;", note: "مكتبة قياسية ضمن C++." },
-        { id: "queue", name: "<queue> — طابور ومكدس", setup: "#include <iostream>\n#include <queue>", code: "std::queue<int> tasks;\ntasks.push(7);\nstd::cout << tasks.front() << std::endl;", note: "مكتبة قياسية ضمن C++." },
-        { id: "fstream", name: "<fstream> — قراءة وكتابة الملفات", setup: "#include <fstream>\n#include <iostream>", code: '// مثال: std::ofstream file("output.txt"); file << "Hello";', note: "مكتبة قياسية ضمن C++؛ صلاحيات الملفات تعتمد على بيئة التشغيل." },
-        { id: "nlohmann-json", name: "nlohmann/json — JSON (خارجية)", setup: "#include <nlohmann/json.hpp>\n#include <iostream>", code: "nlohmann::json data = {{\"ok\", true}};\nstd::cout << data.dump() << std::endl;", note: "مكتبة خارجية؛ ثبّت nlohmann/json أو وفر ملف الرأس قبل التشغيل." }
-      ],
-      rust: [
-        { id: "math", name: "std::f64 — رياضيات", setup: "", code: 'println!("sqrt: {}", 81.0_f64.sqrt());', note: "الدوال الرياضية متاحة في المكتبة القياسية." },
-        { id: "random", name: "rand — أرقام عشوائية (خارجية)", setup: "use rand::Rng;", code: 'println!("{}", rand::thread_rng().gen_range(1..=6));', note: 'حزمة خارجية؛ أضف rand إلى Cargo.toml (مثلاً: cargo add rand). قد لا تتوفر في منفّذ لا يدعم تنزيل الحزم.' },
-        { id: "serde-json", name: "serde_json — بيانات JSON (خارجية)", setup: "use serde_json::json;", code: 'println!("{}", json!({"ok": true, "count": 3}));', note: "حزمة خارجية؛ أضف serde_json إلى Cargo.toml (مثلاً: cargo add serde_json). قد لا تتوفر في المنفّذ." },
-        { id: "collections", name: "std::collections — هياكل بيانات", setup: "use std::collections::HashMap;", code: 'let mut scores = HashMap::new();\nscores.insert("Ali", 90);\nprintln!("{:?}", scores);', note: "مكتبة قياسية ضمن Rust." },
-        { id: "fs", name: "std::fs — الملفات", setup: "use std::fs;", code: 'println!("exists: {}", fs::metadata("Cargo.toml").is_ok());', note: "مكتبة قياسية؛ صلاحيات الملفات تعتمد على بيئة التشغيل." },
-        { id: "path", name: "std::path — مسارات الملفات", setup: "use std::path::Path;", code: 'println!("{:?}", Path::new("notes.txt").extension());', note: "مكتبة قياسية ضمن Rust." },
-        { id: "io", name: "std::io — الإدخال والإخراج", setup: "use std::io::{self, Read};", code: "let mut text = String::new();\nlet _ = io::stdin().read_to_string(&mut text);\nprintln!(\"{}\", text.trim());", note: "مكتبة قياسية؛ أدخل النص في خانة stdin." },
-        { id: "time", name: "std::time — قياس الوقت", setup: "use std::time::Instant;", code: "let start = Instant::now();\nprintln!(\"elapsed: {:?}\", start.elapsed());", note: "مكتبة قياسية ضمن Rust." }
-      ],
-      js: [
-        { id: "math", name: "Math — رياضيات", setup: "", code: 'console.log("sqrt:", Math.sqrt(81));', note: "متاحة مباشرة في JavaScript." },
-        { id: "json", name: "JSON — بيانات JSON", setup: "", code: 'console.log(JSON.stringify({ ok: true, count: 3 }));', note: "متاحة مباشرة في JavaScript." },
-        { id: "date", name: "Date — التاريخ والوقت", setup: "", code: "console.log(new Date().toISOString());", note: "متاحة مباشرة في JavaScript." },
-        { id: "array", name: "Array — المصفوفات", setup: "", code: "const values = [3, 1, 4];\nconsole.log(values.toSorted((a, b) => a - b));", note: "متاحة مباشرة في إصدارات JavaScript الحديثة." },
-        { id: "map", name: "Map — قاموس مفاتيح", setup: "", code: 'const scores = new Map([["Ali", 90]]);\nconsole.log(scores.get("Ali"));', note: "متاحة مباشرة في JavaScript." },
-        { id: "fetch", name: "fetch — طلبات HTTP", setup: "", code: 'fetch("https://example.com")\n  .then(response => console.log(response.status))\n  .catch(error => console.error(error));', note: "مدمجة في المتصفحات وNode.js الحديثة؛ اتصال الشبكة يتبع قيود بيئة التشغيل." },
-        { id: "fs", name: "node:fs — ملفات Node.js", setup: 'const fs = require("node:fs");', code: 'console.log(fs.existsSync("package.json"));', note: "مكتبة أساسية في Node.js؛ لا تعمل في المتصفح." },
-        { id: "path", name: "node:path — مسارات Node.js", setup: 'const path = require("node:path");', code: 'console.log(path.extname("notes.txt"));', note: "مكتبة أساسية في Node.js؛ لا تعمل في المتصفح." },
-        { id: "crypto", name: "node:crypto — التشفير", setup: 'const { randomUUID } = require("node:crypto");', code: "console.log(randomUUID());", note: "مكتبة أساسية في Node.js؛ لا تعمل في المتصفح." },
-        { id: "lodash", name: "Lodash — أدوات JavaScript (خارجية)", setup: 'const _ = require("lodash");', code: "console.log(_.uniq([1, 1, 2]));", note: "حزمة npm خارجية؛ تحتاج npm install lodash وإتاحتها في بيئة التشغيل." }
-      ]
-    };
-
-    function updateStudioLibraries() {
-      const lang = document.getElementById("studioLang")?.value || "python";
-      const select = document.getElementById("studioLib");
-      if (!select) return;
-      const priorValue = select.value;
-      const libraries = studioLibraryCatalog[lang] || [];
-      select.replaceChildren();
-      const prompt = document.createElement("option");
-      prompt.value = "";
-      prompt.textContent = "📚 اختر مكتبة مناسبة للغة...";
-      select.appendChild(prompt);
-      libraries.forEach(library => {
-        const option = document.createElement("option");
-        option.value = library.id;
-        option.textContent = library.name;
-        select.appendChild(option);
-      });
-      if ([...select.options].some(option => option.value === priorValue)) select.value = priorValue;
-      const catalogView = document.getElementById("studioLibraryCatalogView");
-      if (catalogView) {
-        catalogView.replaceChildren();
-        libraries.forEach(library => {
-          const item = document.createElement("div");
-          item.style.cssText = "padding:9px 10px;background:var(--bg-panel);border:1px solid var(--border);border-radius:7px;";
-          const title = document.createElement("strong");
-          title.textContent = library.name;
-          title.style.cssText = "display:block;color:var(--yellow);font-size:13px;";
-          const note = document.createElement("p");
-          note.textContent = library.note;
-          note.style.cssText = "margin:3px 0 7px;color:var(--muted);font-size:12px;";
-          const addButton = document.createElement("button");
-          addButton.type = "button";
-          addButton.className = "btn";
-          addButton.textContent = "إضافة مثال للمحرر";
-          addButton.addEventListener("click", () => {
-            select.value = library.id;
-            insertStudioLibrary();
-          });
-          item.append(title, note, addButton);
-          catalogView.appendChild(item);
-        });
-      }
-    }
-
     function syncStudioEditor() {
       const lang = document.getElementById("studioLang")?.value || "python";
       const ed = document.getElementById("studioEditor");
@@ -3555,8 +3164,6 @@ ${outEl.textContent}`;
       if (!ed) return;
       ed.value = studioBuffers[lang]?.[studioActiveFile] || "";
       if (wrap) wrap.style.display = lang === "html" ? "block" : "none";
-      updateStudioLibraries();
-      updateSyntaxHighlight(ed);
       ["main", "helper", "tests"].forEach(k => {
         const btn = document.getElementById(`studioFile${k === "main" ? 1 : k === "helper" ? 2 : 3}Btn`);
         if (btn) btn.className = k === studioActiveFile ? "btn play-btn" : "btn";
@@ -3566,7 +3173,6 @@ ${outEl.textContent}`;
     function onStudioLangChange() {
       studioActiveFile = "main";
       syncStudioEditor();
-      refreshCodeEditorHighlights();
     }
 
     function switchStudioFile(fileKey) {
@@ -3580,34 +3186,52 @@ ${outEl.textContent}`;
     }
 
     function insertStudioLibrary() {
-      const libraryId = document.getElementById("studioLib")?.value || "";
+      const lib = document.getElementById("studioLib")?.value || "";
       const lang = document.getElementById("studioLang")?.value || "python";
       const ed = document.getElementById("studioEditor");
-      const info = document.getElementById("studioLibraryInfo");
-      const library = (studioLibraryCatalog[lang] || []).find(item => item.id === libraryId);
-      if (!library || !ed) return;
-      let source = ed.value;
-      if (library.setup) {
-        const existingLines = new Set(source.split(/\r?\n/).map(line => line.trim()));
-        const missingSetup = library.setup.split(/\r?\n/).filter(line => !existingLines.has(line.trim()));
-        if (missingSetup.length) source = `${missingSetup.join("\n")}\n${source}`;
+      if (!lib || !ed) return;
+      const snippets = {
+        math: {
+          python: "import math\nprint(math.pi, math.pow(2, 8))",
+          js: "console.log(Math.PI, Math.pow(2, 8));",
+          cpp: "#include <cmath>\n// pow(2, 8)",
+          rust: "println!(\"{}\", 2_i32.pow(8));",
+          html: "<!-- Math.PI ready -->"
+        },
+        random: {
+          python: "import random\nprint(random.randint(1, 100))",
+          js: "console.log(Math.floor(Math.random() * 100) + 1);",
+          cpp: "#include <cstdlib>\n// rand() % 100",
+          rust: "// use rand::Rng;",
+          html: ""
+        },
+        json: {
+          python: "import json\nprint(json.dumps({'ok': True}))",
+          js: "console.log(JSON.stringify({ ok: true }));",
+          cpp: "// nlohmann/json.hpp",
+          rust: "// serde_json",
+          html: ""
+        },
+        ds: {
+          python: "arr = [1, 2, 3]; arr.append(4); print(arr)",
+          js: "const arr = [1, 2, 3]; arr.push(4); console.log(arr);",
+          cpp: "vector<int> extra = {1, 2, 3};",
+          rust: "let mut extra = vec![1, 2, 3]; extra.push(4);",
+          html: ""
+        },
+        algo: {
+          python: "def binary_search(a, x):\n    l, r = 0, len(a)-1\n    while l <= r:\n        m = (l+r)//2\n        if a[m] == x: return m\n        elif a[m] < x: l = m+1\n        else: r = m-1\n    return -1",
+          js: "const bsearch = (a, x) => a.indexOf(x);",
+          cpp: "// binary_search(v.begin(), v.end(), target)",
+          rust: "// nums.binary_search(&target)",
+          html: ""
+        }
+      };
+      const add = snippets[lib]?.[lang] || "";
+      if (add) {
+        ed.value += add;
+        if (studioBuffers[lang]) studioBuffers[lang][studioActiveFile] = ed.value;
       }
-      const insertion = `${source && !source.endsWith("\n") ? "\n" : ""}${library.code}\n`;
-      if (lang === "cpp" && /\bint\s+main\s*\(/.test(source)) {
-        const returnIndex = source.lastIndexOf("return 0;");
-        const closingIndex = source.lastIndexOf("}");
-        const insertAt = returnIndex >= 0 ? returnIndex : closingIndex;
-        source = insertAt >= 0 ? `${source.slice(0, insertAt)}${insertion}${source.slice(insertAt)}` : source + insertion;
-      } else if (lang === "rust" && /\bfn\s+main\s*\(/.test(source)) {
-        const closingIndex = source.lastIndexOf("}");
-        source = closingIndex >= 0 ? `${source.slice(0, closingIndex)}${insertion}${source.slice(closingIndex)}` : source + insertion;
-      } else {
-        source += insertion;
-      }
-      ed.value = source;
-      if (studioBuffers[lang]) studioBuffers[lang][studioActiveFile] = ed.value;
-      if (info) info.textContent = library.note;
-      updateSyntaxHighlight(ed);
       document.getElementById("studioLib").value = "";
     }
 
@@ -3625,26 +3249,15 @@ ${outEl.textContent}`;
         return;
       }
 
-      return runPlayground(ed.value, outEl, document.getElementById("studioStdin")?.value || "", lang, studioProjectFiles(lang));
+      runPlayground(ed.value, outEl, document.getElementById("studioStdin")?.value || "", lang);
     }
 
     function clearStudio() {
       const lang = document.getElementById("studioLang")?.value || "python";
       const ed = document.getElementById("studioEditor");
       if (ed) ed.value = "";
-      if (ed) updateSyntaxHighlight(ed);
       if (studioBuffers[lang]) studioBuffers[lang][studioActiveFile] = "";
       document.getElementById("studioOutput").textContent = "";
-    }
-
-    function studioProjectFiles(language) {
-      const extension = { python: "py", js: "js", cpp: "cpp", rust: "rs" }[language];
-      return ["main", "helper", "tests"]
-        .map(fileKey => ({
-          name: `${fileKey}.${extension}`,
-          content: studioBuffers[language]?.[fileKey] || ""
-        }))
-        .filter((file, index) => index === 0 || file.content.trim());
     }
 
     function downloadStudioFile() {
@@ -3701,21 +3314,6 @@ ${outEl.textContent}`;
           });
         }
         updateLiveAiDiagnostics();
-      } catch (err) { console.error(err); }
-      try {
-        enhanceCodeEditors();
-        const content = document.getElementById("content");
-        if (content) {
-          new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
-            if (node.nodeType === Node.ELEMENT_NODE) {
-              if (node.matches?.(".lesson-console-editor")) enhanceCodeEditor(node);
-              enhanceCodeEditors(node);
-            }
-          }))).observe(content, { childList: true, subtree: true });
-        }
-        document.getElementById("runnerLanguage")?.addEventListener("change", refreshCodeEditorHighlights);
-        document.getElementById("videoConsoleLang")?.addEventListener("change", refreshCodeEditorHighlights);
-        updateStudioLibraries();
       } catch (err) { console.error(err); }
       try { loadPistonRuntimes(); } catch (err) { console.error(err); }
       /* deferred TTS init */
