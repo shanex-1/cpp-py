@@ -607,7 +607,7 @@
   <main>
     <div class="hero" id="heroBox">
       <h2 id="heroTitle">دليل بايثون و C++ الشامل (نسخة v20)</h2>
-      <p id="heroDesc">محرر برمجي ودروس مع تشغيل Python وC++ وRust وJavaScript على خادم Docker معزول.</p>
+      <p id="heroDesc">محرر دروس ينسخ الكود إلى محرر Programiz لتشغيل اللغات التي يدعمها.</p>
     </div>
 
     <div class="tabs">
@@ -633,16 +633,12 @@
               <option value="rust">Rust</option>
               <option value="js">JavaScript</option>
             </select>
-            <label for="runnerApiKey" style="color:var(--muted);font-size:12px;">مفتاح المشغّل:</label>
-            <input id="runnerApiKey" type="password" autocomplete="off" spellcheck="false" aria-label="مفتاح مشغّل الكود" placeholder="مفتاح الخادم" style="width:180px;max-width:100%;margin:0;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:var(--bg-code);color:var(--text);font:12px Consolas,monospace;" />
-            <label for="runnerServerUrl" style="color:var(--muted);font-size:12px;">عنوان الخادم:</label>
-            <input id="runnerServerUrl" type="url" autocomplete="url" spellcheck="false" aria-label="عنوان خادم التنفيذ" placeholder="نفس الموقع افتراضياً" style="width:210px;max-width:100%;margin:0;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:var(--bg-code);color:var(--text);font:12px Consolas,monospace;" />
-            <button class="btn run-btn" onclick="runPlayground()">▶ تشغيل الكود</button>
+            <button class="btn run-btn" onclick="runPlayground()">▶ نسخ إلى Programiz</button>
             <button class="btn" onclick="clearPlayground()">مسح</button>
           </div>
         </div>
         <div id="runnerNotice" style="padding:7px 12px;background:#141821;color:var(--muted);font-size:12px;border-top:1px solid var(--border);" role="status">
-          يُشغّل الكود داخل حاوية Docker معزولة على خادمك. أدخل مفتاح الخادم، ولا تُدخل أسراراً في الكود.
+          يفتح محرر Programiz الرسمي في تبويب جديد بعد نسخ الكود. سيُرسل الكود إلى Programiz فقط إذا لصقته وشغّلته هناك.
         </div>
         <div class="ai-strip">
           <span style="color:#e9d5ff;font-size:12.5px;font-weight:700;">🤖 AI:</span>
@@ -991,7 +987,7 @@ print(f"x = {x}")</textarea>
                   <option value="rust">Rust</option>
                   <option value="js">JavaScript</option>
                 </select>
-                <button class="btn run-btn" type="button" onclick="runVideoConsole()">▶ تشغيل الكود</button>
+                <button class="btn run-btn" type="button" onclick="runVideoConsole()">▶ نسخ إلى Programiz</button>
                 <button class="btn" id="downloadVideoCodeBtn" type="button" onclick="downloadVideoCode()">⬇ تنزيل البرنامج</button>
               </div>
             </header>
@@ -1050,7 +1046,7 @@ print(x)</textarea>
               <option value="ds">vector / Array / Vec (مصفوفات وهياكل)</option>
               <option value="algo">خوارزمية فرز وبحث</option>
             </select>
-            <button class="btn run-btn" onclick="runStudioCode()">▶ تشغيل</button>
+            <button class="btn run-btn" onclick="runStudioCode()">▶ نسخ إلى Programiz</button>
             <button class="btn" onclick="downloadStudioFile()">💾 تحميل الملف</button>
             <button class="btn" onclick="clearStudio()">مسح</button>
           </div>
@@ -1435,39 +1431,19 @@ print(x)</textarea>
       savePageState({ selectedLangVideo: videoId });
     }
 
-    let runnerServiceState = "loading", runnerServiceError = "";
+    const PROGRAMIZ_COMPILER_URL = "https://www.programiz.com/python-programming/online-compiler/";
     const supportedLanguages = [
       { value: "python", label: "Python", aliases: ["py", "python3"] },
       { value: "cpp", label: "C++", aliases: ["c++", "g++"] },
       { value: "rust", label: "Rust", aliases: ["rs"] },
       { value: "js", label: "JavaScript", aliases: ["javascript", "node", "nodejs"] }
     ];
-    const activeRunRequests = new WeakMap();
-
     function updateRunnerNotice() {
       const notice = document.getElementById("runnerNotice");
       if (!notice) return;
-      if (runnerServiceState === "ready") {
-        notice.textContent = uiLang === "en"
-          ? "Your Docker runner is ready. Python, C++, Rust, and JavaScript execute in isolated containers."
-          : "خادم Docker جاهز. تعمل Python وC++ وRust وJavaScript داخل حاويات معزولة.";
-      } else if (runnerServiceState === "error") {
-        notice.textContent = uiLang === "en"
-          ? `Docker runner unavailable: ${runnerServiceError}. Set Runner server URL to the HTTPS address of your Docker runner.`
-          : `خادم Docker غير متاح: ${runnerServiceError}. أدخل عنوان HTTPS لخادم التنفيذ في خانة عنوان الخادم.`;
-      } else {
-        notice.textContent = uiLang === "en"
-          ? "Checking the isolated Docker runner..."
-          : "جارٍ التحقق من خادم Docker المعزول...";
-      }
-    }
-
-    function runnerBaseUrl() {
-      const configured = document.getElementById("runnerServerUrl")?.value.trim();
-      if (!configured) return "";
-      const url = new URL(configured);
-      if (!["http:", "https:"].includes(url.protocol)) throw new Error("Runner URL must use HTTP or HTTPS.");
-      return url.origin;
+      notice.textContent = uiLang === "en"
+        ? "Programiz runs code on its own site. This page copies the source; paste it there and press Run. Standard input and extra project files must be added there manually."
+        : "ينفّذ Programiz الكود على موقعه. تنسخ هذه الصفحة المصدر فقط؛ الصقه هناك واضغط Run. أضف stdin والملفات الإضافية يدوياً في محررهم.";
     }
 
     function findSupportedLanguage(language) {
@@ -1505,33 +1481,7 @@ print(x)</textarea>
       populateRuntimeSelect(document.getElementById("studioLang"), document.getElementById("studioLang")?.value, true);
     }
 
-    async function checkRunnerHealth() {
-      runnerServiceState = "loading";
-      updateRunnerNotice();
-      try {
-        const response = await fetch(`${runnerBaseUrl()}/api/health`, { signal: AbortSignal.timeout(5000) });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const health = await response.json();
-        if (health.status !== "ok") throw new Error("Invalid health response");
-        runnerServiceState = "ready";
-      } catch (error) {
-        runnerServiceState = "error";
-        runnerServiceError = error.message;
-      }
-      updateRunnerNotice();
-    }
-
-    async function readServiceError(response) {
-      const body = await response.text().catch(() => "");
-      let detail = body.trim();
-      try {
-        const parsed = JSON.parse(detail);
-        detail = parsed.error || parsed.message || detail;
-      } catch {}
-      return new Error(`HTTP ${response.status}${detail ? `: ${detail.slice(0, 300)}` : ""}`);
-    }
-
-    function prepareSourceForRunner(language, source) {
+    function prepareSourceForProgramiz(language, source) {
       if (["c++", "cpp"].includes(language) && !/\bmain\s*\(/.test(source)) {
         const headers = [], body = [];
         source.split(/\r?\n/).forEach(line => {
@@ -1549,11 +1499,6 @@ print(x)</textarea>
       }
       if (language === "rust" && !/\bfn\s+main\s*\(/.test(source)) return `fn main() {\n${source}\n}\n`;
       return source;
-    }
-
-    function runnerFilename(language, fileName = "main") {
-      const extension = { python: "py", cpp: "cpp", rust: "rs", js: "js" }[language];
-      return `${fileName}.${extension}`;
     }
 
     const videoConsoleDefaults = {
@@ -2081,7 +2026,7 @@ ${safeCode}
         voiceInfo: (ar, en) => `أصوات الجهاز: عربي (${ar}) • إنجليزي (${en})`,
         searchPlaceholder: "ابحث عن أمر أو كلمة...",
         heroTitle: "دليل بايثون و C++ الشامل (نسخة v20)",
-        heroDesc: "محرر برمجي ودروس مع تشغيل Python وC++ وRust وJavaScript على خادم Docker معزول.",
+        heroDesc: "محرر دروس ينسخ الكود إلى محرر Programiz لتشغيل اللغات التي يدعمها.",
         tabs: [
           "Docs & Runner",
           "API & Syntax Index",
@@ -2117,7 +2062,7 @@ ${safeCode}
         voiceInfo: (ar, en) => `Device Voices: Arabic (${ar}) • English (${en})`,
         searchPlaceholder: "Search a command or keyword...",
         heroTitle: "Complete Python & C++ Guide (v20)",
-        heroDesc: "Coding lessons and a runner for Python, C++, Rust, and JavaScript on an isolated Docker server.",
+        heroDesc: "Coding lessons with source transfer to Programiz for languages supported by their compiler.",
         tabs: [
           "📖 Lessons & Editor",
           "📚 Full Command Dictionary",
@@ -2659,67 +2604,47 @@ ${outEl.textContent}`;
         return outputEl.textContent;
       }
 
-      const apiKey = document.getElementById("runnerApiKey")?.value.trim();
-      if (!apiKey) {
-        outputEl.textContent = uiLang === "en"
-          ? "Enter the runner key supplied by the server administrator."
-          : "أدخل مفتاح التنفيذ الذي زوّدك به مسؤول الخادم.";
-        return outputEl.textContent;
+      if (runtime.value === "rust") {
+        outputEl.replaceChildren();
+        const status = document.createElement("div");
+        status.textContent = uiLang === "en"
+          ? "Rust is not shown in the Programiz compiler image you provided, so this link cannot run Rust."
+          : "لغة Rust غير ظاهرة في صورة محرر Programiz التي أرسلتها، لذلك لا يمكن تشغيلها عبر هذا الرابط.";
+        outputEl.append(status);
+        return status.textContent;
       }
 
-      activeRunRequests.get(outputEl)?.abort();
-      const controller = new AbortController();
-      activeRunRequests.set(outputEl, controller);
-      outputEl.textContent = uiLang === "en"
-        ? `Running ${runtime.label} in an isolated container...`
-        : `جارٍ تشغيل ${runtime.label} داخل حاوية معزولة...`;
-      const timeout = setTimeout(() => controller.abort(), 60000);
+      const source = projectFiles?.length
+        ? projectFiles.find(file => file.name === "main")?.content || code
+        : code;
+      let copyError = "";
       try {
-        const response = await fetch(`${runnerBaseUrl()}/api/execute`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`
-          },
-          signal: controller.signal,
-          body: JSON.stringify({
-            language: runtime.value,
-            files: projectFiles?.length
-              ? projectFiles.map((file, index) => ({
-                name: runnerFilename(runtime.value, file.name),
-                content: index === 0 ? prepareSourceForRunner(runtime.value, file.content) : file.content
-              }))
-              : [{ name: runnerFilename(runtime.value), content: prepareSourceForRunner(runtime.value, code) }],
-            stdin: inputValue ?? document.getElementById("runnerStdin")?.value ?? ""
-          })
-        });
-        if (!response.ok) throw await readServiceError(response);
-        const result = await response.json();
-        const output = [result.stdout, result.stderr].filter(Boolean).join("\n");
-        const exitCode = result.exitCode;
-        const exitStatus = result.timedOut
-          ? (uiLang === "en" ? "Execution timed out." : "انتهت مهلة التنفيذ.")
-          : exitCode === undefined ? "" : `Exit code: ${exitCode}`;
-        const rendered = output || (exitCode === 0
-          ? (uiLang === "en" ? "Execution completed with no output." : "اكتمل التنفيذ دون مخرجات.")
-          : (uiLang === "en" ? "The program produced no output." : "لم ينتج البرنامج أي مخرجات."));
-        if (activeRunRequests.get(outputEl) === controller) {
-          const outputWarning = result.outputTruncated
-            ? (uiLang === "en" ? "\n[Output truncated at the safety limit.]" : "\n[اقتُطع الإخراج عند الحد الآمن.]")
-            : "";
-          outputEl.textContent = `${[rendered, exitStatus].filter(Boolean).join("\n")}${outputWarning}`;
-        }
+        await navigator.clipboard.writeText(prepareSourceForProgramiz(runtime.value, source));
       } catch (error) {
-        if (activeRunRequests.get(outputEl) === controller) {
-          outputEl.textContent = error.name === "AbortError"
-            ? (uiLang === "en" ? "Execution timed out or was cancelled." : "انتهت مهلة التنفيذ أو أُلغي.")
-            : `${uiLang === "en" ? "Docker runner error" : "خطأ في خادم التنفيذ"}: ${error.message}`;
-        }
-      } finally {
-        clearTimeout(timeout);
-        if (activeRunRequests.get(outputEl) === controller) activeRunRequests.delete(outputEl);
+        copyError = uiLang === "en"
+          ? `Automatic copy failed (${error.message}); copy the code from the editor manually.`
+          : `تعذر النسخ التلقائي (${error.message})؛ انسخ الكود يدوياً من المحرر.`;
       }
-      return outputEl.textContent;
+
+      outputEl.replaceChildren();
+      const status = document.createElement("div");
+      const extraFilesNotice = projectFiles?.length > 1
+        ? (uiLang === "en" ? " Extra files are not copied." : " لم تُنسخ الملفات الإضافية.")
+        : "";
+      const languageNotice = runtime.value !== "python"
+        ? (uiLang === "en"
+          ? " Programiz opens the Python compiler first; choose the matching language from its toolbar."
+          : " يفتح Programiz محرر Python أولاً؛ اختر اللغة المطابقة من شريطهم.")
+        : "";
+      status.textContent = `${copyError || (uiLang === "en" ? `${runtime.label} code copied.` : `تم نسخ كود ${runtime.label}.`)}${languageNotice}${extraFilesNotice}`;
+      const link = document.createElement("a");
+      link.href = PROGRAMIZ_COMPILER_URL;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = uiLang === "en" ? "Open Programiz Python Compiler" : "فتح محرر Python في Programiz";
+      link.style.cssText = "display:inline-block;margin-top:8px;color:var(--cyan);text-decoration:underline;";
+      outputEl.append(status, link);
+      return status.textContent;
     }
 
     function execCmd() {
@@ -3327,12 +3252,7 @@ ${outEl.textContent}`;
         }
         updateLiveAiDiagnostics();
       } catch (err) { console.error(err); }
-      try { populateRuntimeSelectors(); checkRunnerHealth(); } catch (err) { console.error(err); }
-      const serverUrlInput = document.getElementById("runnerServerUrl");
-      if (serverUrlInput) {
-        serverUrlInput.addEventListener("change", checkRunnerHealth);
-        serverUrlInput.addEventListener("blur", checkRunnerHealth);
-      }
+      try { populateRuntimeSelectors(); updateRunnerNotice(); } catch (err) { console.error(err); }
       /* deferred TTS init */
       try { syncStudioEditor(); } catch (err) {}
     }
